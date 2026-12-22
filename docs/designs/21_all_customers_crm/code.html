@@ -1,0 +1,641 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>BBEW — All Customers (Customer Intelligence)</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&amp;family=Inter:wght@400;500&amp;family=Poppins:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFD600',
+        'on-primary': '#111111',
+        'primary-hover': '#F2C900',
+        'primary-pressed': '#E6BD00',
+        'primary-container': '#FFF9E0',
+        'on-primary-container': '#111111',
+        'light-yellow': '#FFF9E0',
+        'ultra-light-yellow': '#FFFDF0',
+        'yellow-border': '#E5D37A',
+        'premium-black': '#111111',
+        'sidebar-black': '#111111',
+        'deep-black': '#111111',
+        'dark-surface': '#1C1C1E',
+        'sidebar-hover': '#242426',
+        'sidebar-active': '#FFD600',
+        'sidebar-border': '#2C2C2E',
+        'sidebar-text': '#FFFFFF',
+        'sidebar-text-secondary': '#A1A1AA',
+        'charcoal-sidebar': '#111111',
+        'charcoal-hover': '#242426',
+        'charcoal-divider': '#2C2C2E',
+        'muted-blue': '#007AFF',
+        'accent-blue': '#007AFF',
+        'deep-blue': '#0056B3',
+        'electric-blue': '#007AFF',
+        'on-accent-blue': '#FFFFFF',
+        'light-blue': '#EAF3FF',
+        'ice-blue': '#F0F7FF',
+        'blue-container': '#EAF3FF',
+        'blue-border': '#B8D8FF',
+        'accent-blue-container': '#EAF3FF',
+        'on-accent-blue-container': '#004B9A',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'dashboard-bg': '#FAFAFA',
+        'surface-secondary': '#F5F5F7',
+        'hover-surface': '#F0F0F2',
+        'on-surface-secondary': '#636366',
+        'surface-subtle': '#F5F5F7',
+        'neutral-container': '#F5F5F7',
+        'table-header': '#FAFAFC',
+        'table-hover': '#F0F0F2',
+        'selected-row': '#FFF9E0',
+        'border': '#E5E5E7',
+        'divider': '#EEEEF0',
+        'border-strong': '#C7C7CC',
+        'soft-mint': '#ECFDF3',
+        'soft-lavender': '#F6EEFC',
+        'soft-cyan': '#EAF3FF',
+        'soft-orange': '#FFF6E6',
+        'soft-peach': '#FFF6E6',
+        'soft-pink': '#FFF1F0',
+        'soft-rose': '#FFF1F0',
+        'accent-purple': '#AF52DE',
+        'accent-teal': '#34C759',
+        'error': '#FF3B30',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFF1F0',
+        'error-text': '#C41E14',
+        'on-error-container': '#991B1B',
+        'warning': '#FF9500',
+        'on-warning': '#111111',
+        'warning-container': '#FFF6E6',
+        'warning-text': '#A35700',
+        'on-warning-container': '#7C4200',
+        'purple-container': '#F6EEFC',
+        'on-purple-container': '#7E22A8',
+        'success': '#34C759',
+        'on-success': '#FFFFFF',
+        'success-container': '#ECFDF3',
+        'success-text': '#147A32',
+        'on-success-container': '#0F5E26',
+        'neutral-grey': '#8E8E93',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'control': '12px',
+        'md': '12px',
+        'sm-card': '14px',
+        'lg': '16px',
+        'card': '18px',
+        'xl': '20px',
+        'popup': '22px',
+        'modal': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'kpi': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'button': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'headline': ['"Fraunces"', 'Georgia', 'serif'],
+        'title': ['"Fraunces"', 'Georgia', 'serif'],
+        'summary': ['"Fraunces"', 'Georgia', 'serif'],
+        'body': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'label': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'caption': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'micro': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'doc': ['"Cambria"', 'Georgia', '"Times New Roman"', 'serif'],
+      },
+      fontSize: {
+        'kpi-featured': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-featured-mobile': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'page-title': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'kpi-standard': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-heading': ['17px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'kpi-value': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'summary-num': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'micro': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '160ms',
+        'surface-enter': '220ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+<style>
+    [hidden] { display: none !important; }
+    .sidebar-scroll::-webkit-scrollbar { width: 5px; }
+    .sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+    .sidebar-scroll::-webkit-scrollbar-thumb { background: #2C2E34; border-radius: 9999px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-dashboard-bg text-on-surface font-body antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<!-- Mobile Backdrop -->
+<div class="fixed inset-0 bg-premium-black/50 z-40 lg:hidden hidden" id="mobile-backdrop" onclick="toggleMobileSidebar(false)"></div>
+<!-- Premium Black Sidebar (264px, Customer Management Expanded, No Numerical Prefixes) -->
+<aside class="fixed lg:sticky top-0 left-0 z-50 lg:z-30 w-[264px] shrink-0 bg-premium-black text-surface border-r border-sidebar-border flex flex-col transition-transform duration-surface-enter -translate-x-full lg:translate-x-0 h-[1024px] backdrop-blur-xl" id="app-sidebar" data-stitch-vh="h-[1024px]===h-[100dvh]">
+<div class="h-[72px] px-5 flex items-center justify-between border-b border-sidebar-border shrink-0">
+<a class="flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-DEFAULT" href="../16-enterprise-dashboard/EnterpriseDashboard.html">
+<div class="w-9 h-9 rounded-DEFAULT bg-primary text-on-primary flex items-center justify-center font-headline font-medium text-body-md">B</div>
+<div class="flex flex-col">
+<span class="font-headline font-medium text-body-md text-surface leading-none whitespace-nowrap">BBEW</span>
+<span class="font-micro text-micro uppercase text-sidebar-text-secondary tracking-wider whitespace-nowrap mt-1">Administration Portal</span>
+</div>
+</a>
+<button aria-label="Close menu" class="lg:hidden p-1.5 rounded-DEFAULT text-sidebar-text-secondary hover:text-surface" onclick="toggleMobileSidebar(false)" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+</button>
+</div>
+<nav aria-label="Primary administration navigation" class="flex-1 overflow-y-auto sidebar-scroll px-3 py-4 space-y-4 min-h-0">
+<!-- OVERVIEW -->
+<div class="space-y-1">
+<p class="px-3 font-micro text-micro uppercase text-sidebar-text-secondary tracking-wider whitespace-nowrap">Overview</p>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-sm" href="../16-enterprise-dashboard/EnterpriseDashboard.html">
+<svg class="w-5 h-5 text-sidebar-text-secondary shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><rect height="9" rx="1" width="7" x="3" y="3"></rect><rect height="5" rx="1" width="7" x="14" y="3"></rect><rect height="9" rx="1" width="7" x="14" y="12"></rect><rect height="5" rx="1" width="7" x="3" y="16"></rect></svg>
+<span>Dashboard</span>
+</a>
+</div>
+<!-- CUSTOMER MANAGEMENT (Expanded) -->
+<div class="space-y-1">
+<p class="px-3 font-micro text-micro uppercase text-sidebar-text-secondary tracking-wider whitespace-nowrap">Customer Management</p>
+<div>
+<div class="flex items-center justify-between px-3 py-2.5 rounded-control bg-primary text-on-primary font-label text-label-sm font-medium">
+<span class="flex items-center gap-3">
+<svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+<span>Customer Management</span>
+</span>
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></svg>
+</div>
+<div class="mt-1 ml-5 pl-3 border-l border-sidebar-border space-y-1">
+<a class="relative block px-2.5 py-1.5 rounded text-label-sm text-surface bg-sidebar-hover font-medium" href="../21-all-customers/AllCustomers.html">
+<span class="absolute -left-3 top-1.5 bottom-1.5 w-1 bg-primary rounded-r"></span>
+                All Customers
+              </a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../22-new-customers/NewCustomers.html">New Customers</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../23-active-customers/ActiveCustomers.html">Active Customers</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../24-dormant-customers/DormantCustomers.html">Dormant Customers</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../25-suspended-customers/SuspendedCustomers.html">Suspended Customers</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../27-customer-discounts/CustomerDiscounts.html">Customer Discounts</a>
+</div>
+</div>
+<a class="flex items-center justify-between px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-sm" href="#">
+<span class="flex items-center gap-3"><svg class="w-5 h-5 text-sidebar-text-secondary shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path></svg><span>Trade Account Management</span></span>
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+</a>
+</div>
+<!-- COMMERCE & CATALOGUE -->
+<div class="space-y-1">
+<p class="px-3 font-micro text-micro uppercase text-sidebar-text-secondary tracking-wider whitespace-nowrap">Commerce &amp; Catalogue</p>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-sm" href="#"><svg class="w-5 h-5 text-sidebar-text-secondary shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"></path></svg><span>Order Management</span></a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-sm" href="#"><svg class="w-5 h-5 text-sidebar-text-secondary shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span>Guest Management</span></a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-sm" href="#"><svg class="w-5 h-5 text-sidebar-text-secondary shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M3 6h18"></path><path d="M7 12h10"></path><path d="M10 18h4"></path></svg><span>Category Management</span></a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-sm" href="../10-products-list/ProductsList.html"><svg class="w-5 h-5 text-sidebar-text-secondary shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"></path><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path></svg><span>Product Management</span></a>
+</div>
+<!-- SALES, OPERATIONS & FINANCE -->
+<div class="space-y-1">
+<p class="px-3 font-micro text-micro uppercase text-sidebar-text-secondary tracking-wider whitespace-nowrap">Operations &amp; Finance</p>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-sm" href="#"><svg class="w-5 h-5 text-sidebar-text-secondary shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"></path></svg><span>Roles &amp; Permissions</span></a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-sm" href="#"><svg class="w-5 h-5 text-sidebar-text-secondary shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path></svg><span>Quotation Management</span></a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-sm" href="#"><svg class="w-5 h-5 text-sidebar-text-secondary shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg><span>Basket Management</span></a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-sm" href="#"><svg class="w-5 h-5 text-sidebar-text-secondary shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="3"></rect><path d="M3 9h18"></path></svg><span>CMS &amp; Blogs Management</span></a>
+<a class="flex items-center justify-between px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-sm" href="#">
+<span class="flex items-center gap-3"><svg class="w-5 h-5 text-sidebar-text-secondary shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35"></path></svg><span>Refunds &amp; Inventory</span></span>
+<span class="w-2 h-2 rounded-full bg-warning"></span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-sm" href="#"><svg class="w-5 h-5 text-sidebar-text-secondary shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M12 2v20"></path><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg><span>Revenue Management</span></a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-sm" href="#"><svg class="w-5 h-5 text-sidebar-text-secondary shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2Z"></path></svg><span>Settings</span></a>
+</div>
+    <a class="block px-3 py-2 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../175-all-support-tickets/AllSupportTickets.html">Support &amp; Tickets</a>
+  </nav>
+<!-- Staff Profile Footer -->
+<div class="p-3 border-t border-sidebar-border bg-dark-surface/90 shrink-0">
+<div class="flex items-center justify-between gap-2.5 p-2 rounded-DEFAULT">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="relative w-9 h-9 rounded-full bg-primary text-on-primary font-label font-medium text-label-sm flex items-center justify-center shrink-0">
+              JH
+              <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-success border-2 border-dark-surface"></span>
+</div>
+<div class="min-w-0">
+<p class="font-label text-label-sm font-medium text-surface truncate">James Harrison</p>
+<p class="font-caption text-caption text-sidebar-text-secondary truncate">Super Administrator</p>
+</div>
+</div>
+<a class="p-1.5 rounded-sm text-sidebar-text-secondary hover:text-surface" href="../09-sign-out-modal/SignOutModal.html" title="Sign out">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" x2="9" y1="12" y2="12"></line></svg>
+</a>
+</div>
+</div>
+</aside>
+<!-- Main Workspace -->
+<div class="flex-1 min-w-0 flex flex-col">
+<!-- Sticky 72px Top Header -->
+<header class="h-[72px] bg-surface/95 border-b border-border/80 sticky top-0 z-30 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 backdrop-blur-md border-border">
+<div class="flex items-center gap-3 min-w-0">
+<button aria-label="Open navigation" class="lg:hidden p-2 rounded-DEFAULT border border-border text-on-surface hover:bg-surface-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" onclick="toggleMobileSidebar(true)" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg>
+</button>
+<nav aria-label="Breadcrumb" class="flex items-center gap-2 text-label-sm">
+<a class="text-on-surface-secondary hover:text-on-surface hidden sm:inline" href="../16-enterprise-dashboard/EnterpriseDashboard.html">Administration</a>
+<span class="text-on-surface-secondary hidden sm:inline">/</span>
+<span class="font-medium text-on-surface">Customer Management</span>
+</nav>
+</div>
+<div class="flex-1 max-w-md hidden md:block">
+<div class="relative">
+<svg class="w-4 h-4 text-on-surface-secondary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+<input class="w-full h-10 pl-10 pr-14 rounded-md bg-surface-secondary border border-border text-body-sm text-on-surface placeholder:text-on-surface-secondary focus:bg-surface focus:border-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" placeholder="Search customers, orders, Trade Accounts…" type="search">
+<kbd class="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-caption font-label bg-surface border border-border rounded-sm text-on-surface-secondary">⌘K</kbd>
+</div>
+</div>
+<div class="flex items-center gap-2.5">
+<a class="w-10 h-10 rounded-DEFAULT border border-border bg-surface hover:bg-surface-secondary flex items-center justify-center text-on-surface" href="../17-business-calendar/BusinessCalendar.html" title="Business Calendar">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="4"></rect><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path></svg>
+</a>
+<button class="relative w-10 h-10 rounded-DEFAULT border border-border bg-surface hover:bg-surface-secondary flex items-center justify-center text-on-surface" title="Notifications" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+<span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-error"></span>
+</button>
+<div class="hidden sm:flex items-center gap-2.5 pl-2 border-l border-border">
+<div class="w-9 h-9 rounded-full bg-premium-black text-surface font-label text-label-sm font-medium flex items-center justify-center">JH</div>
+<div class="hidden xl:block">
+<p class="font-label text-label-sm font-medium text-on-surface leading-none">James Harrison</p>
+<p class="font-caption text-caption text-on-surface-secondary mt-0.5">Super Admin</p>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 p-4 sm:p-6 lg:p-6 space-y-5 max-w-[1600px] w-full mx-auto">
+<!-- Page Header -->
+<section class="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
+<div class="space-y-1.5">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-yellow border border-yellow-border text-on-primary-container font-micro text-micro uppercase tracking-wider">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+              BBEW Customer Intelligence
+            </span>
+<h1 class="font-headline text-page-title text-on-surface">Customers</h1>
+<p class="font-body text-body-sm text-on-surface-secondary">Manage registered Regular Customer accounts, purchasing activity, personalised discounts and relationships.</p>
+</div>
+<div class="flex flex-wrap items-center gap-2.5">
+<a class="h-10 px-4 rounded-md border border-border bg-surface hover:bg-surface-secondary text-on-surface font-label text-label-sm font-medium inline-flex items-center gap-2" href="../28-add-edit-customer/AddEditCustomer.html">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
+<span>Export Customers</span>
+</a>
+<a class="h-10 px-4 rounded-md border border-border bg-surface/95 hover:bg-blue-container text-on-surface font-label text-label-sm font-medium inline-flex items-center gap-2" href="../27-customer-discounts/CustomerDiscounts.html">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><line x1="19" x2="5" y1="5" y2="19"></line><circle cx="6.5" cy="6.5" r="2.5"></circle><circle cx="17.5" cy="17.5" r="2.5"></circle></svg>
+<span>Assign Discount</span>
+</a>
+<a class="h-10 px-4 rounded-md bg-primary hover:bg-primary-hover text-on-primary font-label text-label-sm font-medium inline-flex items-center gap-2" href="../28-add-edit-customer/AddEditCustomer.html">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+<span>Add Customer</span>
+</a>
+</div>
+</section>
+<!-- 6 Signature Customer KPI Cards (3x2 Desktop / 6-col XL) -->
+<section aria-label="Customer intelligence summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-4 xl:grid-cols-3">
+<!-- 1. Total Customers -->
+<a class="group bg-primary-container border border-yellow-border rounded-card p-4 relative overflow-hidden hover:-translate-y-0.5 transition-all duration-state-change block backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]" href="../21-all-customers/AllCustomers.html">
+<div class="flex items-start justify-between">
+<p class="font-kpi text-on-primary-container font-medium leading-tight min-w-0 text-[20px] sm:text-[22px]">Total Customers</p>
+<svg class="w-4 h-4 text-on-primary-container group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 17 17 7"></path><path d="M7 7h10v10"></path></svg>
+</div>
+<p class="font-kpi text-on-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">12,480</p>
+<p class="font-caption text-caption text-on-primary-container tabular-nums mt-1">+8.4% vs last 30 days</p>
+</a>
+<!-- 2. New Customers -->
+<a class="group bg-surface/95 border border-border rounded-card p-4 hover:-translate-y-0.5 transition-all duration-state-change block backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]" href="../22-new-customers/NewCustomers.html">
+<div class="flex items-start justify-between">
+<p class="font-kpi text-on-surface font-medium leading-tight min-w-0 text-[20px] sm:text-[22px]">New Customers</p>
+<svg class="w-4 h-4 text-on-surface group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 17 17 7"></path><path d="M7 7h10v10"></path></svg>
+</div>
+<p class="font-kpi text-on-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">428</p>
+<p class="font-caption text-caption text-on-surface tabular-nums mt-1.5">Last 30 days (+14.2%)</p>
+</a>
+<!-- 3. Active Customers -->
+<a class="group bg-surface/95 border border-border rounded-card p-4 hover:-translate-y-0.5 transition-all duration-state-change block backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]" href="../23-active-customers/ActiveCustomers.html">
+<div class="flex items-start justify-between">
+<p class="font-kpi text-on-surface font-medium leading-tight min-w-0 text-[20px] sm:text-[22px]">Active Customers</p>
+<svg class="w-4 h-4 text-success-text group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 17 17 7"></path><path d="M7 7h10v10"></path></svg>
+</div>
+<p class="font-kpi text-on-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">10,286</p>
+<p class="font-caption text-caption text-success-text font-medium tabular-nums mt-2">82.4% of total base</p>
+</a>
+<!-- 4. Dormant Customers -->
+<a class="group bg-light-yellow/80 border border-yellow-border rounded-card p-4 hover:-translate-y-0.5 transition-all duration-state-change block backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]" href="../24-dormant-customers/DormantCustomers.html">
+<div class="flex items-start justify-between">
+<p class="font-kpi text-on-surface font-medium leading-tight min-w-0 text-[20px] sm:text-[22px]">Dormant Customers</p>
+<svg class="w-4 h-4 text-warning-text group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 17 17 7"></path><path d="M7 7h10v10"></path></svg>
+</div>
+<p class="font-kpi text-on-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">1,240</p>
+<p class="font-caption text-caption text-warning-text font-medium tabular-nums mt-1">312 overdue &gt; 15 days</p>
+</a>
+<!-- 5. Suspended Customers -->
+<a class="group bg-surface/95 border border-border rounded-card p-4 hover:-translate-y-0.5 transition-all duration-state-change block backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]" href="../25-suspended-customers/SuspendedCustomers.html">
+<div class="flex items-start justify-between">
+<p class="font-kpi text-on-surface font-medium leading-tight min-w-0 text-[20px] sm:text-[22px]">Suspended</p>
+<svg class="w-4 h-4 text-error-text group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 17 17 7"></path><path d="M7 7h10v10"></path></svg>
+</div>
+<p class="font-kpi text-on-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">84</p>
+<div class="mt-3 flex items-center gap-2"><span class="px-2 py-0.5 rounded-full bg-error-container text-error-text font-caption text-caption font-medium tabular-nums">6 this month</span></div>
+<p class="font-caption text-caption text-on-surface tabular-nums mt-2">0.67% restricted</p>
+</a>
+<!-- 6. Customers with Discounts (Premium Black Signature Card) -->
+<a class="group bg-premium-black/95 text-surface border border-sidebar-border rounded-card p-4 relative overflow-hidden hover:-translate-y-0.5 transition-all duration-state-change block backdrop-blur-md shadow-[0_4px_20px_-4px_rgba(17,17,17,0.14)]" href="../27-customer-discounts/CustomerDiscounts.html">
+<div class="flex items-start justify-between">
+<p class="font-kpi font-medium leading-tight text-sidebar-text min-w-0 text-[20px] sm:text-[22px]">With Discounts</p>
+<svg class="w-4 h-4 text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 17 17 7"></path><path d="M7 7h10v10"></path></svg>
+</div>
+<p class="font-kpi text-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">1,826</p>
+<div class="mt-3 flex items-center gap-2"><span class="px-2 py-0.5 rounded-full bg-primary text-on-primary font-caption text-caption font-medium tabular-nums">14.6% adoption</span></div>
+<p class="font-caption text-caption text-surface tabular-nums mt-2">Personalised pricing active</p>
+</a>
+</section>
+<!-- Collapsible Customer Intelligence Analytics -->
+<section class="grid grid-cols-1 xl:grid-cols-12 gap-5" id="analytics-section">
+<div class="xl:col-span-8 bg-surface/95 border border-border/80 rounded-card p-6 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+<div>
+<h2 class="font-headline text-headline-sm text-on-surface">Customer Growth</h2>
+<p class="font-caption text-caption text-on-surface-secondary">Registered Regular Customer acquisition (+14.2% vs previous period)</p>
+</div>
+<div class="inline-flex rounded-DEFAULT bg-surface-secondary p-1 border border-border">
+<button class="px-3 py-1 rounded-sm text-caption font-label text-on-surface-secondary" type="button">Daily</button>
+<button class="px-3 py-1 rounded-sm text-caption font-label bg-surface text-on-surface border border-border font-medium" type="button">Monthly</button>
+<button class="px-3 py-1 rounded-sm text-caption font-label text-on-surface-secondary" type="button">Yearly</button>
+</div>
+</div>
+<svg class="w-full h-44" fill="none" preserveAspectRatio="none" viewBox="0 0 720 176">
+<line stroke="#E5E5E5" stroke-dasharray="4 4" x1="0" x2="720" y1="35" y2="35"></line>
+<line stroke="#E5E5E5" stroke-dasharray="4 4" x1="0" x2="720" y1="90" y2="90"></line>
+<path d="M0 140 C100 128, 190 110, 290 116 C390 122, 490 74, 590 66 C650 61, 690 36, 720 26 L720 160 L0 160 Z" fill="#FFF9DB"></path>
+<path d="M0 140 C100 128, 190 110, 290 116 C390 122, 490 74, 590 66 C650 61, 690 36, 720 26" stroke="#111111" stroke-linecap="round" stroke-width="2.5"></path>
+<circle cx="590" cy="66" fill="#FFD600" r="5" stroke="#111111" stroke-width="2"></circle>
+</svg>
+<div class="flex justify-between text-caption font-caption text-on-surface-secondary pt-2 border-t border-border tabular-nums">
+<span>Jul 2026</span><span>Aug 2026</span><span>Sep 2026</span><span>Oct 2026</span><span>Nov 2026</span><span>Dec 2026</span>
+</div>
+</div>
+<div class="xl:col-span-4 bg-surface/95 border border-border/80 rounded-card p-6 flex flex-col justify-between backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<div>
+<h2 class="font-headline text-headline-sm text-on-surface">Customer Account Overview</h2>
+<p class="font-caption text-caption text-on-surface-secondary">Mutually exclusive account classification</p>
+</div>
+<div class="my-4 flex items-center justify-center">
+<div class="relative w-36 h-36 flex items-center justify-center">
+<svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+<circle cx="60" cy="60" fill="none" r="46" stroke="#F5F5F5" stroke-width="14"></circle>
+<circle cx="60" cy="60" fill="none" r="46" stroke="#666666" stroke-dasharray="238 289" stroke-dashoffset="0" stroke-width="14"></circle>
+<circle cx="60" cy="60" fill="none" r="46" stroke="#FFD600" stroke-dasharray="29 289" stroke-dashoffset="-238" stroke-width="14"></circle>
+<circle cx="60" cy="60" fill="none" r="46" stroke="#FFD600" stroke-dasharray="6 289" stroke-dashoffset="-267" stroke-width="14"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="font-caption text-caption text-on-surface-secondary">Total</span>
+<span class="font-headline text-headline-sm text-on-surface tabular-nums">12,480</span>
+</div>
+</div>
+</div>
+<div class="space-y-1.5 text-caption">
+<div class="flex justify-between"><span class="inline-flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-success"></span>Active</span><span class="font-medium tabular-nums">10,286 (82.4%)</span></div>
+<div class="flex justify-between"><span class="inline-flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-warning"></span>Dormant</span><span class="font-medium tabular-nums">1,240 (9.9%)</span></div>
+<div class="flex justify-between"><span class="inline-flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-error"></span>Suspended</span><span class="font-medium tabular-nums">84 (0.7%)</span></div>
+<div class="flex justify-between"><span class="inline-flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-border-strong"></span>Pending Verification</span><span class="font-medium tabular-nums">870 (7.0%)</span></div>
+</div>
+</div>
+</section>
+<!-- Main Customer Workspace Card -->
+<section class="bg-surface/90 border border-border/80 rounded-lg overflow-hidden backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<!-- Navigation Tabs -->
+<div class="px-5 border-b border-border flex items-center gap-6 overflow-x-auto text-label-sm font-label">
+<a class="py-3.5 border-b-2 border-primary text-on-surface font-medium whitespace-nowrap" href="../21-all-customers/AllCustomers.html">All Customers <span class="ml-1 px-1.5 py-0.5 rounded-full bg-light-yellow text-on-primary-container text-caption tabular-nums">12,480</span></a>
+<a class="py-3.5 border-b-2 border-transparent text-on-surface-secondary hover:text-on-surface whitespace-nowrap" href="../22-new-customers/NewCustomers.html">New Customers <span class="ml-1 text-caption tabular-nums">428</span></a>
+<a class="py-3.5 border-b-2 border-transparent text-on-surface-secondary hover:text-on-surface whitespace-nowrap" href="../23-active-customers/ActiveCustomers.html">Active <span class="ml-1 text-caption tabular-nums">10,286</span></a>
+<a class="py-3.5 border-b-2 border-transparent text-on-surface-secondary hover:text-on-surface whitespace-nowrap" href="../24-dormant-customers/DormantCustomers.html">Dormant <span class="ml-1 text-caption tabular-nums">1,240</span></a>
+<a class="py-3.5 border-b-2 border-transparent text-on-surface-secondary hover:text-on-surface whitespace-nowrap" href="../25-suspended-customers/SuspendedCustomers.html">Suspended <span class="ml-1 text-caption tabular-nums">84</span></a>
+<a class="py-3.5 border-b-2 border-transparent text-on-surface-secondary hover:text-on-surface whitespace-nowrap" href="../27-customer-discounts/CustomerDiscounts.html">Discount Assigned <span class="ml-1 text-caption tabular-nums">1,826</span></a>
+</div>
+<!-- Search & Filter Toolbar -->
+<div class="p-4 border-b border-border flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+<div class="flex flex-wrap items-center gap-2.5 flex-1">
+<div class="relative flex-1 min-w-[240px] max-w-md">
+<svg class="w-4 h-4 text-on-surface-secondary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+<input class="w-full h-10 pl-10 pr-3 rounded-md border border-border bg-surface/90 text-body-sm focus:border-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" placeholder="Search by customer name, ID, email or phone…" type="search">
+</div>
+<select aria-label="Filter by account status" class="h-10 px-3 rounded-md border border-border bg-surface/90 text-label-sm focus:border-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+<option>Account Status: All</option>
+<option>Active</option>
+<option>Dormant</option>
+<option>Suspended</option>
+</select>
+<select aria-label="Filter by discount status" class="h-10 px-3 rounded-md border border-border bg-surface/90 text-label-sm focus:border-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+<option>Discount: All</option>
+<option>Assigned</option>
+<option>No Discount</option>
+</select>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<button class="h-10 px-3.5 rounded-md border border-border bg-surface hover:bg-surface-secondary text-on-surface font-label text-label-sm inline-flex items-center gap-2" onclick="toggleFiltersDrawer(true)" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+<span>Advanced Filters</span>
+</button>
+<button class="h-10 px-3.5 rounded-md border border-border bg-surface hover:bg-surface-secondary text-on-surface font-label text-label-sm" type="button">Columns</button>
+</div>
+</div>
+<!-- Contextual Bulk-Action Toolbar (Visible for Selected Rows) -->
+<div class="px-4 py-2.5 bg-premium-black text-surface flex flex-wrap items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<span class="px-2.5 py-0.5 rounded-full bg-primary/20 text-primary font-label text-caption font-medium tabular-nums">2 customers selected</span>
+<span class="text-caption text-surface hidden sm:inline">Select all 12,480 matching records</span>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<a class="px-3 py-1.5 rounded-sm bg-primary text-on-primary font-label text-caption font-medium" href="../27-customer-discounts/CustomerDiscounts.html">Assign Discount</a>
+<button class="px-3 py-1.5 rounded-sm font-label text-caption hover:bg-sidebar-hover bg-surface text-on-surface" type="button">Remove Discount</button>
+<button class="px-3 py-1.5 rounded-sm font-label text-caption hover:bg-sidebar-hover bg-surface text-on-surface" type="button">Export Selected</button>
+<button class="px-3 py-1.5 rounded-sm text-surface font-label text-caption hover:text-surface" type="button">Clear</button>
+</div>
+</div>
+<!-- 14-Column CRM Table -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse min-w-[1320px]">
+<thead class>
+<tr class="border-b border-border bg-table-header text-caption font-medium text-on-surface-secondary">
+<th class="py-3 px-4 w-10"><input aria-label="Select all on page" class="rounded-md border-border-strong text-primary focus:ring-accent-blue" type="checkbox"></th>
+<th class="py-3 px-3">Customer Name</th>
+<th class="py-3 px-3">Customer ID</th>
+<th class="py-3 px-3">Email Address</th>
+<th class="py-3 px-3">Phone</th>
+<th class="py-3 px-3">Address</th>
+<th class="py-3 px-3">Total Orders</th>
+<th class="py-3 px-3">Total Spending</th>
+<th class="py-3 px-3">Current Order</th>
+<th class="py-3 px-3">Order Status</th>
+<th class="py-3 px-3">Assigned Discount</th>
+<th class="py-3 px-3">Last Purchase</th>
+<th class="py-3 px-3">Account Status</th>
+<th class="py-3 px-4 text-right">Quick Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-border text-body-sm">
+<!-- Selected Row 1 -->
+<tr class="bg-selected-row">
+<td class="py-3.5 px-4"><input aria-label="Select Oliver Grant" checked class="rounded-md border-border-strong text-primary focus:ring-accent-blue" type="checkbox"></td>
+<td class="py-3.5 px-3">
+<a class="flex items-center gap-3 group" href="../26-customer-details/CustomerDetails.html">
+<span class="w-9 h-9 rounded-full bg-surface/95 text-on-surface border border-border font-label text-caption font-medium flex items-center justify-center shrink-0">OG</span>
+<div><p class="font-label font-medium text-on-surface group-hover:text-on-accent-blue-container">Oliver Grant</p><p class="text-caption text-on-surface-secondary tabular-nums">Joined 14/02/2024</p></div>
+</a>
+</td>
+<td class="py-3.5 px-3 font-medium text-on-surface-secondary tabular-nums">CUS-10482</td>
+<td class="py-3.5 px-3 text-on-surface">oliver.grant@gmail.com</td>
+<td class="py-3.5 px-3 text-on-surface tabular-nums">07700 900412</td>
+<td class="py-3.5 px-3 text-on-surface">Manchester, M1 4BT</td>
+<td class="py-3.5 px-3"><a class="font-medium text-on-surface hover:underline tabular-nums" href="#">28 orders</a></td>
+<td class="py-3.5 px-3 font-medium text-on-surface tabular-nums">£4,820.50</td>
+<td class="py-3.5 px-3"><a class="font-medium text-on-surface hover:underline tabular-nums" href="#">#BBEW-94820</a></td>
+<td class="py-3.5 px-3"><span class="px-2 py-0.5 rounded-full bg-surface/95 text-on-surface text-caption font-medium">Dispatched</span></td>
+<td class="py-3.5 px-3"><span class="px-2.5 py-1 rounded-sm bg-light-yellow border border-yellow-border text-on-surface text-caption font-medium">10% Discount</span></td>
+<td class="py-3.5 px-3 text-on-surface-secondary tabular-nums">10/12/2026</td>
+<td class="py-3.5 px-3"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-success-text text-caption font-medium">Active</span></td>
+<td class="py-3.5 px-4 text-right"><a class="px-2.5 py-1 rounded-sm border border-border bg-surface text-caption font-label font-medium hover:bg-surface-secondary" href="../26-customer-details/CustomerDetails.html">View</a></td>
+</tr>
+<!-- Selected Row 2 -->
+<tr class="bg-selected-row">
+<td class="py-3.5 px-4"><input aria-label="Select Claire Bennett" checked class="rounded-md border-border-strong text-primary focus:ring-accent-blue" type="checkbox"></td>
+<td class="py-3.5 px-3">
+<a class="flex items-center gap-3 group" href="../26-customer-details/CustomerDetails.html">
+<span class="w-9 h-9 rounded-full bg-surface/95 text-on-purple-container border border-accent-purple/20 font-label text-caption font-medium flex items-center justify-center shrink-0">CB</span>
+<div><p class="font-label font-medium text-on-surface group-hover:text-on-accent-blue-container">Claire Bennett</p><p class="text-caption text-on-surface-secondary tabular-nums">Joined 03/06/2024</p></div>
+</a>
+</td>
+<td class="py-3.5 px-3 font-medium text-on-surface-secondary tabular-nums">CUS-10483</td>
+<td class="py-3.5 px-3 text-on-surface">claire.bennett@outlook.com</td>
+<td class="py-3.5 px-3 text-on-surface tabular-nums">07700 900198</td>
+<td class="py-3.5 px-3 text-on-surface">Bristol, BS1 5TR</td>
+<td class="py-3.5 px-3"><a class="font-medium text-on-surface hover:underline tabular-nums" href="#">14 orders</a></td>
+<td class="py-3.5 px-3 font-medium text-on-surface tabular-nums">£1,945.00</td>
+<td class="py-3.5 px-3"><a class="font-medium text-on-surface hover:underline tabular-nums" href="#">#BBEW-94792</a></td>
+<td class="py-3.5 px-3"><span class="px-2 py-0.5 rounded-full bg-success-container text-success-text text-caption font-medium">Delivered</span></td>
+<td class="py-3.5 px-3"><span class="px-2.5 py-1 rounded-sm bg-surface/95 text-on-purple-container text-caption font-medium">5% Discount</span></td>
+<td class="py-3.5 px-3 text-on-surface-secondary tabular-nums">04/12/2026</td>
+<td class="py-3.5 px-3"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-success-text text-caption font-medium">Active</span></td>
+<td class="py-3.5 px-4 text-right"><a class="px-2.5 py-1 rounded-sm border border-border bg-surface text-caption font-label font-medium hover:bg-surface-secondary" href="../26-customer-details/CustomerDetails.html">View</a></td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-table-hover">
+<td class="py-3.5 px-4"><input aria-label="Select Liam Patel" class="rounded-md border-border-strong text-primary focus:ring-accent-blue" type="checkbox"></td>
+<td class="py-3.5 px-3">
+<a class="flex items-center gap-3 group" href="../26-customer-details/CustomerDetails.html">
+<span class="w-9 h-9 rounded-full bg-surface/95 text-success-text border border-border font-label text-caption font-medium flex items-center justify-center shrink-0">LP</span>
+<div><p class="font-label font-medium text-on-surface group-hover:text-on-accent-blue-container">Liam Patel</p><p class="text-caption text-on-surface-secondary tabular-nums">Joined 19/09/2025</p></div>
+</a>
+</td>
+<td class="py-3.5 px-3 font-medium text-on-surface-secondary tabular-nums">CUS-10484</td>
+<td class="py-3.5 px-3 text-on-surface">liam.patel@btinternet.com</td>
+<td class="py-3.5 px-3 text-on-surface tabular-nums">07700 900774</td>
+<td class="py-3.5 px-3 text-on-surface">Leeds, LS1 6DT</td>
+<td class="py-3.5 px-3"><a class="font-medium text-on-surface hover:underline tabular-nums" href="#">6 orders</a></td>
+<td class="py-3.5 px-3 font-medium text-on-surface tabular-nums">£784.20</td>
+<td class="py-3.5 px-3"><a class="font-medium text-on-surface hover:underline tabular-nums" href="#">#BBEW-94210</a></td>
+<td class="py-3.5 px-3"><span class="px-2 py-0.5 rounded-full bg-warning-container text-warning-text text-caption font-medium">Pending</span></td>
+<td class="py-3.5 px-3"><span class="px-2.5 py-1 rounded-sm bg-surface-subtle text-on-surface text-caption font-medium">No Discount</span></td>
+<td class="py-3.5 px-3 text-on-surface-secondary tabular-nums">22/10/2026</td>
+<td class="py-3.5 px-3"><span class="px-2.5 py-0.5 rounded-full bg-warning-container text-warning-text text-caption font-medium">Dormant</span></td>
+<td class="py-3.5 px-4 text-right"><a class="px-2.5 py-1 rounded-sm border border-border bg-surface text-caption font-label font-medium hover:bg-surface-secondary" href="../26-customer-details/CustomerDetails.html">View</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination -->
+<div class="px-5 py-3.5 border-t border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-caption font-label text-on-surface-secondary">
+<span class="tabular-nums">Showing 1–25 of 12,480 customers</span>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 rounded-sm border border-border bg-surface text-on-surface-secondary" type="button">Previous</button>
+<button class="px-3 py-1.5 rounded-sm bg-primary text-on-primary font-medium tabular-nums" type="button">1</button>
+<button class="px-3 py-1.5 rounded-sm border border-border bg-surface text-on-surface tabular-nums" type="button">2</button>
+<button class="px-3 py-1.5 rounded-sm border border-border bg-surface text-on-surface tabular-nums" type="button">3</button>
+<button class="px-3 py-1.5 rounded-sm border border-border bg-surface text-on-surface" type="button">Next</button>
+</div>
+</div>
+</section>
+</main>
+</div>
+<!-- 520px Advanced Filters Right-Side Drawer -->
+<aside class="fixed inset-y-0 right-0 z-50 w-full max-w-[520px] bg-surface/95 text-on-surface border-l border-border shadow-2xl flex flex-col hidden h-[1024px] backdrop-blur-xl" id="filters-drawer" data-stitch-vh="h-[1024px]===h-[100dvh]">
+<div class="px-6 py-5 border-b border-sidebar-border flex items-center justify-between shrink-0">
+<div>
+<h2 class="font-headline text-headline-sm text-on-surface">Advanced Customer Filters</h2>
+<p class="font-caption text-caption text-on-surface-secondary">Refine Regular Customers by spend, frequency, and location.</p>
+</div>
+<button aria-label="Close filters" class="w-9 h-9 rounded-DEFAULT border border-border flex items-center justify-center text-on-surface-secondary hover:text-on-surface" onclick="toggleFiltersDrawer(false)" type="button">✕</button>
+</div>
+<div class="flex-1 overflow-y-auto p-6 space-y-5 text-body-sm">
+<div class="grid grid-cols-2 gap-4">
+<div><label class="block font-label text-label-sm mb-1">Min Total Spending (£)</label><input class="w-full h-10 px-3 rounded-control border border-border tabular-nums" placeholder="0.00" type="text"></div>
+<div><label class="block font-label text-label-sm mb-1">Max Total Spending (£)</label><input class="w-full h-10 px-3 rounded-control border border-border tabular-nums" placeholder="25,000.00" type="text"></div>
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div><label class="block font-label text-label-sm mb-1">Town or City</label><input class="w-full h-10 px-3 rounded-control border border-border" placeholder="e.g. Manchester" type="text"></div>
+<div><label class="block font-label text-label-sm mb-1">UK Postcode</label><input class="w-full h-10 px-3 rounded-control border border-border" placeholder="e.g. M1 4BT" type="text"></div>
+</div>
+</div>
+<div class="px-6 py-4 border-t border-border bg-surface-secondary flex items-center justify-between shrink-0">
+<button class="h-10 px-4 rounded-control border border-border bg-surface font-label text-label-sm font-medium" onclick="toggleFiltersDrawer(false)" type="button">Reset Filters</button>
+<button class="h-10 px-5 rounded-control bg-primary hover:bg-primary-hover text-on-primary font-label text-label-sm font-medium" onclick="toggleFiltersDrawer(false)" type="button">Apply Filters</button>
+</div>
+</aside>
+</div>
+<script>
+    function toggleMobileSidebar(open) {
+      document.getElementById('app-sidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('mobile-backdrop').classList.toggle('hidden', !open);
+    }
+    function toggleFiltersDrawer(open) {
+      document.getElementById('filters-drawer').classList.toggle('hidden', !open);
+    }
+  </script>
+
+
+</body></html>

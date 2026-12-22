@@ -1,0 +1,312 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>BBEW — Archived Products (Product Management)</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&amp;family=Inter:wght@400;500&amp;family=Poppins:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFD600',
+        'on-primary': '#111111',
+        'primary-hover': '#F2C900',
+        'primary-pressed': '#E6BD00',
+        'primary-container': '#FFF9E0',
+        'on-primary-container': '#111111',
+        'light-yellow': '#FFF9E0',
+        'ultra-light-yellow': '#FFFDF0',
+        'yellow-border': '#E5D37A',
+        'premium-black': '#111111',
+        'sidebar-black': '#111111',
+        'deep-black': '#111111',
+        'dark-surface': '#1C1C1E',
+        'sidebar-hover': '#242426',
+        'sidebar-active': '#FFD600',
+        'sidebar-border': '#2C2C2E',
+        'sidebar-text': '#FFFFFF',
+        'sidebar-text-secondary': '#A1A1AA',
+        'charcoal-sidebar': '#111111',
+        'charcoal-hover': '#242426',
+        'charcoal-divider': '#2C2C2E',
+        'muted-blue': '#007AFF',
+        'accent-blue': '#007AFF',
+        'deep-blue': '#0056B3',
+        'electric-blue': '#007AFF',
+        'on-accent-blue': '#FFFFFF',
+        'light-blue': '#EAF3FF',
+        'ice-blue': '#F0F7FF',
+        'blue-container': '#EAF3FF',
+        'blue-border': '#B8D8FF',
+        'accent-blue-container': '#EAF3FF',
+        'on-accent-blue-container': '#004B9A',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'dashboard-bg': '#FAFAFA',
+        'surface-secondary': '#F5F5F7',
+        'hover-surface': '#F0F0F2',
+        'on-surface-secondary': '#636366',
+        'surface-subtle': '#F5F5F7',
+        'neutral-container': '#F5F5F7',
+        'table-header': '#FAFAFC',
+        'table-hover': '#F0F0F2',
+        'selected-row': '#FFF9E0',
+        'border': '#E5E5E7',
+        'divider': '#EEEEF0',
+        'border-strong': '#C7C7CC',
+        'soft-mint': '#ECFDF3',
+        'soft-lavender': '#F6EEFC',
+        'soft-cyan': '#EAF3FF',
+        'soft-orange': '#FFF6E6',
+        'soft-peach': '#FFF6E6',
+        'soft-pink': '#FFF1F0',
+        'soft-rose': '#FFF1F0',
+        'accent-purple': '#AF52DE',
+        'accent-teal': '#34C759',
+        'error': '#FF3B30',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFF1F0',
+        'error-text': '#C41E14',
+        'on-error-container': '#991B1B',
+        'warning': '#FF9500',
+        'on-warning': '#111111',
+        'warning-container': '#FFF6E6',
+        'warning-text': '#A35700',
+        'on-warning-container': '#7C4200',
+        'purple-container': '#F6EEFC',
+        'on-purple-container': '#7E22A8',
+        'success': '#34C759',
+        'on-success': '#FFFFFF',
+        'success-container': '#ECFDF3',
+        'success-text': '#147A32',
+        'on-success-container': '#0F5E26',
+        'neutral-grey': '#8E8E93',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'control': '12px',
+        'md': '12px',
+        'sm-card': '14px',
+        'lg': '16px',
+        'card': '18px',
+        'xl': '20px',
+        'popup': '22px',
+        'modal': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'kpi': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'button': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'headline': ['"Fraunces"', 'Georgia', 'serif'],
+        'title': ['"Fraunces"', 'Georgia', 'serif'],
+        'summary': ['"Fraunces"', 'Georgia', 'serif'],
+        'body': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'label': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'caption': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'micro': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'doc': ['"Cambria"', 'Georgia', '"Times New Roman"', 'serif'],
+      },
+      fontSize: {
+        'kpi-featured': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-featured-mobile': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'page-title': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'kpi-standard': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-heading': ['17px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'kpi-value': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'summary-num': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'micro': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '160ms',
+        'surface-enter': '220ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+<style>[hidden]{display:none!important;}</style>
+</head>
+<body class="bg-dashboard-bg text-on-surface font-body antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<div class="fixed inset-0 bg-premium-black/40 z-40 lg:hidden hidden" id="mobile-backdrop" onclick="toggleMobileSidebar(false)"></div>
+<aside class="fixed lg:sticky top-0 left-0 z-50 lg:z-30 w-[264px] shrink-0 bg-premium-black text-surface border-r border-sidebar-border flex flex-col transition-transform duration-surface-enter -translate-x-full lg:translate-x-0 h-[1024px] backdrop-blur-xl" id="app-sidebar" data-stitch-vh="h-[1024px]===h-[100dvh]">
+<div class="h-[72px] px-5 flex items-center justify-between border-b border-sidebar-border shrink-0">
+<a class="flex items-center gap-3" href="../16-enterprise-dashboard/EnterpriseDashboard.html">
+<div class="w-9 h-9 rounded-DEFAULT bg-primary text-on-primary flex items-center justify-center font-headline font-medium text-body-md">B</div>
+<div class="flex flex-col"><span class="font-headline font-medium text-body-md text-surface leading-none whitespace-nowrap">BBEW</span><span class="font-micro text-micro uppercase text-sidebar-text-secondary tracking-wider whitespace-nowrap mt-1">Administration Portal</span></div>
+</a>
+<button aria-label="Close" class="lg:hidden p-1.5 rounded-DEFAULT text-sidebar-text-secondary hover:text-surface" onclick="toggleMobileSidebar(false)" type="button">✕</button>
+</div>
+<nav aria-label="Primary navigation" class="flex-1 overflow-y-auto px-3 py-4 space-y-1 min-h-0">
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../16-enterprise-dashboard/EnterpriseDashboard.html">Dashboard</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../21-all-customers/AllCustomers.html">Customer Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../29-all-trade-accounts/AllTradeAccounts.html">Trade Account Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../39-all-orders/AllOrders.html">Order Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../51-all-guests/AllGuests.html">Guest Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../63-all-categories/AllCategories.html">Category Management</a>
+<div>
+<div class="relative flex items-center justify-between px-3 py-2 rounded-control bg-sidebar-hover text-surface font-label text-label-md font-medium">
+<span class="absolute left-0 top-1.5 bottom-1.5 w-1 bg-primary rounded-r"></span>
+<span class="pl-1">Product Management</span>
+<svg class="w-4 h-4 shrink-0 text-sidebar-text-secondary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></svg>
+</div>
+<div class="mt-1 ml-3 pl-3 border-l border-sidebar-border space-y-1">
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../69-all-products/AllProducts.html">All Products</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../70-add-product/AddProduct.html">Add Product</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../73-sub-products/SubProducts.html">Sub-Products</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../74-product-tags/ProductTags.html">Product Tags</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../75-csv-upload/CsvUpload.html">CSV Upload</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../76-csv-download/CsvDownload.html">CSV Download</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../77-bulk-product-management/BulkProductManagement.html">Bulk Product Management</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../78-publication-management/PublicationManagement.html">Publication Management</a>
+<a class="relative block px-2.5 py-1.5 rounded text-label-sm text-surface bg-sidebar-hover font-medium" href="../79-archived-products/ArchivedProducts.html"><span class="absolute -left-3 top-1.5 bottom-1.5 w-1 bg-primary rounded-r"></span>Archived Products</a>
+</div>
+</div>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Roles &amp; Permissions</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Quotation Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Basket Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">CMS Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Blogs &amp; News Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Refund Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Inventory Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Revenue Entry Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Revenue Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Settings</a>
+    <a class="block px-3 py-2 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../175-all-support-tickets/AllSupportTickets.html">Support &amp; Tickets</a>
+  </nav>
+</aside>
+<div class="flex-1 min-w-0 flex flex-col">
+<header class="h-[72px] bg-surface/95 border-b border-border/80 sticky top-0 z-30 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 backdrop-blur-md border-border">
+<div class="flex items-center gap-3 min-w-0">
+<button aria-label="Open menu" class="lg:hidden p-2 rounded-DEFAULT border border-border text-on-surface" onclick="toggleMobileSidebar(true)" type="button">☰</button>
+<nav aria-label="Breadcrumb" class="flex items-center gap-2 text-label-sm">
+<a class="hidden sm:inline text-on-surface-secondary hover:text-on-surface" href="../69-all-products/AllProducts.html">Product Management</a>
+<span class="hidden sm:inline text-on-surface-secondary">/</span>
+<span class="font-medium text-on-surface">Archived Products</span>
+</nav>
+</div>
+<button class="h-10 px-5 rounded-md bg-primary hover:bg-primary-hover text-on-primary text-label-sm font-label font-medium" onclick="openDrawer(&#39;restore-drawer&#39;)" type="button">Restore Selected</button>
+</header>
+<main class="flex-1 p-4 sm:p-6 lg:p-6 space-y-5 max-w-[1600px] w-full mx-auto">
+<section class="space-y-1.5">
+<span class="font-micro text-micro uppercase tracking-wider text-on-surface">ARCHIVED RECORDS</span>
+<h1 class="font-headline text-page-title text-on-surface">Archived Products</h1>
+<p class="font-body text-body-sm text-on-surface-secondary">Review discontinued and archived catalogue records while preserving historical orders, invoices and inventory history.</p>
+</section>
+<!-- 6 White KPI Cards -->
+<section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+<div class="p-4 rounded-card bg-surface/95 border border-border/80 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]"><div class="w-7 h-1 bg-primary rounded-full mb-2"></div><p class="font-caption text-caption text-on-surface-secondary">Total Archived</p><p class="font-kpi text-headline-sm tabular-nums">160</p></div>
+<div class="p-4 rounded-card bg-surface/95 border border-border/80 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]"><p class="font-caption text-caption text-on-surface-secondary">This Month</p><p class="font-kpi text-headline-sm tabular-nums mt-3">14</p></div>
+<div class="p-4 rounded-card bg-surface/95 border border-border/80 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]"><p class="font-caption text-caption text-on-surface-secondary">Parent Products</p><p class="font-kpi text-headline-sm tabular-nums mt-3">118</p></div>
+<div class="p-4 rounded-card bg-surface/95 border border-border/80 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]"><p class="font-caption text-caption text-on-surface-secondary">Sub-Products</p><p class="font-kpi text-headline-sm tabular-nums mt-3">42</p></div>
+<div class="p-4 rounded-card bg-surface/95 border border-border/80 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]"><p class="font-caption text-caption text-on-surface-secondary">With Stock</p><p class="font-kpi text-headline-sm text-warning-text tabular-nums mt-3">22</p></div>
+<div class="p-4 rounded-card bg-surface/95 border border-border/80 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]"><p class="font-caption text-caption text-on-surface-secondary">Restorable</p><p class="font-kpi text-headline-sm text-success-text tabular-nums mt-3">148</p></div>
+</section>
+<!-- Archived Product Table -->
+<section class="bg-surface/90 border border-border/80 rounded-lg overflow-hidden backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse min-w-[960px]">
+<thead class>
+<tr class="bg-surface-secondary border-b border-border text-caption font-label text-on-surface">
+<th class="py-3 px-4 w-10"><input aria-label="Select all" class="rounded-md border-border-strong text-on-surface" type="checkbox"></th>
+<th class="py-3 px-3">Product</th>
+<th class="py-3 px-3">SKU</th>
+<th class="py-3 px-3 text-right">Stock</th>
+<th class="py-3 px-3 text-right">Orders</th>
+<th class="py-3 px-3">Reason</th>
+<th class="py-3 px-3">Archived Date</th>
+<th class="py-3 px-4 text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-border text-body-sm">
+<tr>
+<td class="py-3.5 px-4"><input class="rounded-md border-border-strong text-on-surface" type="checkbox"></td>
+<td class="py-3.5 px-3 font-medium">Halogen GU10 50W Spotlight (Legacy)</td>
+<td class="py-3.5 px-3 font-caption">BBEW-HAL-GU10</td>
+<td class="py-3.5 px-3 text-right tabular-nums">0</td>
+<td class="py-3.5 px-3 text-right tabular-nums">1,248</td>
+<td class="py-3.5 px-3 text-caption">Discontinued</td>
+<td class="py-3.5 px-3 text-caption">04/12/2026</td>
+<td class="py-3.5 px-4 text-right space-x-2"><button class="text-caption font-label text-on-surface hover:underline" onclick="openDrawer(&#39;restore-drawer&#39;)" type="button">Restore</button><button class="text-caption font-label text-error-text hover:underline" onclick="openModal(&#39;delete-modal&#39;)" type="button">Delete</button></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</div>
+</div>
+<!-- Restore Product Drawer -->
+<div class="fixed inset-0 z-50 hidden" id="restore-drawer">
+<div class="fixed inset-0 bg-premium-black/30" onclick="closeDrawer(&#39;restore-drawer&#39;)"></div>
+<aside class="fixed top-0 right-0 h-full w-full max-w-[520px] bg-surface/95 text-on-surface border-l border-border shadow-xl flex flex-col z-10 h-[1024px] backdrop-blur-xl" data-stitch-vh="h-[1024px]===h-[100dvh]">
+<div class="h-[72px] px-6 border-b border-sidebar-border flex items-center justify-between shrink-0"><h2 class="font-headline text-headline-sm">Restore Archived Product</h2><button class="w-9 h-9 rounded-DEFAULT border border-border" onclick="closeDrawer(&#39;restore-drawer&#39;)" type="button">✕</button></div>
+<div class="flex-1 p-6 space-y-4">
+<p class="font-medium">Halogen GU10 50W Spotlight (BBEW-HAL-GU10)</p>
+<div><label class="block font-label text-label-sm mb-1.5">Restoration Mode</label><select class="w-full h-11 px-3 rounded-control border border-border"><option selected>Restore as Draft (Recommended)</option><option>Restore and Publish</option></select></div>
+</div>
+<div class="p-6 border-t border-border flex justify-end gap-2 shrink-0"><button class="h-10 px-4 rounded-control border border-border" onclick="closeDrawer(&#39;restore-drawer&#39;)" type="button">Cancel</button><button class="h-10 px-5 rounded-control bg-primary text-on-primary font-medium" onclick="closeDrawer(&#39;restore-drawer&#39;)" type="button">Restore Product</button></div>
+</aside>
+</div>
+<!-- Permanent Deletion Confirmation Modal -->
+<div class="fixed inset-0 z-50 hidden flex items-center justify-center p-4" id="delete-modal">
+<div class="fixed inset-0 bg-premium-black/40" onclick="closeModal(&#39;delete-modal&#39;)"></div>
+<div class="relative bg-surface/95 border border-border rounded-modal w-full max-w-md p-6 space-y-4 z-10 backdrop-blur-xl shadow-[0_20px_50px_-12px_rgba(17,17,17,0.16)]">
+<h3 class="font-headline text-headline-sm text-error-text">Permanent Deletion Blocked</h3>
+<p class="font-body text-body-sm text-on-surface-secondary">This product is referenced by 1,248 historical orders and issued invoices. Keep it archived to preserve accounting records.</p>
+<div class="flex justify-end"><button class="h-10 px-4 rounded-md border border-border text-label-sm" onclick="closeModal(&#39;delete-modal&#39;)" type="button">Close</button></div>
+</div>
+</div>
+<script>
+    function toggleMobileSidebar(open) {
+      const sb = document.getElementById('app-sidebar');
+      const bd = document.getElementById('mobile-backdrop');
+      if (open) { sb.classList.remove('-translate-x-full'); bd.classList.remove('hidden'); }
+      else { sb.classList.add('-translate-x-full'); bd.classList.add('hidden'); }
+    }
+    function openDrawer(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeDrawer(id) { document.getElementById(id).classList.add('hidden'); }
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+  </script>
+
+
+</body></html>

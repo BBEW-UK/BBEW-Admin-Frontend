@@ -1,0 +1,278 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>BBEW — Add &amp; Edit Customer Drawers &amp; Export</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&amp;family=Inter:wght@400;500&amp;family=Poppins:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFD600',
+        'on-primary': '#111111',
+        'primary-hover': '#F2C900',
+        'primary-pressed': '#E6BD00',
+        'primary-container': '#FFF9E0',
+        'on-primary-container': '#111111',
+        'light-yellow': '#FFF9E0',
+        'ultra-light-yellow': '#FFFDF0',
+        'yellow-border': '#E5D37A',
+        'premium-black': '#111111',
+        'sidebar-black': '#111111',
+        'deep-black': '#111111',
+        'dark-surface': '#1C1C1E',
+        'sidebar-hover': '#242426',
+        'sidebar-active': '#FFD600',
+        'sidebar-border': '#2C2C2E',
+        'sidebar-text': '#FFFFFF',
+        'sidebar-text-secondary': '#A1A1AA',
+        'charcoal-sidebar': '#111111',
+        'charcoal-hover': '#242426',
+        'charcoal-divider': '#2C2C2E',
+        'muted-blue': '#007AFF',
+        'accent-blue': '#007AFF',
+        'deep-blue': '#0056B3',
+        'electric-blue': '#007AFF',
+        'on-accent-blue': '#FFFFFF',
+        'light-blue': '#EAF3FF',
+        'ice-blue': '#F0F7FF',
+        'blue-container': '#EAF3FF',
+        'blue-border': '#B8D8FF',
+        'accent-blue-container': '#EAF3FF',
+        'on-accent-blue-container': '#004B9A',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'dashboard-bg': '#FAFAFA',
+        'surface-secondary': '#F5F5F7',
+        'hover-surface': '#F0F0F2',
+        'on-surface-secondary': '#636366',
+        'surface-subtle': '#F5F5F7',
+        'neutral-container': '#F5F5F7',
+        'table-header': '#FAFAFC',
+        'table-hover': '#F0F0F2',
+        'selected-row': '#FFF9E0',
+        'border': '#E5E5E7',
+        'divider': '#EEEEF0',
+        'border-strong': '#C7C7CC',
+        'soft-mint': '#ECFDF3',
+        'soft-lavender': '#F6EEFC',
+        'soft-cyan': '#EAF3FF',
+        'soft-orange': '#FFF6E6',
+        'soft-peach': '#FFF6E6',
+        'soft-pink': '#FFF1F0',
+        'soft-rose': '#FFF1F0',
+        'accent-purple': '#AF52DE',
+        'accent-teal': '#34C759',
+        'error': '#FF3B30',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFF1F0',
+        'error-text': '#C41E14',
+        'on-error-container': '#991B1B',
+        'warning': '#FF9500',
+        'on-warning': '#111111',
+        'warning-container': '#FFF6E6',
+        'warning-text': '#A35700',
+        'on-warning-container': '#7C4200',
+        'purple-container': '#F6EEFC',
+        'on-purple-container': '#7E22A8',
+        'success': '#34C759',
+        'on-success': '#FFFFFF',
+        'success-container': '#ECFDF3',
+        'success-text': '#147A32',
+        'on-success-container': '#0F5E26',
+        'neutral-grey': '#8E8E93',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'control': '12px',
+        'md': '12px',
+        'sm-card': '14px',
+        'lg': '16px',
+        'card': '18px',
+        'xl': '20px',
+        'popup': '22px',
+        'modal': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'kpi': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'button': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'headline': ['"Fraunces"', 'Georgia', 'serif'],
+        'title': ['"Fraunces"', 'Georgia', 'serif'],
+        'summary': ['"Fraunces"', 'Georgia', 'serif'],
+        'body': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'label': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'caption': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'micro': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'doc': ['"Cambria"', 'Georgia', '"Times New Roman"', 'serif'],
+      },
+      fontSize: {
+        'kpi-featured': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-featured-mobile': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'page-title': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'kpi-standard': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-heading': ['17px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'kpi-value': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'summary-num': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'micro': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '160ms',
+        'surface-enter': '220ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+</head>
+<body class="bg-dashboard-bg text-on-surface font-body antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<!-- Premium Black Sidebar (264px) -->
+<aside class="hidden lg:flex w-[264px] shrink-0 bg-premium-black text-surface border-r border-sidebar-border flex-col h-[1024px] backdrop-blur-xl" data-stitch-vh="h-[1024px]===h-[100dvh]">
+<div class="h-[72px] px-5 flex items-center gap-3 border-b border-sidebar-border shrink-0">
+<a class="flex items-center gap-3" href="../16-enterprise-dashboard/EnterpriseDashboard.html">
+<div class="w-9 h-9 rounded-DEFAULT bg-primary text-on-primary flex items-center justify-center font-headline font-medium text-body-md">B</div>
+<div class="flex flex-col"><span class="font-headline font-medium text-body-md text-surface leading-none whitespace-nowrap">BBEW</span><span class="font-micro text-micro uppercase text-sidebar-text-secondary tracking-wider whitespace-nowrap mt-1">Administration Portal</span></div>
+</a>
+</div>
+<nav class="flex-1 overflow-y-auto px-3 py-4 space-y-4 min-h-0">
+<div class="space-y-1">
+<p class="px-3 font-micro text-micro uppercase text-sidebar-text-secondary tracking-wider whitespace-nowrap">Customer Management</p>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary text-on-primary font-label text-label-sm font-medium" href="../21-all-customers/AllCustomers.html"><span>Customer Management</span></a>
+</div>
+    <a class="block px-3 py-2 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../175-all-support-tickets/AllSupportTickets.html">Support &amp; Tickets</a>
+  </nav>
+</aside>
+<!-- Main Workspace showcasing Add Customer Drawer (520px) + Edit Customer / Export Modal -->
+<div class="flex-1 min-w-0 flex flex-col">
+<header class="h-[72px] bg-surface/95 border-b border-border/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 backdrop-blur-md border-border">
+<nav aria-label="Breadcrumb" class="flex items-center gap-2 text-label-sm">
+<a class="text-on-surface-secondary hover:text-on-surface" href="../21-all-customers/AllCustomers.html">Customer Management</a>
+<span class="text-on-surface-secondary">/</span>
+<span class="font-medium text-on-surface">Add, Edit &amp; Export Customer</span>
+</nav>
+</header>
+<main class="flex-1 p-4 sm:p-6 lg:p-6 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start max-w-[1440px] mx-auto w-full">
+<!-- 520px Add Customer Drawer -->
+<section class="xl:col-span-6 bg-surface border border-border-strong rounded-xl overflow-hidden shadow-lg">
+<div class="px-6 py-5 border-b border-border flex items-center gap-3">
+<div class="w-10 h-10 rounded-DEFAULT bg-light-yellow border border-yellow-border text-on-primary flex items-center justify-center font-medium">+</div>
+<div>
+<h1 class="font-headline text-headline-sm text-on-surface">Add customer</h1>
+<p class="font-caption text-caption text-on-surface-secondary">Create a new Regular Customer account.</p>
+</div>
+</div>
+<div class="p-6 space-y-5 text-body-sm">
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div><label class="block font-label text-label-sm mb-1">First Name</label><input class="w-full h-11 px-3.5 rounded-md border border-border" placeholder="e.g. Emily" type="text"></div>
+<div><label class="block font-label text-label-sm mb-1">Last Name</label><input class="w-full h-11 px-3.5 rounded-md border border-border" placeholder="e.g. Carter" type="text"></div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div><label class="block font-label text-label-sm mb-1">Email Address</label><input class="w-full h-11 px-3.5 rounded-md border border-border" placeholder="emily.carter@example.co.uk" type="email"></div>
+<div><label class="block font-label text-label-sm mb-1">Phone Number</label><input class="w-full h-11 px-3.5 rounded-md border border-border tabular-nums" placeholder="07700 900123" type="tel"></div>
+</div>
+<div class="pt-3 border-t border-border space-y-3">
+<p class="font-label text-label-md font-medium text-on-surface">UK Billing Address</p>
+<input class="w-full h-11 px-3.5 rounded-md border border-border" placeholder="Address Line 1" type="text">
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+<input class="h-11 px-3.5 rounded-md border border-border" placeholder="Town or City" type="text">
+<input class="h-11 px-3.5 rounded-md border border-border" placeholder="Postcode (e.g. SW1A 1AA)" type="text">
+<input class="h-11 px-3.5 rounded-md border border-border bg-surface-secondary text-on-surface-secondary" readonly type="text" value="United Kingdom">
+</div>
+<label class="flex items-center gap-2 text-caption font-medium"><input checked class="rounded-md border-border-strong text-primary" type="checkbox"> Delivery address is the same as billing address</label>
+</div>
+</div>
+<div class="px-6 py-4 border-t border-border bg-surface-secondary flex items-center justify-end gap-2.5">
+<a class="h-10 px-4 rounded-md border border-border bg-surface font-label text-label-sm font-medium inline-flex items-center" href="../21-all-customers/AllCustomers.html">Cancel</a>
+<button class="h-10 px-5 rounded-md bg-primary hover:bg-primary-hover text-on-primary font-label text-label-sm font-medium" type="button">Create Customer</button>
+</div>
+</section>
+<!-- Right Column: Edit Customer Summary & Export Configuration Modal -->
+<div class="xl:col-span-6 space-y-6">
+<!-- Edit Customer Header & Read-only ID -->
+<section class="bg-surface border border-border-strong rounded-xl overflow-hidden shadow-lg">
+<div class="px-6 py-4 border-b border-border flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="w-10 h-10 rounded-full bg-surface/95 text-on-surface font-label font-medium flex items-center justify-center">OG</span>
+<div>
+<h2 class="font-headline text-headline-sm text-on-surface">Edit customer</h2>
+<p class="font-caption text-caption text-on-surface-secondary tabular-nums">CUS-10482 (Read-only) · Updated 01/12/2026 by James Harrison</p>
+</div>
+</div>
+<span class="px-2.5 py-0.5 rounded-full bg-success-container text-success-text text-caption font-medium">Active</span>
+</div>
+<div class="p-6 space-y-4 text-body-sm">
+<div class="grid grid-cols-2 gap-4">
+<div><label class="block font-label text-label-sm mb-1">First Name</label><input class="w-full h-10 px-3 rounded-md border border-border" type="text" value="Oliver"></div>
+<div><label class="block font-label text-label-sm mb-1">Last Name</label><input class="w-full h-10 px-3 rounded-md border border-border" type="text" value="Grant"></div>
+</div>
+<div><label class="block font-label text-label-sm mb-1">Internal Notes</label><input class="w-full h-10 px-3 rounded-md border border-border" type="text" value="Prefers morning DPD delivery slots."></div>
+</div>
+<div class="px-6 py-3.5 border-t border-border bg-surface-secondary flex justify-end gap-2.5">
+<button class="h-9 px-4 rounded-md border border-border bg-surface font-label text-label-sm font-medium" type="button">Cancel</button>
+<button class="h-9 px-4 rounded-md bg-primary hover:bg-primary-hover text-on-primary font-label text-label-sm font-medium" type="button">Save Changes</button>
+</div>
+</section>
+<!-- Export Customers Configuration Modal -->
+<section class="bg-surface border border-border-strong rounded-xl overflow-hidden shadow-lg">
+<div class="px-6 py-4 border-b border-border flex items-center justify-between">
+<h2 class="font-headline text-headline-sm text-on-surface">Export Customers (CSV)</h2>
+<span class="px-2.5 py-0.5 rounded-full bg-surface/95 text-on-surface text-caption font-medium tabular-nums">12,480 records</span>
+</div>
+<div class="p-6 space-y-3 text-body-sm">
+<div class="flex flex-col gap-2">
+<label class="inline-flex items-center gap-2"><input checked class="text-primary" name="exp" type="radio"> Export All Filtered Customers (12,480)</label>
+<label class="inline-flex items-center gap-2"><input class="text-primary" name="exp" type="radio"> Export Current Page (25)</label>
+<label class="inline-flex items-center gap-2"><input class="text-primary" name="exp" type="radio"> Export Selected Customers (2)</label>
+</div>
+</div>
+<div class="px-6 py-3.5 border-t border-border bg-surface-secondary flex justify-end gap-2.5">
+<button class="h-9 px-4 rounded-md border border-border bg-surface font-label text-label-sm font-medium" type="button">Cancel</button>
+<button class="h-9 px-4 rounded-md bg-primary hover:bg-primary-hover text-on-primary font-label text-label-sm font-medium" type="button">Export CSV</button>
+</div>
+</section>
+</div>
+</main>
+</div>
+</div>
+
+
+</body></html>

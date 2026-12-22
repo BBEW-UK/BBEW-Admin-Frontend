@@ -1,0 +1,363 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>BBEW — Contact Information (CMS Management)</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&amp;family=Inter:wght@400;500&amp;family=Poppins:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFD600',
+        'on-primary': '#111111',
+        'primary-hover': '#F2C900',
+        'primary-pressed': '#E6BD00',
+        'primary-container': '#FFF9E0',
+        'on-primary-container': '#111111',
+        'light-yellow': '#FFF9E0',
+        'ultra-light-yellow': '#FFFDF0',
+        'yellow-border': '#E5D37A',
+        'premium-black': '#111111',
+        'sidebar-black': '#111111',
+        'deep-black': '#111111',
+        'dark-surface': '#1C1C1E',
+        'sidebar-hover': '#242426',
+        'sidebar-active': '#FFD600',
+        'sidebar-border': '#2C2C2E',
+        'sidebar-text': '#FFFFFF',
+        'sidebar-text-secondary': '#A1A1AA',
+        'charcoal-sidebar': '#111111',
+        'charcoal-hover': '#242426',
+        'charcoal-divider': '#2C2C2E',
+        'muted-blue': '#007AFF',
+        'accent-blue': '#007AFF',
+        'deep-blue': '#0056B3',
+        'electric-blue': '#007AFF',
+        'on-accent-blue': '#FFFFFF',
+        'light-blue': '#EAF3FF',
+        'ice-blue': '#F0F7FF',
+        'blue-container': '#EAF3FF',
+        'blue-border': '#B8D8FF',
+        'accent-blue-container': '#EAF3FF',
+        'on-accent-blue-container': '#004B9A',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'dashboard-bg': '#FAFAFA',
+        'surface-secondary': '#F5F5F7',
+        'hover-surface': '#F0F0F2',
+        'on-surface-secondary': '#636366',
+        'surface-subtle': '#F5F5F7',
+        'neutral-container': '#F5F5F7',
+        'table-header': '#FAFAFC',
+        'table-hover': '#F0F0F2',
+        'selected-row': '#FFF9E0',
+        'border': '#E5E5E7',
+        'divider': '#EEEEF0',
+        'border-strong': '#C7C7CC',
+        'soft-mint': '#ECFDF3',
+        'soft-lavender': '#F6EEFC',
+        'soft-cyan': '#EAF3FF',
+        'soft-orange': '#FFF6E6',
+        'soft-peach': '#FFF6E6',
+        'soft-pink': '#FFF1F0',
+        'soft-rose': '#FFF1F0',
+        'accent-purple': '#AF52DE',
+        'accent-teal': '#34C759',
+        'error': '#FF3B30',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFF1F0',
+        'error-text': '#C41E14',
+        'on-error-container': '#991B1B',
+        'warning': '#FF9500',
+        'on-warning': '#111111',
+        'warning-container': '#FFF6E6',
+        'warning-text': '#A35700',
+        'on-warning-container': '#7C4200',
+        'purple-container': '#F6EEFC',
+        'on-purple-container': '#7E22A8',
+        'success': '#34C759',
+        'on-success': '#FFFFFF',
+        'success-container': '#ECFDF3',
+        'success-text': '#147A32',
+        'on-success-container': '#0F5E26',
+        'neutral-grey': '#8E8E93',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'control': '12px',
+        'md': '12px',
+        'sm-card': '14px',
+        'lg': '16px',
+        'card': '18px',
+        'xl': '20px',
+        'popup': '22px',
+        'modal': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'kpi': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'button': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'headline': ['"Fraunces"', 'Georgia', 'serif'],
+        'title': ['"Fraunces"', 'Georgia', 'serif'],
+        'summary': ['"Fraunces"', 'Georgia', 'serif'],
+        'body': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'label': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'caption': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'micro': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'doc': ['"Cambria"', 'Georgia', '"Times New Roman"', 'serif'],
+      },
+      fontSize: {
+        'kpi-featured': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-featured-mobile': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'page-title': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'kpi-standard': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-heading': ['17px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'kpi-value': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'summary-num': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'micro': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '160ms',
+        'surface-enter': '220ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+<style>
+    [hidden] { display: none !important; }
+    .sidebar-scroll::-webkit-scrollbar { width: 5px; }
+    .sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+    .sidebar-scroll::-webkit-scrollbar-thumb { background: #303236; border-radius: 9999px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-dashboard-bg text-on-surface font-body antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<div class="fixed inset-0 bg-premium-black/40 z-40 lg:hidden hidden" id="mobile-backdrop" onclick="toggleMobileSidebar(false)"></div>
+<aside class="fixed lg:sticky top-0 left-0 z-50 lg:z-30 w-[264px] shrink-0 bg-premium-black text-surface border-r border-sidebar-border flex flex-col transition-all duration-surface-enter -translate-x-full lg:translate-x-0 h-[1024px] backdrop-blur-xl" id="app-sidebar" data-stitch-vh="h-[1024px]===h-[100dvh]">
+<div class="h-[72px] px-5 flex items-center justify-between border-b border-sidebar-border shrink-0">
+<a class="flex items-center gap-3" href="../16-enterprise-dashboard/EnterpriseDashboard.html">
+<div class="w-9 h-9 rounded-DEFAULT bg-primary text-on-primary flex items-center justify-center font-headline font-medium text-body-md shrink-0">B</div>
+<div class="sidebar-label flex flex-col">
+<span class="font-headline font-medium text-body-md text-surface leading-none whitespace-nowrap">BBEW</span>
+<span class="font-micro text-micro uppercase text-sidebar-text-secondary tracking-wider whitespace-nowrap mt-1">Administration Portal</span>
+</div>
+</a>
+<button aria-label="Close navigation" class="lg:hidden p-1.5 text-sidebar-text-secondary" onclick="toggleMobileSidebar(false)" type="button">✕</button>
+</div>
+<nav aria-label="Primary administration navigation" class="flex-1 overflow-y-auto sidebar-scroll px-3 py-4 space-y-1 min-h-0">
+<p class="sidebar-label px-3 pt-1 pb-1 font-micro text-micro uppercase tracking-wider text-sidebar-text-secondary">Overview</p>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../16-enterprise-dashboard/EnterpriseDashboard.html">Dashboard</a>
+<p class="sidebar-label px-3 pt-3 pb-1 font-micro text-micro uppercase tracking-wider text-sidebar-text-secondary">Customer Management</p>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../21-all-customers/AllCustomers.html">Customer Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../29-all-trade-accounts/AllTradeAccounts.html">Trade Account Management</a>
+<p class="sidebar-label px-3 pt-3 pb-1 font-micro text-micro uppercase tracking-wider text-sidebar-text-secondary">Commerce Management</p>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../39-all-orders/AllOrders.html">Order Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../51-all-guests/AllGuests.html">Guest Management</a>
+<p class="sidebar-label px-3 pt-3 pb-1 font-micro text-micro uppercase tracking-wider text-sidebar-text-secondary">Catalogue Management</p>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../63-all-categories/AllCategories.html">Category Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../69-all-products/AllProducts.html">Product Management</a>
+<p class="sidebar-label px-3 pt-3 pb-1 font-micro text-micro uppercase tracking-wider text-sidebar-text-secondary">Administration &amp; Sales</p>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../80-roles-overview/RolesOverview.html">Roles &amp; Permissions</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../94-all-quotations/AllQuotations.html">Quotation Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../102-all-baskets/AllBaskets.html">Basket Management</a>
+<p class="sidebar-label px-3 pt-3 pb-1 font-micro text-micro uppercase tracking-wider text-sidebar-text-secondary">Website &amp; Operations</p>
+<div>
+<div class="relative flex items-center justify-between px-3 py-2 rounded-control bg-sidebar-hover text-surface font-label text-label-md font-medium">
+<span class="absolute left-0 top-1.5 bottom-1.5 w-1 bg-primary rounded-r"></span>
+<span class="pl-1 sidebar-label">CMS Management</span>
+<svg class="w-4 h-4 shrink-0 text-surface" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></svg>
+</div>
+<div class="sidebar-label mt-1 ml-3 pl-3 border-l border-sidebar-border space-y-1">
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../108-cms-overview/CmsOverview.html">CMS Overview</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../109-homepage-management/HomepageManagement.html">Homepage Management</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../110-banner-management/BannerManagement.html">Banner Management</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../111-static-pages/StaticPages.html">Static Pages</a>
+<a class="relative block px-2.5 py-1.5 rounded text-label-sm text-surface bg-sidebar-hover font-medium" href="../112-contact-information/ContactInformation.html"><span class="absolute -left-3 top-1.5 bottom-1.5 w-1 bg-primary rounded-r"></span>Contact Information</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../113-header-footer/HeaderFooter.html">Header &amp; Footer</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../114-policies-content/PoliciesContent.html">Policies &amp; Content</a>
+</div>
+</div>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Blogs &amp; News Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Refund Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Inventory Management</a>
+<p class="sidebar-label px-3 pt-3 pb-1 font-micro text-micro uppercase tracking-wider text-sidebar-text-secondary">Finance &amp; System</p>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Revenue Entry Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Revenue Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Settings</a>
+    <a class="block px-3 py-2 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../175-all-support-tickets/AllSupportTickets.html">Support &amp; Tickets</a>
+  </nav>
+<div class="p-3 border-t border-sidebar-border bg-dark-surface/90 shrink-0">
+<div class="flex items-center justify-between gap-2 p-2 rounded-DEFAULT">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary font-label font-medium text-label-sm flex items-center justify-center shrink-0">JH</div>
+<div class="sidebar-label min-w-0">
+<p class="font-label text-label-sm font-medium text-surface truncate">James Harrison</p>
+<p class="font-caption text-caption text-sidebar-text-secondary truncate">Super Administrator</p>
+</div>
+</div>
+<a class="sidebar-label text-caption text-sidebar-text-secondary hover:text-primary font-label shrink-0" href="../09-sign-out-modal/SignOutModal.html">Sign Out</a>
+</div>
+</div>
+</aside>
+<div class="flex-1 min-w-0 flex flex-col">
+<header class="h-[72px] bg-surface/95 border-b border-border/80 sticky top-0 z-30 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 backdrop-blur-md border-border">
+<div class="flex items-center gap-3 min-w-0">
+<button aria-label="Open menu" class="lg:hidden p-2 rounded-DEFAULT border border-border text-on-surface" onclick="toggleMobileSidebar(true)" type="button">☰</button>
+<button aria-label="Toggle sidebar" class="hidden lg:inline-flex w-9 h-9 rounded-DEFAULT border border-border hover:bg-surface-secondary items-center justify-center text-on-surface" onclick="toggleCollapseSidebar()" type="button">⇄</button>
+<nav aria-label="Breadcrumb" class="flex items-center gap-2 text-label-sm">
+<a class="text-on-surface-secondary hover:text-on-surface" href="../108-cms-overview/CmsOverview.html">CMS Management</a>
+<span class="text-on-surface-secondary">/</span>
+<span class="font-medium text-on-surface">Contact Information</span>
+</nav>
+</div>
+<div class="flex items-center gap-2.5 shrink-0">
+<button class="h-10 px-4 rounded-md bg-primary hover:bg-primary-hover text-on-primary font-label text-label-sm font-medium" onclick="openEditDrawer()" type="button">Edit Contact Information</button>
+</div>
+</header>
+<main class="flex-1 p-4 sm:p-6 lg:p-6 space-y-5 max-w-[1600px] w-full mx-auto">
+<div>
+<h1 class="font-headline text-page-title text-on-surface">Contact Information</h1>
+<p class="font-body text-body-sm text-on-surface-secondary mt-1">Centralised business contact configuration shared with Settings. Updates sync public website sections without altering historical invoices or orders.</p>
+</div>
+<!-- 4 Primary KPI Cards -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+<div class="p-5 rounded-card bg-surface/95 border border-border/80 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]"><span class="font-label text-label-sm text-on-surface-secondary">Business Status</span><p class="font-kpi text-headline-sm mt-3">Verified &amp; Live</p></div>
+<div class="p-4 rounded-card bg-surface/95 border border-border backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.05)]"><span class="font-kpi font-medium leading-tight text-on-surface min-w-0 text-[20px] sm:text-[22px]">Support Channels</span><p class="font-kpi tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">4</p></div>
+<div class="p-4 rounded-card bg-surface/95 border border-border backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.05)]"><span class="font-kpi font-medium leading-tight text-on-surface min-w-0 text-[20px] sm:text-[22px]">Public Locations</span><p class="font-kpi tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">2</p></div>
+<div class="p-4 rounded-card bg-surface/95 border border-border backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.05)]"><span class="font-kpi font-medium leading-tight text-on-surface min-w-0 text-[20px] sm:text-[22px]">Social Links</span><p class="font-kpi tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">4</p></div>
+</section>
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+<!-- Business & Support Details -->
+<section class="bg-surface/95 border border-border/80 rounded-card p-6 space-y-4 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<h2 class="font-headline text-headline-sm">Business &amp; Support Channels</h2>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-body-sm">
+<div><p class="font-caption text-caption text-on-surface-secondary">Registered Business Name</p><p class="font-medium mt-0.5">BBEW Electrical Wholesale Ltd</p></div>
+<div><p class="font-caption text-caption text-on-surface-secondary">Company &amp; VAT Reg (Illustrative)</p><p class="font-medium mt-0.5 tabular-nums">Co. 10482910 · VAT GB 294 8104 55</p></div>
+<div><p class="font-caption text-caption text-on-surface-secondary">Customer Support</p><p class="font-medium mt-0.5">support@bbew.co.uk · 0113 496 0210</p></div>
+<div><p class="font-caption text-caption text-on-surface-secondary">Trade Account Support</p><p class="font-medium mt-0.5">trade@bbew.co.uk · 0113 496 0220</p></div>
+</div>
+<div class="pt-4 border-t border-border">
+<p class="font-label text-label-sm font-medium mb-2">Global Usage Locations</p>
+<div class="flex flex-wrap gap-2 font-caption text-caption">
+<span class="px-2.5 py-1 rounded-full border border-border bg-surface-secondary">Website Header</span>
+<span class="px-2.5 py-1 rounded-full border border-border bg-surface-secondary">Website Footer</span>
+<span class="px-2.5 py-1 rounded-full border border-border bg-surface-secondary">Contact Us Page</span>
+<span class="px-2.5 py-1 rounded-full border border-border bg-surface-secondary">Trade Account Page</span>
+</div>
+</div>
+</section>
+<!-- Weekly Opening Hours (Europe/London) -->
+<section class="bg-surface/95 border border-border/80 rounded-card p-6 space-y-4 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<div class="flex items-center justify-between">
+<h2 class="font-headline text-headline-sm">Opening Hours</h2>
+<span class="font-caption text-caption text-on-surface-secondary">Europe/London</span>
+</div>
+<div class="divide-y divide-border text-body-sm">
+<div class="py-2 flex justify-between"><span>Monday – Thursday</span><span class="tabular-nums font-medium">07:30 – 17:30</span></div>
+<div class="py-2 flex justify-between"><span>Friday</span><span class="tabular-nums font-medium">07:30 – 17:00</span></div>
+<div class="py-2 flex justify-between"><span>Saturday</span><span class="tabular-nums font-medium">08:00 – 12:30</span></div>
+<div class="py-2 flex justify-between text-on-surface-secondary"><span>Sunday &amp; UK Bank Holidays</span><span>Closed</span></div>
+</div>
+</section>
+</div>
+<!-- Business Addresses & Social Links -->
+<section class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+<div class="bg-surface/95 border border-border/80 rounded-card p-6 space-y-3 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<h2 class="font-headline text-headline-sm">Public Business Locations</h2>
+<div class="p-4 rounded-DEFAULT border border-border bg-surface-secondary text-body-sm">
+<p class="font-medium">Leeds Main Office &amp; Trade Counter (Primary)</p>
+<p class="text-on-surface-secondary mt-0.5">Unit 4, Sovereign Way, Leeds, West Yorkshire, LS12 6AA, United Kingdom</p>
+</div>
+</div>
+<div class="bg-surface/95 border border-border/80 rounded-card p-6 space-y-3 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<h2 class="font-headline text-headline-sm">Approved Social Media Channels</h2>
+<div class="grid grid-cols-2 gap-3 text-body-sm">
+<div class="p-3 rounded-DEFAULT border border-border">LinkedIn · Visible</div>
+<div class="p-3 rounded-DEFAULT border border-border">Instagram · Visible</div>
+<div class="p-3 rounded-DEFAULT border border-border">YouTube · Visible</div>
+<div class="p-3 rounded-DEFAULT border border-border">Facebook · Visible</div>
+</div>
+</div>
+</section>
+</main>
+</div>
+</div>
+<!-- 560px Contact Information Edit Drawer -->
+<div class="fixed inset-0 z-50 hidden" id="edit-drawer">
+<div class="fixed inset-0 bg-premium-black/40" onclick="closeEditDrawer()"></div>
+<aside class="fixed top-0 right-0 h-full w-full max-w-[560px] bg-surface/95 text-on-surface border-l border-border shadow-xl flex flex-col h-[1024px] backdrop-blur-xl" data-stitch-vh="h-[1024px]===h-[100dvh]">
+<div class="px-6 py-4 border-b border-sidebar-border flex items-center justify-between shrink-0">
+<h2 class="font-headline text-headline-sm">Edit Contact Information</h2>
+<button aria-label="Close drawer" class="w-9 h-9 rounded-DEFAULT border border-border" onclick="closeEditDrawer()" type="button">✕</button>
+</div>
+<div class="flex-1 overflow-y-auto p-6 space-y-4 text-body-sm">
+<div><label class="block font-caption text-caption text-on-surface-secondary mb-1">Customer Support Email</label><input class="w-full h-11 px-3 rounded-control border border-border" type="email" value="support@bbew.co.uk"></div>
+<div><label class="block font-caption text-caption text-on-surface-secondary mb-1">Customer Support Phone</label><input class="w-full h-11 px-3 rounded-control border border-border" type="text" value="0113 496 0210"></div>
+<div><label class="block font-caption text-caption text-on-surface-secondary mb-1">Trade Support Email</label><input class="w-full h-11 px-3 rounded-control border border-border" type="email" value="trade@bbew.co.uk"></div>
+<p class="font-caption text-caption text-on-surface-secondary">Changes update public CMS pages and footer consistently without altering historical invoices or orders.</p>
+</div>
+<div class="px-6 py-4 border-t border-border flex justify-end gap-2 shrink-0">
+<button class="h-10 px-4 rounded-control border border-border font-label text-label-sm font-medium" onclick="closeEditDrawer()" type="button">Cancel</button>
+<button class="h-10 px-5 rounded-control bg-primary hover:bg-primary-hover text-on-primary font-label text-label-sm font-medium" onclick="closeEditDrawer(); alert(&#39;Contact information saved.&#39;);" type="button">Save Changes</button>
+</div>
+</aside>
+</div>
+<script>
+    function toggleMobileSidebar(open) {
+      document.getElementById('app-sidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('mobile-backdrop').classList.toggle('hidden', !open);
+    }
+    function toggleCollapseSidebar() {
+      const sb = document.getElementById('app-sidebar');
+      const collapsed = sb.classList.toggle('w-[76px]');
+      sb.classList.toggle('w-[264px]', !collapsed);
+      sb.querySelectorAll('.sidebar-label').forEach(el => el.classList.toggle('hidden', collapsed));
+    }
+    function openEditDrawer() { document.getElementById('edit-drawer').classList.remove('hidden'); }
+    function closeEditDrawer() { document.getElementById('edit-drawer').classList.add('hidden'); }
+  </script>
+
+
+</body></html>

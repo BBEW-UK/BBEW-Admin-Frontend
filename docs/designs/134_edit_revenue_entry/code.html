@@ -1,0 +1,515 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>BBEW Admin — 134 Edit Revenue Entry</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&amp;family=Inter:wght@400;500&amp;family=Poppins:wght@400;500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFD600',
+        'on-primary': '#111111',
+        'primary-hover': '#F2C900',
+        'primary-pressed': '#E6BD00',
+        'primary-container': '#FFF9E0',
+        'on-primary-container': '#111111',
+        'light-yellow': '#FFF9E0',
+        'ultra-light-yellow': '#FFFDF0',
+        'yellow-border': '#E5D37A',
+        'premium-black': '#111111',
+        'sidebar-black': '#111111',
+        'deep-black': '#111111',
+        'dark-surface': '#1C1C1E',
+        'sidebar-hover': '#242426',
+        'sidebar-active': '#FFD600',
+        'sidebar-border': '#2C2C2E',
+        'sidebar-text': '#FFFFFF',
+        'sidebar-text-secondary': '#A1A1AA',
+        'charcoal-sidebar': '#111111',
+        'charcoal-hover': '#242426',
+        'charcoal-divider': '#2C2C2E',
+        'muted-blue': '#007AFF',
+        'accent-blue': '#007AFF',
+        'deep-blue': '#0056B3',
+        'electric-blue': '#007AFF',
+        'on-accent-blue': '#FFFFFF',
+        'light-blue': '#EAF3FF',
+        'ice-blue': '#F0F7FF',
+        'blue-container': '#EAF3FF',
+        'blue-border': '#B8D8FF',
+        'accent-blue-container': '#EAF3FF',
+        'on-accent-blue-container': '#004B9A',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'dashboard-bg': '#FAFAFA',
+        'surface-secondary': '#F5F5F7',
+        'hover-surface': '#F0F0F2',
+        'on-surface-secondary': '#636366',
+        'surface-subtle': '#F5F5F7',
+        'neutral-container': '#F5F5F7',
+        'table-header': '#FAFAFC',
+        'table-hover': '#F0F0F2',
+        'selected-row': '#FFF9E0',
+        'border': '#E5E5E7',
+        'divider': '#EEEEF0',
+        'border-strong': '#C7C7CC',
+        'soft-mint': '#ECFDF3',
+        'soft-lavender': '#F6EEFC',
+        'soft-cyan': '#EAF3FF',
+        'soft-orange': '#FFF6E6',
+        'soft-peach': '#FFF6E6',
+        'soft-pink': '#FFF1F0',
+        'soft-rose': '#FFF1F0',
+        'accent-purple': '#AF52DE',
+        'accent-teal': '#34C759',
+        'error': '#FF3B30',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFF1F0',
+        'error-text': '#C41E14',
+        'on-error-container': '#991B1B',
+        'warning': '#FF9500',
+        'on-warning': '#111111',
+        'warning-container': '#FFF6E6',
+        'warning-text': '#A35700',
+        'on-warning-container': '#7C4200',
+        'purple-container': '#F6EEFC',
+        'on-purple-container': '#7E22A8',
+        'success': '#34C759',
+        'on-success': '#FFFFFF',
+        'success-container': '#ECFDF3',
+        'success-text': '#147A32',
+        'on-success-container': '#0F5E26',
+        'neutral-grey': '#8E8E93',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'control': '12px',
+        'md': '12px',
+        'sm-card': '14px',
+        'lg': '16px',
+        'card': '18px',
+        'xl': '20px',
+        'popup': '22px',
+        'modal': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'kpi': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'button': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'headline': ['"Fraunces"', 'Georgia', 'serif'],
+        'title': ['"Fraunces"', 'Georgia', 'serif'],
+        'summary': ['"Fraunces"', 'Georgia', 'serif'],
+        'body': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'label': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'caption': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'micro': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'doc': ['"Cambria"', 'Georgia', '"Times New Roman"', 'serif'],
+      },
+      fontSize: {
+        'kpi-featured': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-featured-mobile': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'page-title': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'kpi-standard': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-heading': ['17px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'kpi-value': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'summary-num': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'micro': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '160ms',
+        'surface-enter': '220ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+<style>
+    body{font-family:"Inter",system-ui,sans-serif;}
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20; }
+    .drawer-panel { transition: transform 200ms cubic-bezier(0.2, 0, 0, 1); }
+  </style>
+</head>
+<body class="min-h-[1024px] flex bg-dashboard-bg text-on-surface font-body antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<div class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden" id="mobileSidebarBackdrop" onclick="toggleMobileSidebar(false)"></div>
+<!-- Charcoal Sidebar -->
+<aside class="fixed lg:static inset-y-0 left-0 z-50 bg-premium-black text-surface flex flex-col shrink-0 border-r border-sidebar-border -translate-x-full lg:translate-x-0 transition-transform duration-200 h-[1024px] w-[264px] backdrop-blur-xl" id="sidebar" data-stitch-vh="h-[1024px]===h-[100dvh]">
+<div class="px-6 py-5 border-b border-sidebar-border flex items-center justify-between shrink-0">
+<a class="flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-muted-blue rounded" href="../16-enterprise-dashboard/EnterpriseDashboard.html">
+<div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center font-medium text-sm tracking-tight">BB</div>
+<div>
+<div class="text-sm font-medium text-surface whitespace-nowrap tracking-tight">BBEW Admin</div>
+<div class="text-caption text-sidebar-text-secondary">UK B2B &amp; B2C Platform</div>
+</div>
+</a>
+<button aria-label="Close navigation" class="lg:hidden text-sidebar-text-secondary hover:text-surface p-1 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-muted-blue" onclick="toggleMobileSidebar(false)" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1 text-body-sm min-h-0">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface transition-colors" href="../16-enterprise-dashboard/EnterpriseDashboard.html">
+<span class="material-symbols-outlined text-[18px]">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface transition-colors" href="../46-order-details/OrderDetails.html">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+<span>Order Management</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface transition-colors" href="../124-refund-details-credit-note/RefundDetailsCreditNote.html">
+<span class="material-symbols-outlined text-[18px]">currency_pound</span>
+<span>Refund Management</span>
+</a>
+<div class="pt-1 pb-1">
+<div class="relative flex items-center justify-between px-3 py-2.5 rounded-control bg-sidebar-hover text-surface font-medium">
+<span class="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r bg-primary"></span>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[18px] text-surface">account_balance_wallet</span>
+<span>Revenue Entry</span>
+</div>
+<span class="text-micro px-1.5 py-0.5 rounded bg-charcoal-divider text-surface">12</span>
+</div>
+<div class="mt-1 ml-4 pl-3 border-l border-sidebar-border space-y-1">
+<a class="flex items-center justify-between px-3 py-2 rounded text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../132-all-revenue-entries/AllRevenueEntries.html">
+<span>All Revenue Entries</span>
+<span class="text-caption text-sidebar-text-secondary">486</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2 rounded text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../133-add-revenue-entry/AddRevenueEntry.html">
+<span>Add Revenue Entry</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2 rounded bg-primary text-on-primary font-medium" href="../134-edit-revenue-entry/EditRevenueEntry.html">
+<span>Edit REV-00484</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2 rounded text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../135-revenue-entry-details/RevenueEntryDetails.html">
+<span>Entry Details</span>
+</a>
+</div>
+</div>
+<a class="flex items-center justify-between px-3 py-2.5 rounded text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface transition-colors" href="../87-central-approval-centre/CentralApprovalCentre.html">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+<span>Approval Centre</span>
+</div>
+<span class="text-micro px-1.5 py-0.5 rounded bg-charcoal-divider text-surface">6</span>
+</a>
+    <a class="block px-3 py-2 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../175-all-support-tickets/AllSupportTickets.html">Support &amp; Tickets</a>
+  </nav>
+<div class="p-4 border-t border-sidebar-border bg-dark-surface/90 flex items-center justify-between gap-3 shrink-0">
+<a class="flex items-center gap-3 min-w-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-muted-blue rounded" href="../88-admin-360-profile/Admin360Profile.html">
+<div class="w-9 h-9 rounded-full bg-sidebar-hover border border-border flex items-center justify-center text-caption font-medium text-surface shrink-0">EW</div>
+<div class="min-w-0">
+<div class="text-body-sm font-medium text-surface truncate">Eleanor Wright</div>
+<div class="text-caption text-sidebar-text-secondary truncate">Finance Controller</div>
+</div>
+</a>
+<a aria-label="Sign out" class="p-2 rounded text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-muted-blue" href="../09-sign-out-modal/SignOutModal.html">
+<span class="material-symbols-outlined text-[18px]">logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Workspace -->
+<div class="flex-1 flex flex-col min-w-0">
+<header class="bg-surface/95 border-b border-border/80 px-4 sm:px-8 py-4 flex items-center justify-between gap-4 min-w-0 backdrop-blur-md border-border">
+<div class="flex items-center gap-3 min-w-0">
+<button aria-label="Open navigation" class="lg:hidden p-2 rounded border border-border text-on-surface hover:bg-surface-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" onclick="toggleMobileSidebar(true)" type="button">
+<span class="material-symbols-outlined text-[20px]">menu</span>
+</button>
+<div class="min-w-0">
+<div class="flex items-center gap-2 text-caption text-on-surface-secondary">
+<a class="hover:text-on-surface" href="../132-all-revenue-entries/AllRevenueEntries.html">Revenue Entry</a>
+<span>/</span>
+<span class="text-on-surface font-medium">Edit REV-00484</span>
+</div>
+<div class="flex items-center gap-3">
+<h1 class="font-headline text-headline-sm sm:text-page-title text-on-surface tracking-tight truncate">Edit Revenue Entry · REV-00484</h1>
+<span class="hidden sm:inline-flex px-2.5 py-1 rounded-full text-caption font-medium bg-warning-container text-warning-text">Pending Approval</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2 sm:gap-3 shrink-0">
+<button class="hidden sm:inline-flex items-center gap-2 px-3.5 h-[40px] rounded border border-border bg-surface text-label-md text-on-surface hover:bg-surface-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" onclick="openDrawer(&#39;correctionDrawer&#39;)" type="button">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+<span>Create Correction</span>
+</button>
+<button class="hidden sm:inline-flex items-center gap-2 px-3.5 h-[40px] rounded border border-border bg-surface text-label-md text-error-text hover:bg-surface-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" onclick="openDrawer(&#39;reversalDrawer&#39;)" type="button">
+<span class="material-symbols-outlined text-[18px]">undo</span>
+<span>Reverse Entry</span>
+</button>
+<a class="inline-flex items-center gap-2 px-4 h-[40px] rounded bg-primary hover:bg-primary-hover text-on-primary font-medium text-label-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" href="../135-revenue-entry-details/RevenueEntryDetails.html">
+<span>Save &amp; Resubmit</span>
+</a>
+</div>
+</header>
+<main class="flex-1 p-4 sm:p-6 space-y-5 max-w-[1600px] w-full mx-auto">
+<!-- Protection & Revision Banners -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+<div class="bg-surface/95 border border-border/80 rounded-card p-4 flex items-start gap-3 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<span class="material-symbols-outlined text-[20px] text-on-surface mt-0.5">lock_clock</span>
+<div class="text-body-sm">
+<div class="font-medium text-on-surface">Concurrent Editing Protection Active</div>
+<div class="text-caption text-on-surface-secondary">Locked for Eleanor Wright · Last saved by Sarah Jenkins on 12/12/2026 at 14:18 GMT.</div>
+</div>
+</div>
+<div class="bg-surface/95 border border-border/80 rounded-card p-4 flex items-start gap-3 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<span class="material-symbols-outlined text-[20px] text-warning-text mt-0.5">policy</span>
+<div class="text-body-sm">
+<div class="font-medium text-on-surface">Material Change &amp; Posted Entry Rules</div>
+<div class="text-caption text-on-surface-secondary">Material financial edits reset prior approval. Posted entries are immutable and require a Correction or Reversal.</div>
+</div>
+</div>
+</div>
+<!-- 7 Editing Tabs -->
+<section class="bg-surface border border-border rounded-md overflow-hidden">
+<div class="border-b border-border px-4 sm:px-6 overflow-x-auto">
+<div class="flex items-center gap-6 whitespace-nowrap text-label-md">
+<button class="edit-tab py-3.5 border-b-2 border-primary text-on-surface font-medium" onclick="switchEditTab(&#39;tab-financial&#39;, this)" type="button">Financial Amounts</button>
+<button class="edit-tab py-3.5 border-b-2 border-transparent text-on-surface-secondary hover:text-on-surface" onclick="switchEditTab(&#39;tab-info&#39;, this)" type="button">Revenue Information</button>
+<button class="edit-tab py-3.5 border-b-2 border-transparent text-on-surface-secondary hover:text-on-surface" onclick="switchEditTab(&#39;tab-customer&#39;, this)" type="button">Customer Information</button>
+<button class="edit-tab py-3.5 border-b-2 border-transparent text-on-surface-secondary hover:text-on-surface" onclick="switchEditTab(&#39;tab-payment&#39;, this)" type="button">Payment Information</button>
+<button class="edit-tab py-3.5 border-b-2 border-transparent text-on-surface-secondary hover:text-on-surface" onclick="switchEditTab(&#39;tab-docs&#39;, this)" type="button">Supporting Documents</button>
+<button class="edit-tab py-3.5 border-b-2 border-transparent text-on-surface-secondary hover:text-on-surface" onclick="switchEditTab(&#39;tab-notes&#39;, this)" type="button">Internal Notes</button>
+<button class="edit-tab py-3.5 border-b-2 border-transparent text-on-surface-secondary hover:text-on-surface" onclick="switchEditTab(&#39;tab-history&#39;, this)" type="button">Change History</button>
+</div>
+</div>
+<!-- Tab: Financial Amounts -->
+<div class="edit-panel p-6 space-y-6" id="tab-financial">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<div>
+<label class="block text-label-sm text-on-surface mb-1.5">Revised Net Amount (£)</label>
+<input class="w-full h-[44px] px-3 rounded-md border border-border bg-surface/90 font-medium text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" id="editNetInput" oninput="updateComparison()" step="0.01" type="number" value="1100.00">
+</div>
+<div>
+<label class="block text-label-sm text-on-surface mb-1.5">VAT Rate</label>
+<select class="w-full h-[44px] px-3 rounded-md border border-border bg-surface/90 text-on-surface" id="editVatSelect" onchange="updateComparison()">
+<option selected value="0.20">Standard Rated (20%)</option>
+<option value="0.05">Reduced Rated (5%)</option>
+<option value="0.00">Zero Rated (0%)</option>
+</select>
+</div>
+<div>
+<label class="block text-label-sm text-on-surface mb-1.5">Revision Reason (Required)</label>
+<input class="w-full h-[44px] px-3 rounded-md border border-border bg-surface/90 text-body-sm text-on-surface" type="text" value="Added £100.00 site commissioning supplement">
+</div>
+</div>
+<!-- Before-and-After Comparison Table -->
+<div>
+<h3 class="text-label-lg text-on-surface mb-3">Before-and-After Financial Comparison</h3>
+<div class="overflow-x-auto border border-border/80 rounded-lg backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<table class="w-full text-left border-collapse text-body-sm">
+<thead class>
+<tr class="bg-table-header border-b border-border text-label-sm font-medium text-on-surface">
+<th class="py-3 px-4">Component</th>
+<th class="py-3 px-4 text-right">Original</th>
+<th class="py-3 px-4 text-right">Revised</th>
+<th class="py-3 px-4 text-right">Variance</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-border">
+<tr>
+<td class="py-3 px-4 font-medium text-on-surface">Net Revenue</td>
+<td class="py-3 px-4 text-right text-on-surface-secondary">£1,000.00</td>
+<td class="py-3 px-4 text-right font-medium text-on-surface" id="cmpNewNet">£1,100.00</td>
+<td class="py-3 px-4 text-right font-medium text-on-surface" id="cmpDiffNet">+£100.00</td>
+</tr>
+<tr>
+<td class="py-3 px-4 font-medium text-on-surface">Output VAT (20%)</td>
+<td class="py-3 px-4 text-right text-on-surface-secondary">£200.00</td>
+<td class="py-3 px-4 text-right font-medium text-on-surface" id="cmpNewVat">£220.00</td>
+<td class="py-3 px-4 text-right font-medium text-on-surface" id="cmpDiffVat">+£20.00</td>
+</tr>
+<tr class="bg-surface-secondary">
+<td class="py-3 px-4 font-medium text-on-surface">Gross Total</td>
+<td class="py-3 px-4 text-right font-medium text-on-surface-secondary">£1,200.00</td>
+<td class="py-3 px-4 text-right font-medium text-on-surface" id="cmpNewGross">£1,320.00</td>
+<td class="py-3 px-4 text-right font-medium text-on-surface" id="cmpDiffGross">+£120.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- Other Tabs (Concise Interactive Panels) -->
+<div class="edit-panel hidden p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-body-sm" id="tab-info">
+<div><label class="block text-label-sm mb-1.5">Revenue Source</label><input class="w-full h-[44px] px-3 rounded-md border border-border" type="text" value="Custom Project Fee"></div>
+<div><label class="block text-label-sm mb-1.5">Recognition Date</label><input class="w-full h-[44px] px-3 rounded-md border border-border" type="date" value="2026-12-11"></div>
+</div>
+<div class="edit-panel hidden p-6 text-body-sm" id="tab-customer">
+<div class="p-4 rounded-md border border-border flex items-center justify-between">
+<div><div class="font-medium">Northline Supplies</div><div class="text-caption text-on-surface-secondary">Trade Account · ACC-1988</div></div>
+<a class="text-on-surface hover:underline" href="../36-trade-account-details/TradeAccountDetails.html">View Trade Account →</a>
+</div>
+</div>
+<div class="edit-panel hidden p-6 text-body-sm" id="tab-payment">
+<div class="p-4 rounded-md border border-border">Payment Method: Bank Transfer · Status: Unverified · Expected Gross: £1,320.00</div>
+</div>
+<div class="edit-panel hidden p-6 text-body-sm" id="tab-docs">
+<div class="p-4 rounded-md border border-border flex justify-between"><span>Northline-PO-4410.pdf</span><span class="text-success-text">Verified</span></div>
+</div>
+<div class="edit-panel hidden p-6 text-body-sm" id="tab-notes">
+<textarea class="w-full p-3 rounded-md border border-border" rows="4">Adjusted net to include commissioning fee per signed addendum.</textarea>
+</div>
+<div class="edit-panel hidden p-6 text-body-sm space-y-2" id="tab-history">
+<div class="p-3 rounded border border-border flex justify-between"><span>12/12/2026 14:18 · Sarah Jenkins</span><span class="text-on-surface-secondary">Submitted for Approval</span></div>
+</div>
+</section>
+</main>
+</div>
+<!-- Drawer Backdrop -->
+<div class="fixed inset-0 bg-black/40 z-50 hidden" id="drawerBackdrop" onclick="closeAllDrawers()"></div>
+<!-- 680px Revenue Correction Drawer -->
+<aside class="drawer-panel fixed inset-y-0 right-0 z-50 w-full max-w-[680px] bg-surface/95 text-on-surface border-l border-border shadow-xl translate-x-full flex flex-col backdrop-blur-xl rounded-l-xl h-[1024px]" id="correctionDrawer" data-stitch-vh="h-[1024px]===h-[100dvh]">
+<div class="px-6 py-5 border-b border-sidebar-border flex items-center justify-between shrink-0">
+<div>
+<h2 class="text-headline-sm text-on-surface">Create Revenue Correction</h2>
+<p class="text-caption text-on-surface-secondary">Posts a linked adjustment entry without overwriting immutable posted ledger history.</p>
+</div>
+<button aria-label="Close" class="p-2 rounded text-on-surface-secondary hover:bg-surface-subtle" onclick="closeAllDrawers()" type="button"><span class="material-symbols-outlined">close</span></button>
+</div>
+<div class="flex-1 overflow-y-auto p-6 space-y-4 text-body-sm">
+<div class="p-4 rounded-md bg-surface-secondary border border-border flex justify-between">
+<span>Original Posted Entry</span>
+<span class="font-medium">REV-00486 · £1,000.00 Net (£1,200.00 Gross)</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div>
+<label class="block text-label-sm mb-1.5">Correction Direction</label>
+<select class="w-full h-[44px] px-3 rounded-control border border-border bg-surface/90">
+<option>Positive Adjustment (+)</option>
+<option>Negative Adjustment (-)</option>
+</select>
+</div>
+<div>
+<label class="block text-label-sm mb-1.5">Net Adjustment (£)</label>
+<input class="w-full h-[44px] px-3 rounded-control border border-border bg-surface/90 font-medium" type="number" value="100.00">
+</div>
+</div>
+<div>
+<label class="block text-label-sm mb-1.5">Audit Justification</label>
+<textarea class="w-full p-3 rounded-control border border-border bg-surface/90" placeholder="Explain variance for financial audit trail..." rows="3"></textarea>
+</div>
+</div>
+<div class="p-6 border-t border-border flex justify-end gap-3 shrink-0">
+<button class="px-4 h-[40px] rounded border border-border text-label-md" onclick="closeAllDrawers()" type="button">Cancel</button>
+<button class="px-5 h-[40px] rounded bg-primary hover:bg-primary-hover text-on-primary font-medium text-label-md" onclick="closeAllDrawers()" type="button">Post Correction Entry</button>
+</div>
+</aside>
+<!-- 640px Revenue Reversal Drawer -->
+<aside class="drawer-panel fixed inset-y-0 right-0 z-50 w-full max-w-[640px] bg-surface/95 text-on-surface border-l border-border shadow-xl translate-x-full flex flex-col backdrop-blur-xl rounded-l-xl h-[1024px]" id="reversalDrawer" data-stitch-vh="h-[1024px]===h-[100dvh]">
+<div class="px-6 py-5 border-b border-sidebar-border flex items-center justify-between shrink-0">
+<div>
+<h2 class="text-headline-sm text-on-surface">Reverse Revenue Entry</h2>
+<p class="text-caption text-on-surface-secondary">Creates a full contra-revenue entry (-£1,000.00 Net / -£200.00 VAT).</p>
+</div>
+<button aria-label="Close" class="p-2 rounded text-on-surface-secondary hover:bg-surface-subtle" onclick="closeAllDrawers()" type="button"><span class="material-symbols-outlined">close</span></button>
+</div>
+<div class="flex-1 overflow-y-auto p-6 space-y-4 text-body-sm">
+<div class="p-4 rounded-md bg-error-container/40 border border-error/30 text-error-text">
+<strong>Important Accounting Guardrail:</strong> Reversing a revenue entry only reverses recognised revenue in the ledger. It does <strong>not</strong> trigger a payment refund to the customer. To issue a monetary refund, use <a class="underline font-medium" href="../124-refund-details-credit-note/RefundDetailsCreditNote.html">Refund Management</a>.
+      </div>
+<div>
+<label class="block text-label-sm mb-1.5">Reversal Reason</label>
+<select class="w-full h-[44px] px-3 rounded-control border border-border bg-surface/90">
+<option>Duplicate Entry Recorded</option>
+<option>Entered Under Wrong Customer / Trade Account</option>
+<option>Contract Cancelled Prior to Fulfilment</option>
+</select>
+</div>
+</div>
+<div class="p-6 border-t border-border flex justify-end gap-3 shrink-0">
+<button class="px-4 h-[40px] rounded border border-border text-label-md" onclick="closeAllDrawers()" type="button">Cancel</button>
+<button class="px-5 h-[40px] rounded bg-error text-on-error font-medium text-label-md" onclick="closeAllDrawers()" type="button">Confirm Revenue Reversal</button>
+</div>
+</aside>
+<script>
+    function toggleMobileSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('mobileSidebarBackdrop');
+      if (open) { sb.classList.remove('-translate-x-full'); bd.classList.remove('hidden'); }
+      else { sb.classList.add('-translate-x-full'); bd.classList.add('hidden'); }
+    }
+
+    function switchEditTab(panelId, btn) {
+      document.querySelectorAll('.edit-tab').forEach(b => {
+        b.classList.remove('border-primary', 'text-on-surface', 'font-medium');
+        b.classList.add('border-transparent', 'text-on-surface-secondary');
+      });
+      btn.classList.add('border-primary', 'text-on-surface', 'font-medium');
+      btn.classList.remove('border-transparent', 'text-on-surface-secondary');
+      document.querySelectorAll('.edit-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(panelId).classList.remove('hidden');
+    }
+
+    function fmt(n) {
+      return '£' + Math.abs(n).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function updateComparison() {
+      const newNet = parseFloat(document.getElementById('editNetInput').value || '0');
+      const rate = parseFloat(document.getElementById('editVatSelect').value || '0');
+      const newVat = +(newNet * rate).toFixed(2);
+      const newGross = +(newNet + newVat).toFixed(2);
+      const diffNet = newNet - 1000;
+      const diffVat = newVat - 200;
+      const diffGross = newGross - 1200;
+
+      document.getElementById('cmpNewNet').textContent = fmt(newNet);
+      document.getElementById('cmpNewVat').textContent = fmt(newVat);
+      document.getElementById('cmpNewGross').textContent = fmt(newGross);
+      document.getElementById('cmpDiffNet').textContent = (diffNet >= 0 ? '+' : '-') + fmt(diffNet);
+      document.getElementById('cmpDiffVat').textContent = (diffVat >= 0 ? '+' : '-') + fmt(diffVat);
+      document.getElementById('cmpDiffGross').textContent = (diffGross >= 0 ? '+' : '-') + fmt(diffGross);
+    }
+
+    function openDrawer(id) {
+      closeAllDrawers();
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+      document.getElementById(id).classList.remove('translate-x-full');
+    }
+
+    function closeAllDrawers() {
+      document.getElementById('drawerBackdrop').classList.add('hidden');
+      document.querySelectorAll('.drawer-panel').forEach(d => d.classList.add('translate-x-full'));
+    }
+  </script>
+
+
+</body></html>

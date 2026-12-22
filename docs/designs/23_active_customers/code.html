@@ -1,0 +1,321 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>BBEW — Active Customers Intelligence</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&amp;family=Inter:wght@400;500&amp;family=Poppins:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFD600',
+        'on-primary': '#111111',
+        'primary-hover': '#F2C900',
+        'primary-pressed': '#E6BD00',
+        'primary-container': '#FFF9E0',
+        'on-primary-container': '#111111',
+        'light-yellow': '#FFF9E0',
+        'ultra-light-yellow': '#FFFDF0',
+        'yellow-border': '#E5D37A',
+        'premium-black': '#111111',
+        'sidebar-black': '#111111',
+        'deep-black': '#111111',
+        'dark-surface': '#1C1C1E',
+        'sidebar-hover': '#242426',
+        'sidebar-active': '#FFD600',
+        'sidebar-border': '#2C2C2E',
+        'sidebar-text': '#FFFFFF',
+        'sidebar-text-secondary': '#A1A1AA',
+        'charcoal-sidebar': '#111111',
+        'charcoal-hover': '#242426',
+        'charcoal-divider': '#2C2C2E',
+        'muted-blue': '#007AFF',
+        'accent-blue': '#007AFF',
+        'deep-blue': '#0056B3',
+        'electric-blue': '#007AFF',
+        'on-accent-blue': '#FFFFFF',
+        'light-blue': '#EAF3FF',
+        'ice-blue': '#F0F7FF',
+        'blue-container': '#EAF3FF',
+        'blue-border': '#B8D8FF',
+        'accent-blue-container': '#EAF3FF',
+        'on-accent-blue-container': '#004B9A',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'dashboard-bg': '#FAFAFA',
+        'surface-secondary': '#F5F5F7',
+        'hover-surface': '#F0F0F2',
+        'on-surface-secondary': '#636366',
+        'surface-subtle': '#F5F5F7',
+        'neutral-container': '#F5F5F7',
+        'table-header': '#FAFAFC',
+        'table-hover': '#F0F0F2',
+        'selected-row': '#FFF9E0',
+        'border': '#E5E5E7',
+        'divider': '#EEEEF0',
+        'border-strong': '#C7C7CC',
+        'soft-mint': '#ECFDF3',
+        'soft-lavender': '#F6EEFC',
+        'soft-cyan': '#EAF3FF',
+        'soft-orange': '#FFF6E6',
+        'soft-peach': '#FFF6E6',
+        'soft-pink': '#FFF1F0',
+        'soft-rose': '#FFF1F0',
+        'accent-purple': '#AF52DE',
+        'accent-teal': '#34C759',
+        'error': '#FF3B30',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFF1F0',
+        'error-text': '#C41E14',
+        'on-error-container': '#991B1B',
+        'warning': '#FF9500',
+        'on-warning': '#111111',
+        'warning-container': '#FFF6E6',
+        'warning-text': '#A35700',
+        'on-warning-container': '#7C4200',
+        'purple-container': '#F6EEFC',
+        'on-purple-container': '#7E22A8',
+        'success': '#34C759',
+        'on-success': '#FFFFFF',
+        'success-container': '#ECFDF3',
+        'success-text': '#147A32',
+        'on-success-container': '#0F5E26',
+        'neutral-grey': '#8E8E93',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'control': '12px',
+        'md': '12px',
+        'sm-card': '14px',
+        'lg': '16px',
+        'card': '18px',
+        'xl': '20px',
+        'popup': '22px',
+        'modal': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'kpi': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'button': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'headline': ['"Fraunces"', 'Georgia', 'serif'],
+        'title': ['"Fraunces"', 'Georgia', 'serif'],
+        'summary': ['"Fraunces"', 'Georgia', 'serif'],
+        'body': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'label': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'caption': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'micro': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'doc': ['"Cambria"', 'Georgia', '"Times New Roman"', 'serif'],
+      },
+      fontSize: {
+        'kpi-featured': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-featured-mobile': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'page-title': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'kpi-standard': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-heading': ['17px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'kpi-value': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'summary-num': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'micro': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '160ms',
+        'surface-enter': '220ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+</head>
+<body class="bg-dashboard-bg text-on-surface font-body antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<!-- Premium Black Sidebar (264px, Active Customers Active) -->
+<aside class="hidden lg:flex w-[264px] shrink-0 bg-premium-black text-surface border-r border-sidebar-border flex-col h-[1024px] backdrop-blur-xl" data-stitch-vh="h-[1024px]===h-[100dvh]">
+<div class="h-[72px] px-5 flex items-center gap-3 border-b border-sidebar-border shrink-0">
+<a class="flex items-center gap-3" href="../16-enterprise-dashboard/EnterpriseDashboard.html">
+<div class="w-9 h-9 rounded-DEFAULT bg-primary text-on-primary flex items-center justify-center font-headline font-medium text-body-md">B</div>
+<div class="flex flex-col"><span class="font-headline font-medium text-body-md text-surface leading-none whitespace-nowrap">BBEW</span><span class="font-micro text-micro uppercase text-sidebar-text-secondary tracking-wider whitespace-nowrap mt-1">Administration Portal</span></div>
+</a>
+</div>
+<nav class="flex-1 overflow-y-auto px-3 py-4 space-y-4 min-h-0">
+<div class="space-y-1">
+<p class="px-3 font-micro text-micro uppercase text-sidebar-text-secondary tracking-wider whitespace-nowrap">Overview</p>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-sm" href="../16-enterprise-dashboard/EnterpriseDashboard.html"><span>Dashboard</span></a>
+</div>
+<div class="space-y-1">
+<p class="px-3 font-micro text-micro uppercase text-sidebar-text-secondary tracking-wider whitespace-nowrap">Customer Management</p>
+<div class="flex items-center justify-between px-3 py-2.5 rounded-control bg-primary text-on-primary font-label text-label-sm font-medium"><span>Customer Management</span></div>
+<div class="mt-1 ml-5 pl-3 border-l border-sidebar-border space-y-1">
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../21-all-customers/AllCustomers.html">All Customers</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../22-new-customers/NewCustomers.html">New Customers</a>
+<a class="relative block px-2.5 py-1.5 rounded text-label-sm text-on-surface bg-light-yellow font-medium" href="../23-active-customers/ActiveCustomers.html"><span class="absolute -left-3 top-1.5 bottom-1.5 w-1 bg-primary rounded-r"></span>Active Customers</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../24-dormant-customers/DormantCustomers.html">Dormant Customers</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../25-suspended-customers/SuspendedCustomers.html">Suspended Customers</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../27-customer-discounts/CustomerDiscounts.html">Customer Discounts</a>
+</div>
+</div>
+    <a class="block px-3 py-2 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../175-all-support-tickets/AllSupportTickets.html">Support &amp; Tickets</a>
+  </nav>
+<div class="p-3 border-t border-sidebar-border bg-dark-surface/90 shrink-0">
+<div class="flex items-center gap-2.5 p-2"><div class="w-9 h-9 rounded-full bg-primary text-on-primary font-label font-medium text-label-sm flex items-center justify-center">JH</div><div><p class="font-label text-label-sm font-medium text-on-surface">James Harrison</p><p class="font-caption text-caption text-sidebar-text-secondary">Super Administrator</p></div></div>
+</div>
+</aside>
+<!-- Main Workspace -->
+<div class="flex-1 min-w-0 flex flex-col">
+<header class="h-[72px] bg-surface/95 border-b border-border/80 sticky top-0 z-30 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 backdrop-blur-md border-border">
+<nav aria-label="Breadcrumb" class="flex items-center gap-2 text-label-sm">
+<a class="text-on-surface-secondary hover:text-on-surface" href="../21-all-customers/AllCustomers.html">Customer Management</a>
+<span class="text-on-surface-secondary">/</span>
+<span class="font-medium text-on-surface">Active Customers</span>
+</nav>
+<a class="h-10 px-4 rounded-md bg-primary hover:bg-primary-hover text-on-primary font-label text-label-sm font-medium inline-flex items-center" href="../27-customer-discounts/CustomerDiscounts.html">Assign Loyalty Discount</a>
+</header>
+<main class="flex-1 p-4 sm:p-6 lg:p-6 space-y-5 max-w-[1600px] w-full mx-auto">
+<div>
+<span class="font-micro text-micro uppercase text-success-text">Purchasing Behaviour Intelligence</span>
+<h1 class="font-headline text-page-title text-on-surface mt-1">Active Customers</h1>
+<p class="font-body text-body-sm text-on-surface-secondary">Monitor purchasing activity, order cycles, and manage relationships with active customers.</p>
+</div>
+<!-- 6 Premium KPI Cards -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-4 xl:grid-cols-3">
+<article class="bg-surface/95 border border-border rounded-card p-4 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<p class="font-kpi text-on-surface font-medium leading-tight min-w-0 text-[20px] sm:text-[22px]">Total Active</p>
+<p class="font-kpi text-on-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">10,286</p>
+<p class="font-caption text-caption text-success-text font-medium tabular-nums mt-2">82.4% of registered base</p>
+</article>
+<article class="bg-surface/95 border border-border rounded-card p-4 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<p class="font-kpi text-on-surface font-medium leading-tight min-w-0 text-[20px] sm:text-[22px]">Ordering This Month</p>
+<p class="font-kpi text-on-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">3,842</p>
+<p class="font-caption text-caption text-on-surface tabular-nums mt-2">+11.8% vs Nov 2026</p>
+</article>
+<article class="bg-surface/95 border border-accent-purple/20 rounded-card p-4 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<p class="font-kpi text-on-surface font-medium leading-tight min-w-0 text-[20px] sm:text-[22px]">Repeat Customers</p>
+<p class="font-kpi text-on-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">6,490</p>
+<p class="font-caption text-caption text-on-purple-container tabular-nums mt-2">63.1% repeat rate</p>
+</article>
+<article class="bg-premium-black/95 text-surface border border-sidebar-border rounded-card p-4 backdrop-blur-md shadow-[0_4px_20px_-4px_rgba(17,17,17,0.14)]">
+<p class="font-kpi font-medium leading-tight text-sidebar-text min-w-0 text-[20px] sm:text-[22px]">Active Revenue (30d)</p>
+<p class="font-kpi text-primary tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">£114,365</p>
+<p class="font-caption text-caption text-surface tabular-nums mt-2">+12.4% month-on-month</p>
+</article>
+<article class="bg-primary-container border border-yellow-border rounded-card p-4 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<p class="font-kpi text-on-primary-container font-medium leading-tight min-w-0 text-[20px] sm:text-[22px]">Average Order Value</p>
+<p class="font-kpi text-on-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">£164.20</p>
+<p class="font-caption text-caption text-on-primary-container tabular-nums mt-2">+£9.40 vs last quarter</p>
+</article>
+<article class="bg-surface/95 border border-accent-teal/30 rounded-card p-4 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<p class="font-kpi text-on-surface font-medium leading-tight min-w-0 text-[20px] sm:text-[22px]">With Discounts</p>
+<p class="font-kpi text-on-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">1,540</p>
+<p class="font-caption text-caption text-on-surface tabular-nums mt-2">15.0% of active base</p>
+</article>
+</section>
+<!-- Active Customers Table with Purchasing Cycle Intelligence -->
+<section class="bg-surface/90 border border-border/80 rounded-lg overflow-hidden backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<div class="p-4 border-b border-border flex flex-wrap items-center justify-between gap-3">
+<h2 class="font-headline text-headline-sm text-on-surface">Active Purchasing Cycles</h2>
+<select aria-label="Filter by purchase frequency" class="h-10 px-3 rounded-md border border-border text-label-sm">
+<option>All Frequencies</option>
+<option>Every 10 days</option>
+<option>Every 15 days</option>
+<option>Every 20 days</option>
+</select>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse min-w-[1180px]">
+<thead class>
+<tr class="border-b border-border bg-table-header text-caption font-medium text-on-surface">
+<th class="py-3 px-4">Customer Name</th>
+<th class="py-3 px-3">Total Orders</th>
+<th class="py-3 px-3">Total Spending</th>
+<th class="py-3 px-3">Avg. Order Value</th>
+<th class="py-3 px-3">Last Order Date</th>
+<th class="py-3 px-3">Avg. Purchasing Frequency</th>
+<th class="py-3 px-3">Expected Next Purchase</th>
+<th class="py-3 px-3">Current Order</th>
+<th class="py-3 px-3">Assigned Discount</th>
+<th class="py-3 px-4 text-right">Quick Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-border text-body-sm">
+<tr class="hover:bg-table-hover">
+<td class="py-3.5 px-4 font-medium text-on-surface">Oliver Grant <span class="block text-caption font-normal text-on-surface-secondary tabular-nums">CUS-10482 · Manchester</span></td>
+<td class="py-3.5 px-3 tabular-nums text-on-surface font-medium">28</td>
+<td class="py-3.5 px-3 font-medium tabular-nums">£4,820.50</td>
+<td class="py-3.5 px-3 tabular-nums">£172.16</td>
+<td class="py-3.5 px-3 tabular-nums">10/12/2026</td>
+<td class="py-3.5 px-3"><span class="px-2.5 py-1 rounded-full bg-surface/95 text-on-surface text-caption font-medium tabular-nums">Every 10 days</span></td>
+<td class="py-3.5 px-3 tabular-nums font-medium">20/12/2026 <span class="inline-block w-2 h-2 rounded-full bg-primary ml-1 text-on-primary" title="On cycle"></span></td>
+<td class="py-3.5 px-3"><a class="text-on-surface font-medium tabular-nums" href="#">#BBEW-94820</a></td>
+<td class="py-3.5 px-3"><span class="px-2.5 py-1 rounded-sm bg-light-yellow border border-yellow-border text-caption font-medium">10% Discount</span></td>
+<td class="py-3.5 px-4 text-right"><a class="px-2.5 py-1 rounded-sm border border-border text-caption font-medium" href="../26-customer-details/CustomerDetails.html">View</a></td>
+</tr>
+<tr class="hover:bg-table-hover">
+<td class="py-3.5 px-4 font-medium text-on-surface">Claire Bennett <span class="block text-caption font-normal text-on-surface-secondary tabular-nums">CUS-10483 · Bristol</span></td>
+<td class="py-3.5 px-3 tabular-nums text-on-surface font-medium">14</td>
+<td class="py-3.5 px-3 font-medium tabular-nums">£1,945.00</td>
+<td class="py-3.5 px-3 tabular-nums">£138.93</td>
+<td class="py-3.5 px-3 tabular-nums">04/12/2026</td>
+<td class="py-3.5 px-3"><span class="px-2.5 py-1 rounded-full bg-surface/95 text-on-surface text-caption font-medium tabular-nums">Every 15 days</span></td>
+<td class="py-3.5 px-3 tabular-nums font-medium">19/12/2026 <span class="inline-block w-2 h-2 rounded-full bg-primary ml-1 text-on-primary" title="On cycle"></span></td>
+<td class="py-3.5 px-3"><a class="text-on-surface font-medium tabular-nums" href="#">#BBEW-94792</a></td>
+<td class="py-3.5 px-3"><span class="px-2.5 py-1 rounded-sm bg-surface/95 text-on-purple-container text-caption font-medium">5% Discount</span></td>
+<td class="py-3.5 px-4 text-right"><a class="px-2.5 py-1 rounded-sm border border-border text-caption font-medium" href="../26-customer-details/CustomerDetails.html">View</a></td>
+</tr>
+<tr class="hover:bg-table-hover">
+<td class="py-3.5 px-4 font-medium text-on-surface">Marcus Reid <span class="block text-caption font-normal text-on-surface-secondary tabular-nums">CUS-11024 · Edinburgh</span></td>
+<td class="py-3.5 px-3 tabular-nums text-on-surface font-medium">19</td>
+<td class="py-3.5 px-3 font-medium tabular-nums">£3,110.00</td>
+<td class="py-3.5 px-3 tabular-nums">£163.68</td>
+<td class="py-3.5 px-3 tabular-nums">01/12/2026</td>
+<td class="py-3.5 px-3"><span class="px-2.5 py-1 rounded-full bg-surface/95 text-on-surface text-caption font-medium tabular-nums">Every 20 days</span></td>
+<td class="py-3.5 px-3 tabular-nums font-medium">21/12/2026 <span class="inline-block w-2 h-2 rounded-full bg-primary ml-1 text-on-primary" title="On cycle"></span></td>
+<td class="py-3.5 px-3 text-on-surface-secondary">—</td>
+<td class="py-3.5 px-3"><span class="px-2.5 py-1 rounded-sm bg-surface-subtle text-on-surface text-caption font-medium">No Discount</span></td>
+<td class="py-3.5 px-4 text-right"><a class="px-2.5 py-1 rounded-sm border border-border text-caption font-medium" href="../26-customer-details/CustomerDetails.html">View</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</div>
+</div>
+
+
+</body></html>

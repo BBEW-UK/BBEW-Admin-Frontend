@@ -1,0 +1,241 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>BBEW Admin — 198 Internal Support Notes</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&amp;family=Inter:wght@400;500&amp;family=Poppins:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFD600',
+        'on-primary': '#111111',
+        'primary-hover': '#F2C900',
+        'primary-pressed': '#E6BD00',
+        'primary-container': '#FFF9E0',
+        'on-primary-container': '#111111',
+        'light-yellow': '#FFF9E0',
+        'ultra-light-yellow': '#FFFDF0',
+        'yellow-border': '#E5D37A',
+        'premium-black': '#111111',
+        'sidebar-black': '#111111',
+        'deep-black': '#111111',
+        'dark-surface': '#1C1C1E',
+        'sidebar-hover': '#242426',
+        'sidebar-active': '#FFD600',
+        'sidebar-border': '#2C2C2E',
+        'sidebar-text': '#FFFFFF',
+        'sidebar-text-secondary': '#A1A1AA',
+        'charcoal-sidebar': '#111111',
+        'charcoal-hover': '#242426',
+        'charcoal-divider': '#2C2C2E',
+        'muted-blue': '#007AFF',
+        'accent-blue': '#007AFF',
+        'deep-blue': '#0056B3',
+        'electric-blue': '#007AFF',
+        'on-accent-blue': '#FFFFFF',
+        'light-blue': '#EAF3FF',
+        'ice-blue': '#F0F7FF',
+        'blue-container': '#EAF3FF',
+        'blue-border': '#B8D8FF',
+        'accent-blue-container': '#EAF3FF',
+        'on-accent-blue-container': '#004B9A',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'dashboard-bg': '#FAFAFA',
+        'surface-secondary': '#F5F5F7',
+        'hover-surface': '#F0F0F2',
+        'on-surface-secondary': '#636366',
+        'surface-subtle': '#F5F5F7',
+        'neutral-container': '#F5F5F7',
+        'table-header': '#FAFAFC',
+        'table-hover': '#F0F0F2',
+        'selected-row': '#FFF9E0',
+        'border': '#E5E5E7',
+        'divider': '#EEEEF0',
+        'border-strong': '#C7C7CC',
+        'soft-mint': '#ECFDF3',
+        'soft-lavender': '#F6EEFC',
+        'soft-cyan': '#EAF3FF',
+        'soft-orange': '#FFF6E6',
+        'soft-peach': '#FFF6E6',
+        'soft-pink': '#FFF1F0',
+        'soft-rose': '#FFF1F0',
+        'accent-purple': '#AF52DE',
+        'accent-teal': '#34C759',
+        'error': '#FF3B30',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFF1F0',
+        'error-text': '#C41E14',
+        'on-error-container': '#991B1B',
+        'warning': '#FF9500',
+        'on-warning': '#111111',
+        'warning-container': '#FFF6E6',
+        'warning-text': '#A35700',
+        'on-warning-container': '#7C4200',
+        'purple-container': '#F6EEFC',
+        'on-purple-container': '#7E22A8',
+        'success': '#34C759',
+        'on-success': '#FFFFFF',
+        'success-container': '#ECFDF3',
+        'success-text': '#147A32',
+        'on-success-container': '#0F5E26',
+        'neutral-grey': '#8E8E93',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'control': '12px',
+        'md': '12px',
+        'sm-card': '14px',
+        'lg': '16px',
+        'card': '18px',
+        'xl': '20px',
+        'popup': '22px',
+        'modal': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'kpi': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'button': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'headline': ['"Fraunces"', 'Georgia', 'serif'],
+        'title': ['"Fraunces"', 'Georgia', 'serif'],
+        'summary': ['"Fraunces"', 'Georgia', 'serif'],
+        'body': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'label': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'caption': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'micro': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'doc': ['"Cambria"', 'Georgia', '"Times New Roman"', 'serif'],
+      },
+      fontSize: {
+        'kpi-featured': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-featured-mobile': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'page-title': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'kpi-standard': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-heading': ['17px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'kpi-value': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'summary-num': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'micro': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '160ms',
+        'surface-enter': '220ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+<style>body{font-family:"Inter",system-ui,sans-serif;}[hidden]{display:none!important;}</style>
+</head>
+<body class="bg-dashboard-bg text-on-surface font-body antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<div class="fixed inset-0 bg-premium-black/40 z-40 hidden lg:hidden" id="mobileBackdrop" onclick="toggleSidebar(false)"></div>
+<aside class="fixed lg:sticky top-0 left-0 z-50 lg:z-30 h-[1024px] w-[264px] shrink-0 bg-premium-black text-surface border-r border-sidebar-border flex flex-col -translate-x-full lg:translate-x-0 transition-transform duration-200" id="sidebar" data-stitch-vh="h-[1024px]===h-[100dvh]">
+  <div class="h-[72px] px-5 border-b border-sidebar-border flex items-center justify-between shrink-0">
+    <a class="flex items-center gap-3" href="../16-enterprise-dashboard/EnterpriseDashboard.html">
+      <div class="w-9 h-9 rounded-control bg-primary text-on-primary flex items-center justify-center font-kpi font-medium text-sm shrink-0">BB</div>
+      <div><div class="text-sm font-medium text-surface leading-none whitespace-nowrap">BBEW Admin</div><div class="text-caption text-sidebar-text-secondary mt-1 whitespace-nowrap">UK B2B &amp; B2C Portal</div></div>
+    </a>
+    <button aria-label="Close menu" class="lg:hidden p-1.5 rounded-control text-sidebar-text-secondary hover:text-surface" onclick="toggleSidebar(false)" type="button">✕</button>
+  </div>
+  <nav aria-label="Primary administration navigation" class="flex-1 overflow-y-auto px-3 py-3 space-y-1 text-body-sm min-h-0">
+    <a class="block px-3 py-2 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../16-enterprise-dashboard/EnterpriseDashboard.html">Dashboard</a>
+    <a class="block px-3 py-2 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../21-all-customers/AllCustomers.html">Customer Management</a>
+    <a class="block px-3 py-2 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../39-all-orders/AllOrders.html">Order Management</a>
+    <a class="block px-3 py-2 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../153-all-invoices/AllInvoices.html">Invoices &amp; Payments</a>
+    <div class="pt-1 pb-1">
+      <div class="relative flex items-center justify-between px-3 py-2 rounded-control bg-sidebar-hover text-surface font-medium">
+        <span class="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r bg-primary"></span>
+        <span class="pl-1">Support &amp; Tickets</span>
+      </div>
+      <div class="mt-1 ml-3 pl-3 border-l border-sidebar-border space-y-0.5 text-label-sm">
+        <a class="block px-3 py-1.5 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../179-support-dashboard/SupportDashboard.html">Support Dashboard</a>
+        <a class="block px-3 py-1.5 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../175-all-support-tickets/AllSupportTickets.html">All Tickets</a>
+        <a class="block px-3 py-1.5 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../180-new-requests/NewRequests.html">New Requests</a>
+        <a class="block px-3 py-1.5 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../181-unassigned-tickets/UnassignedTickets.html">Unassigned Tickets</a>
+        <a class="block px-3 py-1.5 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../182-my-assigned-tickets/MyAssignedTickets.html">My Assigned Tickets</a>
+        <a class="block px-3 py-1.5 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../183-in-progress-tickets/InProgressTickets.html">In Progress</a>
+        <a class="block px-3 py-1.5 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../184-awaiting-customer/AwaitingCustomer.html">Awaiting Customer</a>
+        <a class="block px-3 py-1.5 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../185-awaiting-internal/AwaitingInternal.html">Awaiting Internal Team</a>
+        <a class="block px-3 py-1.5 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../186-escalated-tickets/EscalatedTickets.html">Escalated Tickets</a>
+        <a class="block px-3 py-1.5 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../187-resolved-tickets/ResolvedTickets.html">Resolved Tickets</a>
+        <a class="block px-3 py-1.5 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../188-closed-tickets/ClosedTickets.html">Closed Tickets</a>
+        <a class="block px-3 py-1.5 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../189-reopened-tickets/ReopenedTickets.html">Reopened Tickets</a>
+        <a class="block px-3 py-1.5 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../190-technical-spec-support/TechnicalSpecSupport.html">Technical &amp; Spec Support</a>
+        <a class="block px-3 py-1.5 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../191-support-agents/SupportAgents.html">Support Agents</a>
+        <a class="block px-3 py-1.5 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../192-ticket-categories/TicketCategories.html">Ticket Categories</a>
+        <a class="block px-3 py-1.5 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../193-response-templates/ResponseTemplates.html">Response Templates</a>
+        <a class="block px-3 py-1.5 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../178-support-analytics/SupportAnalytics.html">Support Reports</a>
+        <a class="block px-3 py-1.5 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../194-support-settings/SupportSettings.html">Support Settings</a>
+      </div>
+    </div>
+    <a class="block px-3 py-2 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../143-general-settings/GeneralSettings.html">Settings</a>
+  </nav>
+  <div class="p-3 border-t border-sidebar-border bg-dark-surface/90 shrink-0">
+    <div class="flex items-center gap-2.5 p-2 rounded-control">
+      <div class="w-9 h-9 rounded-full bg-primary text-on-primary font-kpi font-medium text-label-sm flex items-center justify-center shrink-0">JH</div>
+      <div class="min-w-0"><p class="text-label-sm font-medium text-surface truncate">James Harrison</p><p class="text-caption text-sidebar-text-secondary truncate">Super Administrator</p></div>
+    </div>
+  </div>
+</aside>
+
+<div class="flex-1 min-w-0 flex flex-col">
+  <header class="sticky top-0 z-30 h-[72px] bg-surface/95 backdrop-blur-md border-b border-border px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3 min-w-0">
+      <button aria-label="Open menu" class="lg:hidden p-2 rounded-control border border-border" onclick="toggleSidebar(true)" type="button">☰</button>
+      <div class="min-w-0">
+        <p class="text-caption text-on-surface-secondary truncate">Support / Internal Notes</p>
+        <h1 class="font-headline text-headline-sm font-medium text-on-surface truncate">Internal Support Notes (Staff Only)</h1>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0"></div>
+  </header>
+
+  <main class="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1600px] w-full mx-auto">
+<div class="bg-warning-container/60 border border-yellow-border rounded-card p-6 space-y-4"><h2 class="font-headline text-headline-sm font-medium">Internal Note Composer (Never Visible to Customer)</h2><input class="w-full h-10 px-3 rounded-control border border-border bg-surface text-body-sm" placeholder="Mention team member (@Eleanor Wright)..." type="text"><textarea class="w-full p-4 rounded-control border border-border bg-surface text-body-sm" rows="4" placeholder="Add internal investigation notes..."></textarea><button class="font-button h-10 px-5 rounded-control bg-premium-black text-surface text-label-sm font-medium" type="button">Add Internal Note</button></div>
+  </main>
+</div>
+</div>
+<script>
+function toggleSidebar(open){document.getElementById('sidebar').classList.toggle('-translate-x-full',!open);document.getElementById('mobileBackdrop').classList.toggle('hidden',!open);}
+
+</script>
+
+</body></html>

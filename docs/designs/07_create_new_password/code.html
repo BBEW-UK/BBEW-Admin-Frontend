@@ -1,0 +1,316 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Create New Password — BBEW Administration Portal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFD600',
+        'on-primary': '#111111',
+        'primary-hover': '#F2C900',
+        'primary-pressed': '#E6BD00',
+        'primary-container': '#FFF9E0',
+        'on-primary-container': '#111111',
+        'light-yellow': '#FFF9E0',
+        'ultra-light-yellow': '#FFFDF0',
+        'yellow-border': '#E5D37A',
+        'premium-black': '#111111',
+        'sidebar-black': '#111111',
+        'deep-black': '#111111',
+        'dark-surface': '#1C1C1E',
+        'sidebar-hover': '#242426',
+        'sidebar-active': '#FFD600',
+        'sidebar-border': '#2C2C2E',
+        'sidebar-text': '#FFFFFF',
+        'sidebar-text-secondary': '#A1A1AA',
+        'charcoal-sidebar': '#111111',
+        'charcoal-hover': '#242426',
+        'charcoal-divider': '#2C2C2E',
+        'muted-blue': '#007AFF',
+        'accent-blue': '#007AFF',
+        'deep-blue': '#0056B3',
+        'electric-blue': '#007AFF',
+        'on-accent-blue': '#FFFFFF',
+        'light-blue': '#EAF3FF',
+        'ice-blue': '#F0F7FF',
+        'blue-container': '#EAF3FF',
+        'blue-border': '#B8D8FF',
+        'accent-blue-container': '#EAF3FF',
+        'on-accent-blue-container': '#004B9A',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'dashboard-bg': '#FAFAFA',
+        'surface-secondary': '#F5F5F7',
+        'hover-surface': '#F0F0F2',
+        'on-surface-secondary': '#636366',
+        'surface-subtle': '#F5F5F7',
+        'neutral-container': '#F5F5F7',
+        'table-header': '#FAFAFC',
+        'table-hover': '#F0F0F2',
+        'selected-row': '#FFF9E0',
+        'border': '#E5E5E7',
+        'divider': '#EEEEF0',
+        'border-strong': '#C7C7CC',
+        'soft-mint': '#ECFDF3',
+        'soft-lavender': '#F6EEFC',
+        'soft-cyan': '#EAF3FF',
+        'soft-orange': '#FFF6E6',
+        'soft-peach': '#FFF6E6',
+        'soft-pink': '#FFF1F0',
+        'soft-rose': '#FFF1F0',
+        'accent-purple': '#AF52DE',
+        'accent-teal': '#34C759',
+        'error': '#FF3B30',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFF1F0',
+        'error-text': '#C41E14',
+        'on-error-container': '#991B1B',
+        'warning': '#FF9500',
+        'on-warning': '#111111',
+        'warning-container': '#FFF6E6',
+        'warning-text': '#A35700',
+        'on-warning-container': '#7C4200',
+        'purple-container': '#F6EEFC',
+        'on-purple-container': '#7E22A8',
+        'success': '#34C759',
+        'on-success': '#FFFFFF',
+        'success-container': '#ECFDF3',
+        'success-text': '#147A32',
+        'on-success-container': '#0F5E26',
+        'neutral-grey': '#8E8E93',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'control': '12px',
+        'md': '12px',
+        'sm-card': '14px',
+        'lg': '16px',
+        'card': '18px',
+        'xl': '20px',
+        'popup': '22px',
+        'modal': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'kpi': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'button': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'headline': ['"Fraunces"', 'Georgia', 'serif'],
+        'title': ['"Fraunces"', 'Georgia', 'serif'],
+        'summary': ['"Fraunces"', 'Georgia', 'serif'],
+        'body': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'label': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'caption': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'micro': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'doc': ['"Cambria"', 'Georgia', '"Times New Roman"', 'serif'],
+      },
+      fontSize: {
+        'kpi-featured': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-featured-mobile': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'page-title': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'kpi-standard': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-heading': ['17px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'kpi-value': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'summary-num': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'micro': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '160ms',
+        'surface-enter': '220ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&amp;family=Inter:wght@400;500&amp;family=Poppins:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+<div class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-12" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<main class="lg:col-span-7 bg-surface flex flex-col justify-between px-gutter-lg sm:px-section py-gutter-xl min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<header class="flex items-center justify-between gap-gutter-md bg-surface/95 backdrop-blur-md border-border">
+<a class="inline-flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm" href="../01-admin-sign-in/AdminSignIn.html">
+<svg aria-hidden="true" class="w-9 h-9 shrink-0" fill="none" viewBox="0 0 36 36">
+<rect fill="#111111" height="36" rx="8" width="36"></rect>
+<rect fill="#FFD600" height="20" rx="2" width="10" x="7" y="8"></rect>
+<path d="M20 8H25.5C27.433 8 29 9.567 29 11.5V14.5C29 16.433 27.433 18 25.5 18H20V8Z" fill="#FFFFFF"></path>
+<path d="M20 18H26C27.6569 18 29 19.3431 29 21V24.5C29 26.433 27.433 28 25.5 28H20V18Z" fill="#111111"></path>
+</svg>
+<div class="flex items-center gap-2.5">
+<span class="font-headline text-headline-sm tracking-tight text-on-surface" data-design-text-token="headline-sm">BBEW</span>
+<span aria-hidden="true" class="h-4 w-px bg-border"></span>
+<span class="font-label text-label-sm text-on-surface-secondary" data-design-text-token="label-sm">Administration Portal</span>
+</div>
+</a>
+</header>
+<div class="w-full max-w-[420px] mx-auto my-gutter-xl flex flex-col gap-gutter-lg">
+<div class="flex flex-col gap-gutter-sm">
+<div class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface-secondary border border-border text-on-surface mb-gutter-xs">
+<svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewBox="0 0 24 24"><rect height="11" rx="2" ry="2" width="18" x="3" y="11"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+</div>
+<h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg">Create new password</h1>
+<p class="font-body text-body-lg text-on-surface-secondary text-pretty" data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg">Set a strong password for your BBEW administration account.</p>
+</div>
+<form action="../01-admin-sign-in/AdminSignIn.html" class="flex flex-col gap-gutter-md" id="create-password-form">
+<!-- New Password -->
+<label class="flex flex-col gap-gutter-sm w-full" data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password">
+<span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">New password</span>
+<div class="relative flex items-center">
+<span aria-hidden="true" class="pointer-events-none absolute left-3.5 text-on-surface-secondary flex items-center">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewBox="0 0 24 24"><rect height="11" rx="2" ry="2" width="18" x="3" y="11"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+</span>
+<input autocomplete="new-password" class="w-full h-12 pl-11 pr-11 rounded-md border border-border bg-surface/90 text-on-surface placeholder:text-on-surface-secondary/70 font-body text-body-sm focus:border-on-surface focus:ring-2 focus:ring-accent-blue/15 focus:outline-none transition-colors duration-state-change ease-state-change" id="new-password" placeholder="Enter new password" required type="password">
+<button aria-label="Show password" class="toggle-pw absolute right-2.5 p-1.5 rounded-sm text-on-surface-secondary hover:text-on-surface" data-toggle-for="new-password" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg>
+</button>
+</div>
+</label>
+<!-- Confirm Password -->
+<label class="flex flex-col gap-gutter-sm w-full" data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password">
+<span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Confirm password</span>
+<div class="relative flex items-center">
+<span aria-hidden="true" class="pointer-events-none absolute left-3.5 text-on-surface-secondary flex items-center">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewBox="0 0 24 24"><rect height="11" rx="2" ry="2" width="18" x="3" y="11"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+</span>
+<input autocomplete="new-password" class="w-full h-12 pl-11 pr-11 rounded-md border border-border bg-surface/90 text-on-surface placeholder:text-on-surface-secondary/70 font-body text-body-sm focus:border-on-surface focus:ring-2 focus:ring-accent-blue/15 focus:outline-none transition-colors duration-state-change ease-state-change" id="confirm-password" placeholder="Re-enter new password" required type="password">
+<button aria-label="Show password" class="toggle-pw absolute right-2.5 p-1.5 rounded-sm text-on-surface-secondary hover:text-on-surface" data-toggle-for="confirm-password" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"></path><circle cx="12" cy="12" r="3"></circle></svg>
+</button>
+</div>
+</label>
+<!-- Password Requirements -->
+<div class="p-gutter-md rounded bg-surface-secondary border border-border flex flex-col gap-gutter-sm">
+<span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Password requirements</span>
+<ul class="flex flex-col gap-1.5">
+<li class="flex items-center gap-2 font-body text-label-sm text-on-surface-secondary" id="req-len">
+<svg aria-hidden="true" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle></svg>
+<span data-design-text-token="label-sm">Minimum 12 characters</span>
+</li>
+<li class="flex items-center gap-2 font-body text-label-sm text-on-surface-secondary" id="req-case">
+<svg aria-hidden="true" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle></svg>
+<span data-design-text-token="label-sm">Uppercase and lowercase letters</span>
+</li>
+<li class="flex items-center gap-2 font-body text-label-sm text-on-surface-secondary" id="req-num">
+<svg aria-hidden="true" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle></svg>
+<span data-design-text-token="label-sm">At least one number and symbol</span>
+</li>
+</ul>
+</div>
+<div class="pt-gutter-sm">
+<button class="w-full inline-flex items-center justify-center gap-gutter-sm h-[52px] px-gutter-lg rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit">
+<span data-design-text-token="label-lg">Reset password</span>
+<svg aria-hidden="true" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+</button>
+</div>
+</form>
+</div>
+<footer class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md pt-gutter-md border-t border-border/60 text-on-surface-secondary">
+<span class="font-body text-caption text-on-surface-secondary" data-design-text-token="caption">© 2026 BBEW. All rights reserved.</span>
+<nav aria-label="Legal and support" class="flex flex-wrap items-center gap-gutter-md">
+<a class="font-body text-caption text-on-surface-secondary hover:text-on-surface" data-design-text-token="caption" href="#privacy">Privacy Policy</a>
+<a class="font-body text-caption text-on-surface-secondary hover:text-on-surface" data-design-text-token="caption" href="#terms">Terms of Use</a>
+<a class="font-body text-caption text-on-surface-secondary hover:text-on-surface" data-design-text-token="caption" href="mailto:admin-support@bbew.co.uk">Contact Support</a>
+</nav>
+</footer>
+</main>
+<aside class="hidden lg:flex lg:col-span-5 bg-surface-secondary border-l border-border relative overflow-hidden flex-col justify-between p-section backdrop-blur-xl">
+<svg aria-hidden="true" class="absolute inset-0 w-full h-full pointer-events-none" fill="none" preserveAspectRatio="xMidYMid slice" viewBox="0 0 648 1024">
+<path d="M0 160H648M0 320H648M0 480H648M0 640H648M0 800H648" stroke="#E5E5E5" stroke-width="1"></path>
+<path d="M162 0V1024M324 0V1024M486 0V1024" stroke="#E5E5E5" stroke-width="1"></path>
+<rect fill="#FFD600" fill-opacity="0.14" height="160" width="162" x="486" y="0"></rect>
+<rect fill="#111111" fill-opacity="0.05" height="160" width="162" x="0" y="640"></rect>
+</svg>
+<div class="relative z-10 flex items-center justify-between shrink-0">
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface border border-border">
+<svg aria-hidden="true" class="w-3.5 h-3.5 text-on-accent-blue-container" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><rect height="11" rx="2" ry="2" width="18" x="3" y="11"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+<span class="font-label text-caption text-on-surface" data-design-text-token="caption">UK Enterprise Password Policy</span>
+</div>
+</div>
+<div class="relative z-10 my-auto py-gutter-xl">
+<div class="bg-surface rounded-md border border-border shadow-[0_12px_32px_-8px_rgba(17,17,17,0.06)] p-gutter-lg flex flex-col gap-gutter-md">
+<div class="flex items-center justify-between pb-gutter-sm border-b border-sidebar-border">
+<span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">BBEW Commerce Operations</span>
+<span class="font-label text-caption text-on-accent-blue-container bg-accent-blue-container px-2 py-0.5 rounded-sm" data-design-text-token="caption">Live · B2B &amp; B2C</span>
+</div>
+<div class="grid grid-cols-3 gap-gutter-sm">
+<div class="p-3 rounded bg-surface-secondary border border-border/70 flex flex-col gap-1">
+<span class="font-body text-caption text-on-surface-secondary" data-design-text-token="caption">Daily GMV</span>
+<span class="font-headline text-headline-sm text-on-surface tabular-nums" data-design-text-token="headline-sm">£142.8k</span>
+</div>
+<div class="p-3 rounded bg-surface-secondary border border-border/70 flex flex-col gap-1">
+<span class="font-body text-caption text-on-surface-secondary" data-design-text-token="caption">Active Orders</span>
+<span class="font-headline text-headline-sm text-on-surface tabular-nums" data-design-text-token="headline-sm">1,284</span>
+</div>
+<div class="p-3 rounded bg-surface-secondary border border-border/70 flex flex-col gap-1">
+<span class="font-body text-caption text-on-surface-secondary" data-design-text-token="caption">Catalogue</span>
+<span class="font-headline text-headline-sm text-on-surface tabular-nums" data-design-text-token="headline-sm">8,420</span>
+</div>
+</div>
+</div>
+</div>
+<div class="relative z-10 flex flex-col gap-gutter-sm max-w-[420px] shrink-0">
+<h2 class="font-headline text-headline-md text-on-surface text-balance" data-design-text-token="headline-md">Built for better business.</h2>
+<p class="font-body text-body-md text-on-surface-secondary text-pretty" data-design-text-token="body-md">Manage your commerce operations with confidence, clarity and control.</p>
+</div>
+</aside>
+</div>
+<script>
+    (function () {
+      document.querySelectorAll('.toggle-pw').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const input = document.getElementById(btn.getAttribute('data-toggle-for'));
+          const isPw = input.type === 'password';
+          input.type = isPw ? 'text' : 'password';
+          btn.setAttribute('aria-label', isPw ? 'Hide password' : 'Show password');
+        });
+      });
+
+      const pwInput = document.getElementById('new-password');
+      pwInput.addEventListener('input', function () {
+        const val = pwInput.value;
+        document.getElementById('req-len').classList.toggle('text-on-surface', val.length >= 12);
+        document.getElementById('req-case').classList.toggle('text-on-surface', /[A-Z]/.test(val) && /[a-z]/.test(val));
+        document.getElementById('req-num').classList.toggle('text-on-surface', /\d/.test(val) && /[^A-Za-z0-9]/.test(val));
+      });
+    })();
+  </script>
+
+
+</body></html>

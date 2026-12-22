@@ -1,0 +1,500 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>BBEW — Create Role (Roles &amp; Permissions)</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&amp;family=Inter:wght@400;500&amp;family=Poppins:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFD600',
+        'on-primary': '#111111',
+        'primary-hover': '#F2C900',
+        'primary-pressed': '#E6BD00',
+        'primary-container': '#FFF9E0',
+        'on-primary-container': '#111111',
+        'light-yellow': '#FFF9E0',
+        'ultra-light-yellow': '#FFFDF0',
+        'yellow-border': '#E5D37A',
+        'premium-black': '#111111',
+        'sidebar-black': '#111111',
+        'deep-black': '#111111',
+        'dark-surface': '#1C1C1E',
+        'sidebar-hover': '#242426',
+        'sidebar-active': '#FFD600',
+        'sidebar-border': '#2C2C2E',
+        'sidebar-text': '#FFFFFF',
+        'sidebar-text-secondary': '#A1A1AA',
+        'charcoal-sidebar': '#111111',
+        'charcoal-hover': '#242426',
+        'charcoal-divider': '#2C2C2E',
+        'muted-blue': '#007AFF',
+        'accent-blue': '#007AFF',
+        'deep-blue': '#0056B3',
+        'electric-blue': '#007AFF',
+        'on-accent-blue': '#FFFFFF',
+        'light-blue': '#EAF3FF',
+        'ice-blue': '#F0F7FF',
+        'blue-container': '#EAF3FF',
+        'blue-border': '#B8D8FF',
+        'accent-blue-container': '#EAF3FF',
+        'on-accent-blue-container': '#004B9A',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'dashboard-bg': '#FAFAFA',
+        'surface-secondary': '#F5F5F7',
+        'hover-surface': '#F0F0F2',
+        'on-surface-secondary': '#636366',
+        'surface-subtle': '#F5F5F7',
+        'neutral-container': '#F5F5F7',
+        'table-header': '#FAFAFC',
+        'table-hover': '#F0F0F2',
+        'selected-row': '#FFF9E0',
+        'border': '#E5E5E7',
+        'divider': '#EEEEF0',
+        'border-strong': '#C7C7CC',
+        'soft-mint': '#ECFDF3',
+        'soft-lavender': '#F6EEFC',
+        'soft-cyan': '#EAF3FF',
+        'soft-orange': '#FFF6E6',
+        'soft-peach': '#FFF6E6',
+        'soft-pink': '#FFF1F0',
+        'soft-rose': '#FFF1F0',
+        'accent-purple': '#AF52DE',
+        'accent-teal': '#34C759',
+        'error': '#FF3B30',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFF1F0',
+        'error-text': '#C41E14',
+        'on-error-container': '#991B1B',
+        'warning': '#FF9500',
+        'on-warning': '#111111',
+        'warning-container': '#FFF6E6',
+        'warning-text': '#A35700',
+        'on-warning-container': '#7C4200',
+        'purple-container': '#F6EEFC',
+        'on-purple-container': '#7E22A8',
+        'success': '#34C759',
+        'on-success': '#FFFFFF',
+        'success-container': '#ECFDF3',
+        'success-text': '#147A32',
+        'on-success-container': '#0F5E26',
+        'neutral-grey': '#8E8E93',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'control': '12px',
+        'md': '12px',
+        'sm-card': '14px',
+        'lg': '16px',
+        'card': '18px',
+        'xl': '20px',
+        'popup': '22px',
+        'modal': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'kpi': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'button': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'headline': ['"Fraunces"', 'Georgia', 'serif'],
+        'title': ['"Fraunces"', 'Georgia', 'serif'],
+        'summary': ['"Fraunces"', 'Georgia', 'serif'],
+        'body': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'label': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'caption': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'micro': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'doc': ['"Cambria"', 'Georgia', '"Times New Roman"', 'serif'],
+      },
+      fontSize: {
+        'kpi-featured': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-featured-mobile': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'page-title': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'kpi-standard': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-heading': ['17px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'kpi-value': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'summary-num': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'micro': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '160ms',
+        'surface-enter': '220ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+<style>
+    [hidden] { display: none !important; }
+    .sidebar-scroll::-webkit-scrollbar { width: 5px; }
+    .sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+    .sidebar-scroll::-webkit-scrollbar-thumb { background: #303236; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-dashboard-bg text-on-surface font-body antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<div class="fixed inset-0 bg-premium-black/40 z-40 lg:hidden hidden" id="mobile-backdrop" onclick="toggleMobileSidebar(false)"></div>
+<aside class="fixed lg:sticky top-0 left-0 z-50 lg:z-30 w-[264px] shrink-0 bg-premium-black text-surface border-r border-sidebar-border flex flex-col transition-all duration-surface-enter -translate-x-full lg:translate-x-0 h-[1024px] backdrop-blur-xl" id="app-sidebar" data-stitch-vh="h-[1024px]===h-[100dvh]">
+<div class="h-[72px] px-5 flex items-center justify-between border-b border-sidebar-border shrink-0">
+<a class="flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-muted-blue rounded-DEFAULT" href="../16-enterprise-dashboard/EnterpriseDashboard.html">
+<div class="w-9 h-9 rounded-DEFAULT bg-primary text-on-primary flex items-center justify-center font-headline font-medium text-body-md shrink-0">B</div>
+<div class="sidebar-label flex flex-col">
+<span class="font-headline font-medium text-body-md text-surface leading-none whitespace-nowrap">BBEW</span>
+<span class="font-micro text-micro uppercase text-sidebar-text-secondary tracking-wider whitespace-nowrap mt-1">Administration Portal</span>
+</div>
+</a>
+<button aria-label="Close navigation" class="lg:hidden p-1.5 rounded-DEFAULT text-sidebar-text-secondary hover:text-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-muted-blue" onclick="toggleMobileSidebar(false)" type="button">✕</button>
+</div>
+<nav aria-label="Primary administration navigation" class="flex-1 overflow-y-auto sidebar-scroll px-3 py-4 space-y-1 min-h-0">
+<p class="sidebar-label px-3 pt-1 pb-1 font-micro text-micro uppercase tracking-wider text-sidebar-text-secondary">Overview</p>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../16-enterprise-dashboard/EnterpriseDashboard.html">Dashboard</a>
+<p class="sidebar-label px-3 pt-3 pb-1 font-micro text-micro uppercase tracking-wider text-sidebar-text-secondary">Customer Management</p>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../21-all-customers/AllCustomers.html">Customer Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../29-all-trade-accounts/AllTradeAccounts.html">Trade Account Management</a>
+<p class="sidebar-label px-3 pt-3 pb-1 font-micro text-micro uppercase tracking-wider text-sidebar-text-secondary">Commerce Management</p>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../39-all-orders/AllOrders.html">Order Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../51-all-guests/AllGuests.html">Guest Management</a>
+<p class="sidebar-label px-3 pt-3 pb-1 font-micro text-micro uppercase tracking-wider text-sidebar-text-secondary">Catalogue Management</p>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../63-all-categories/AllCategories.html">Category Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../69-all-products/AllProducts.html">Product Management</a>
+<p class="sidebar-label px-3 pt-3 pb-1 font-micro text-micro uppercase tracking-wider text-sidebar-text-secondary">Administration &amp; Sales</p>
+<div>
+<div class="relative flex items-center justify-between px-3 py-2 rounded-control bg-sidebar-hover text-surface font-label text-label-md font-medium">
+<span class="absolute left-0 top-1.5 bottom-1.5 w-1 bg-primary rounded-r"></span>
+<span class="pl-1 sidebar-label">Roles &amp; Permissions</span>
+<svg class="w-4 h-4 shrink-0 text-sidebar-text-secondary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></svg>
+</div>
+<div class="sidebar-label mt-1 ml-3 pl-3 border-l border-sidebar-border space-y-1">
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../80-roles-overview/RolesOverview.html">Roles Overview</a>
+<a class="relative block px-2.5 py-1.5 rounded text-label-sm text-surface bg-sidebar-hover font-medium" href="../81-create-role/CreateRole.html"><span class="absolute -left-3 top-1.5 bottom-1.5 w-1 bg-primary rounded-r"></span>Create Role</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../82-edit-role/EditRole.html">Edit Role</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../83-permission-management/PermissionManagement.html">Permission Management</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../84-sub-agent-management/SubAgentManagement.html">Sub-Agent Management</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../85-add-assign-sub-agent/AddAssignSubAgent.html">Add &amp; Assign Sub-Agent</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../86-access-requests/AccessRequests.html">Access Requests</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../87-central-approval-centre/CentralApprovalCentre.html">Approval Centre</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../88-admin-360-profile/Admin360Profile.html">Admin 360 Profile</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../89-my-requests/MyRequests.html">My Requests</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../90-access-extensions/AccessExtensions.html">Access Extensions</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../91-approval-rules/ApprovalRules.html">Approval Rules</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../92-global-activity-logs/GlobalActivityLogs.html">Activity Logs</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../93-security-sessions/SecuritySessions.html">Security &amp; Sessions</a>
+</div>
+</div>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Quotation Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Basket Management</a>
+<p class="sidebar-label px-3 pt-3 pb-1 font-micro text-micro uppercase tracking-wider text-sidebar-text-secondary">Website &amp; Operations</p>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">CMS Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Blogs &amp; News Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Refund Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Inventory Management</a>
+<p class="sidebar-label px-3 pt-3 pb-1 font-micro text-micro uppercase tracking-wider text-sidebar-text-secondary">Finance &amp; System</p>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Revenue Entry Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Revenue Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Settings</a>
+    <a class="block px-3 py-2 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../175-all-support-tickets/AllSupportTickets.html">Support &amp; Tickets</a>
+  </nav>
+<div class="p-3 border-t border-sidebar-border bg-dark-surface/90 shrink-0">
+<div class="flex items-center justify-between gap-2 p-2 rounded-DEFAULT">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary font-label font-medium text-label-sm flex items-center justify-center shrink-0">JH</div>
+<div class="sidebar-label min-w-0">
+<p class="font-label text-label-sm font-medium text-surface truncate">James Harrison</p>
+<p class="font-caption text-caption text-sidebar-text-secondary truncate">Super Administrator</p>
+</div>
+</div>
+<a class="sidebar-label text-caption text-sidebar-text-secondary hover:text-primary font-label shrink-0" href="../09-sign-out-modal/SignOutModal.html">Sign Out</a>
+</div>
+</div>
+</aside>
+<div class="flex-1 min-w-0 flex flex-col">
+<header class="h-[72px] bg-surface/95 border-b border-border/80 sticky top-0 z-30 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 backdrop-blur-md border-border">
+<div class="flex items-center gap-3 min-w-0">
+<button aria-label="Open menu" class="lg:hidden p-2 rounded-DEFAULT border border-border text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" onclick="toggleMobileSidebar(true)" type="button">☰</button>
+<button aria-label="Toggle sidebar" class="hidden lg:inline-flex w-9 h-9 rounded-DEFAULT border border-border hover:bg-surface-secondary items-center justify-center text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" onclick="toggleCollapseSidebar()" type="button">⇄</button>
+<nav aria-label="Breadcrumb" class="flex items-center gap-2 text-label-sm">
+<a class="hidden sm:inline text-on-surface-secondary hover:text-on-surface" href="../80-roles-overview/RolesOverview.html">Roles &amp; Permissions</a>
+<span class="hidden sm:inline text-on-surface-secondary">/</span>
+<span class="font-medium text-on-surface">Create Role</span>
+</nav>
+</div>
+<div class="flex items-center gap-2.5 shrink-0">
+<a class="hidden md:inline-flex h-10 px-4 rounded-md border border-border bg-surface hover:bg-surface-secondary items-center text-label-sm font-label text-on-surface" href="../80-roles-overview/RolesOverview.html">Back to Overview</a>
+<div class="w-9 h-9 rounded-full bg-premium-black text-surface font-label text-label-sm font-medium flex items-center justify-center">JH</div>
+</div>
+</header>
+<main class="flex-1 p-4 sm:p-6 lg:p-6 space-y-5 max-w-[1440px] w-full mx-auto">
+<section class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div class="space-y-1.5">
+<span class="font-micro text-micro uppercase tracking-wider text-on-surface">ROLE BUILDER WIZARD</span>
+<h1 class="font-headline text-page-title text-on-surface">Create New Role</h1>
+<p class="font-body text-body-sm text-on-surface-secondary">Define role metadata, choose a baseline template, configure module permissions, and assign initial staff.</p>
+</div>
+<div class="flex items-center gap-2">
+<button class="h-11 px-5 rounded-md bg-primary hover:bg-primary-hover text-on-primary text-label-lg font-label font-medium" onclick="saveRoleSuccess()" type="button">Publish Role</button>
+</div>
+</section>
+<!-- 4-Step Stepper -->
+<nav aria-label="Wizard steps" class="bg-surface border border-border rounded-md p-4">
+<ol class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+<li>
+<button class="w-full text-left p-3 rounded-DEFAULT border border-primary bg-light-yellow flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" id="step-btn-1" onclick="goStep(1)" type="button">
+<span class="w-7 h-7 rounded-full bg-primary text-on-primary font-label text-label-sm font-medium flex items-center justify-center shrink-0">1</span>
+<div><p class="font-label text-label-sm font-medium text-on-surface">Role Information</p><p class="font-caption text-caption text-on-surface">Name, ID &amp; colour dot</p></div>
+</button>
+</li>
+<li>
+<button class="w-full text-left p-3 rounded-DEFAULT border border-border bg-surface hover:bg-surface-secondary flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" id="step-btn-2" onclick="goStep(2)" type="button">
+<span class="w-7 h-7 rounded-full bg-surface-secondary text-on-surface font-label text-label-sm font-medium flex items-center justify-center shrink-0">2</span>
+<div><p class="font-label text-label-sm font-medium text-on-surface">Role Template</p><p class="font-caption text-caption text-on-surface-secondary">Baseline permissions</p></div>
+</button>
+</li>
+<li>
+<button class="w-full text-left p-3 rounded-DEFAULT border border-border bg-surface hover:bg-surface-secondary flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" id="step-btn-3" onclick="goStep(3)" type="button">
+<span class="w-7 h-7 rounded-full bg-surface-secondary text-on-surface font-label text-label-sm font-medium flex items-center justify-center shrink-0">3</span>
+<div><p class="font-label text-label-sm font-medium text-on-surface">Module Permissions</p><p class="font-caption text-caption text-on-surface-secondary">17-module matrix</p></div>
+</button>
+</li>
+<li>
+<button class="w-full text-left p-3 rounded-DEFAULT border border-border bg-surface hover:bg-surface-secondary flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" id="step-btn-4" onclick="goStep(4)" type="button">
+<span class="w-7 h-7 rounded-full bg-surface-secondary text-on-surface font-label text-label-sm font-medium flex items-center justify-center shrink-0">4</span>
+<div><p class="font-label text-label-sm font-medium text-on-surface">Assign Staff &amp; Review</p><p class="font-caption text-caption text-on-surface-secondary">Confirm &amp; publish</p></div>
+</button>
+</li>
+</ol>
+</nav>
+<div class="hidden p-4 rounded-md bg-light-yellow border border-yellow-border flex items-center justify-between gap-4" id="create-success">
+<div>
+<p class="font-label text-label-md font-medium text-on-surface">Role &#34;Regional Trade Coordinator&#34; (ROL-013) created successfully.</p>
+<p class="font-caption text-caption text-on-surface">Assigned to 2 staff members and logged in the Global Activity Log.</p>
+</div>
+<a class="h-10 px-4 rounded-md bg-primary text-on-primary font-label text-label-sm font-medium flex items-center shrink-0" href="../80-roles-overview/RolesOverview.html">View in Overview</a>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+<!-- Left 2 Columns: Active Step Form -->
+<div class="lg:col-span-2 space-y-6">
+<!-- Step 1 -->
+<section class="bg-surface/95 border border-border/80 rounded-card p-6 space-y-5 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]" id="step-panel-1">
+<h2 class="font-headline text-headline-sm text-on-surface">1. Role Information</h2>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div class="space-y-1.5">
+<label class="block font-label text-label-sm font-medium text-on-surface" for="role-name-input">Role Name *</label>
+<input class="w-full h-11 px-3.5 rounded-md border border-border bg-surface/90 text-body-sm focus:border-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" id="role-name-input" oninput="syncPreview()" type="text" value="Regional Trade Coordinator">
+</div>
+<div class="space-y-1.5">
+<label class="block font-label text-label-sm font-medium text-on-surface" for="role-code-input">Role Code</label>
+<input class="w-full h-11 px-3.5 rounded-md border border-border bg-surface-secondary text-body-sm text-on-surface-secondary tabular-nums" id="role-code-input" readonly type="text" value="ROL-013">
+</div>
+</div>
+<div class="space-y-1.5">
+<label class="block font-label text-label-sm font-medium text-on-surface" for="role-desc-input">Description *</label>
+<textarea class="w-full p-3.5 rounded-md border border-border bg-surface/90 text-body-sm focus:border-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" id="role-desc-input" oninput="syncPreview()" rows="3">Manages regional B2B trade account onboarding, quotation follow-ups, and approved order adjustments without cost-price visibility.</textarea>
+</div>
+<div class="space-y-2">
+<span class="block font-label text-label-sm font-medium text-on-surface">Role Identifier Colour Dot</span>
+<div class="flex flex-wrap items-center gap-3">
+<button class="dot-btn px-3 py-2 rounded-control border border-muted-blue bg-surface flex items-center gap-2 text-caption font-label" onclick="pickDot(&#39;bg-primary&#39;, this)" type="button"><span class="w-3 h-3 rounded-full bg-primary"></span>Yellow</button>
+<button class="dot-btn px-3 py-2 rounded-control border border-border bg-surface flex items-center gap-2 text-caption font-label" onclick="pickDot(&#39;bg-muted-blue&#39;, this)" type="button"><span class="w-3 h-3 rounded-full bg-muted-blue"></span>Blue</button>
+<button class="dot-btn px-3 py-2 rounded-control border border-border bg-surface flex items-center gap-2 text-caption font-label" onclick="pickDot(&#39;bg-accent-purple&#39;, this)" type="button"><span class="w-3 h-3 rounded-full bg-accent-purple"></span>Purple</button>
+<button class="dot-btn px-3 py-2 rounded-control border border-border bg-surface flex items-center gap-2 text-caption font-label" onclick="pickDot(&#39;bg-success&#39;, this)" type="button"><span class="w-3 h-3 rounded-full bg-success"></span>Green</button>
+<button class="dot-btn px-3 py-2 rounded-control border border-border bg-surface flex items-center gap-2 text-caption font-label" onclick="pickDot(&#39;bg-warning&#39;, this)" type="button"><span class="w-3 h-3 rounded-full bg-warning"></span>Orange</button>
+<button class="dot-btn px-3 py-2 rounded-control border border-border bg-surface flex items-center gap-2 text-caption font-label" onclick="pickDot(&#39;bg-on-surface-secondary&#39;, this)" type="button"><span class="w-3 h-3 rounded-full bg-on-surface-secondary"></span>Grey</button>
+<button class="dot-btn px-3 py-2 rounded-control border border-border bg-surface flex items-center gap-2 text-caption font-label" onclick="pickDot(&#39;bg-premium-black&#39;, this)" type="button"><span class="w-3 h-3 rounded-full bg-premium-black"></span>Black</button>
+</div>
+</div>
+<div class="pt-2 flex justify-end">
+<button class="h-11 px-5 rounded-md bg-primary hover:bg-primary-hover text-on-primary text-label-lg font-label font-medium" onclick="goStep(2)" type="button">Next: Select Template →</button>
+</div>
+</section>
+<!-- Step 2 -->
+<section class="hidden bg-surface/95 border border-border/80 rounded-card p-6 space-y-5 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]" id="step-panel-2">
+<h2 class="font-headline text-headline-sm text-on-surface">2. Select Role Template</h2>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<label class="p-4 rounded-DEFAULT border border-border hover:border-border-strong cursor-pointer flex items-start gap-3">
+<input class="mt-1 text-primary focus:ring-muted-blue" name="tpl" type="radio" value="scratch">
+<div><p class="font-label text-label-md font-medium text-on-surface">Start from Scratch</p><p class="font-caption text-caption text-on-surface-secondary mt-0.5">0 permissions enabled. Build least-privilege access manually.</p></div>
+</label>
+<label class="p-4 rounded-DEFAULT border border-primary bg-light-yellow cursor-pointer flex items-start gap-3">
+<input checked class="mt-1 text-primary focus:ring-muted-blue" name="tpl" type="radio" value="trade">
+<div><p class="font-label text-label-md font-medium text-on-surface">Trade &amp; Pricing Template</p><p class="font-caption text-caption text-on-surface mt-0.5">Customer, Trade Accounts &amp; Quotations enabled (42 permissions).</p></div>
+</label>
+<label class="p-4 rounded-DEFAULT border border-border hover:border-border-strong cursor-pointer flex items-start gap-3">
+<input class="mt-1 text-primary focus:ring-muted-blue" name="tpl" type="radio" value="ops">
+<div><p class="font-label text-label-md font-medium text-on-surface">Operations Manager</p><p class="font-caption text-caption text-on-surface-secondary mt-0.5">Orders, Guests, Inventory &amp; Fulfilment (78 permissions).</p></div>
+</label>
+<label class="p-4 rounded-DEFAULT border border-border hover:border-border-strong cursor-pointer flex items-start gap-3">
+<input class="mt-1 text-primary focus:ring-muted-blue" name="tpl" type="radio" value="catalogue">
+<div><p class="font-label text-label-md font-medium text-on-surface">Product Manager</p><p class="font-caption text-caption text-on-surface-secondary mt-0.5">Categories, Products, Variants &amp; Tags (54 permissions).</p></div>
+</label>
+</div>
+<div class="pt-2 flex justify-between">
+<button class="h-11 px-4 rounded-md border border-border hover:bg-surface-secondary text-label-sm font-label" onclick="goStep(1)" type="button">Back</button>
+<button class="h-11 px-5 rounded-md bg-primary hover:bg-primary-hover text-on-primary text-label-lg font-label font-medium" onclick="goStep(3)" type="button">Next: Configure Permissions →</button>
+</div>
+</section>
+<!-- Step 3 -->
+<section class="hidden bg-surface/95 border border-border/80 rounded-card p-6 space-y-5 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]" id="step-panel-3">
+<div class="flex flex-wrap items-center justify-between gap-3">
+<h2 class="font-headline text-headline-sm text-on-surface">3. Configure Module Permissions</h2>
+<div class="flex items-center gap-2">
+<span class="font-caption text-caption text-on-surface-secondary">Preset: Read &amp; Manage (No Cost)</span>
+</div>
+</div>
+<div class="overflow-x-auto border border-border/80 rounded-lg backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<table class="w-full text-left border-collapse text-body-sm">
+<thead class="bg-table-header/80 border-b border-border text-caption font-label uppercase text-on-surface-secondary">
+<tr>
+<th class="py-3 px-4">Module (17 Total)</th>
+<th class="py-3 px-3 text-center">View</th>
+<th class="py-3 px-3 text-center">Create</th>
+<th class="py-3 px-3 text-center">Edit</th>
+<th class="py-3 px-3 text-center">Approve</th>
+<th class="py-3 px-3 text-center">Export</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-border">
+<tr><td class="py-3 px-4 font-medium">Customer Management</td><td class="text-center"><input checked class="rounded-md text-primary" type="checkbox"></td><td class="text-center"><input checked class="rounded-md text-primary" type="checkbox"></td><td class="text-center"><input checked class="rounded-md text-primary" type="checkbox"></td><td class="text-center text-on-surface-secondary">—</td><td class="text-center"><input class="rounded-md text-primary" type="checkbox"></td></tr>
+<tr><td class="py-3 px-4 font-medium">Trade Account Management</td><td class="text-center"><input checked class="rounded-md text-primary" type="checkbox"></td><td class="text-center"><input checked class="rounded-md text-primary" type="checkbox"></td><td class="text-center"><input checked class="rounded-md text-primary" type="checkbox"></td><td class="text-center"><input class="rounded-md text-primary" type="checkbox"></td><td class="text-center"><input class="rounded-md text-primary" type="checkbox"></td></tr>
+<tr><td class="py-3 px-4 font-medium">Quotation Management</td><td class="text-center"><input checked class="rounded-md text-primary" type="checkbox"></td><td class="text-center"><input checked class="rounded-md text-primary" type="checkbox"></td><td class="text-center"><input checked class="rounded-md text-primary" type="checkbox"></td><td class="text-center text-on-surface-secondary">—</td><td class="text-center"><input checked class="rounded-md text-primary" type="checkbox"></td></tr>
+<tr><td class="py-3 px-4 font-medium">Order Management</td><td class="text-center"><input checked class="rounded-md text-primary" type="checkbox"></td><td class="text-center"><input class="rounded-md text-primary" type="checkbox"></td><td class="text-center"><input class="rounded-md text-primary" type="checkbox"></td><td class="text-center text-on-surface-secondary">—</td><td class="text-center"><input class="rounded-md text-primary" type="checkbox"></td></tr>
+<tr><td class="py-3 px-4 font-medium">Product Management</td><td class="text-center"><input checked class="rounded-md text-primary" type="checkbox"></td><td class="text-center"><input class="rounded-md text-primary" type="checkbox"></td><td class="text-center"><input class="rounded-md text-primary" type="checkbox"></td><td class="text-center text-on-surface-secondary">—</td><td class="text-center"><input class="rounded-md text-primary" type="checkbox"></td></tr>
+</tbody>
+</table>
+</div>
+<div class="p-4 rounded-DEFAULT bg-surface-secondary border border-border space-y-2">
+<p class="font-label text-label-sm font-medium text-on-surface">Restricted Financial &amp; Security Controls (Disabled by default)</p>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-body-sm">
+<label class="flex items-center gap-2"><input class="rounded-md text-primary" type="checkbox"><span>View Cost Price &amp; Supplier Margin</span></label>
+<label class="flex items-center gap-2"><input class="rounded-md text-primary" type="checkbox"><span>Issue Refunds &gt; £500</span></label>
+<label class="flex items-center gap-2"><input class="rounded-md text-primary" type="checkbox"><span>Override Trade Tier Discounts</span></label>
+<label class="flex items-center gap-2"><input class="rounded-md text-primary" type="checkbox"><span>Manage Staff Security &amp; Sessions</span></label>
+</div>
+</div>
+<div class="pt-2 flex justify-between">
+<button class="h-11 px-4 rounded-md border border-border hover:bg-surface-secondary text-label-sm font-label" onclick="goStep(2)" type="button">Back</button>
+<button class="h-11 px-5 rounded-md bg-primary hover:bg-primary-hover text-on-primary text-label-lg font-label font-medium" onclick="goStep(4)" type="button">Next: Assign Staff →</button>
+</div>
+</section>
+<!-- Step 4 -->
+<section class="hidden bg-surface/95 border border-border/80 rounded-card p-6 space-y-5 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]" id="step-panel-4">
+<h2 class="font-headline text-headline-sm text-on-surface">4. Assign Staff &amp; Review</h2>
+<div class="space-y-2">
+<label class="flex items-center justify-between p-3 rounded-DEFAULT border border-border hover:bg-surface-secondary cursor-pointer">
+<div class="flex items-center gap-3"><input checked class="rounded-md text-primary" type="checkbox"><div><p class="font-medium text-body-sm">Amelia Clarke</p><p class="font-caption text-caption text-on-surface-secondary">amelia.clarke@bbew.co.uk · Current: Trade Support</p></div></div>
+<span class="font-caption text-caption text-on-surface">Will reassign</span>
+</label>
+<label class="flex items-center justify-between p-3 rounded-DEFAULT border border-border hover:bg-surface-secondary cursor-pointer">
+<div class="flex items-center gap-3"><input checked class="rounded-md text-primary" type="checkbox"><div><p class="font-medium text-body-sm">Daniel Patel</p><p class="font-caption text-caption text-on-surface-secondary">daniel.patel@bbew.co.uk · Current: Quotations</p></div></div>
+<span class="font-caption text-caption text-on-surface">Will reassign</span>
+</label>
+</div>
+<div class="pt-2 flex justify-between">
+<button class="h-11 px-4 rounded-md border border-border hover:bg-surface-secondary text-label-sm font-label" onclick="goStep(3)" type="button">Back</button>
+<button class="h-11 px-5 rounded-md bg-primary hover:bg-primary-hover text-on-primary text-label-lg font-label font-medium" onclick="saveRoleSuccess()" type="button">Confirm &amp; Publish Role</button>
+</div>
+</section>
+</div>
+<!-- Right Column: Live Role Preview Card -->
+<aside class="bg-surface/95 border border-border rounded-md p-6 space-y-4 sticky top-[96px] backdrop-blur-xl">
+<div class="flex items-center justify-between shrink-0">
+<span class="font-micro text-micro uppercase tracking-wider text-muted-blue">Live Role Preview</span>
+<span class="font-caption text-caption tabular-nums text-on-surface-secondary">ROL-013</span>
+</div>
+<div class="flex items-center gap-2.5">
+<span class="w-3 h-3 rounded-full bg-primary shrink-0" id="preview-dot"></span>
+<h3 class="font-headline text-headline-sm text-on-surface" id="preview-name">Regional Trade Coordinator</h3>
+</div>
+<p class="font-body text-body-sm text-on-surface-secondary" id="preview-desc">Manages regional B2B trade account onboarding, quotation follow-ups, and approved order adjustments without cost-price visibility.</p>
+<div class="pt-3 border-t border-border space-y-2 text-caption shrink-0">
+<div class="flex justify-between"><span class="text-on-surface-secondary">Type</span><span class="font-medium text-on-surface">Custom Role</span></div>
+<div class="flex justify-between"><span class="text-on-surface-secondary">Baseline Template</span><span class="font-medium text-on-surface">Trade &amp; Pricing</span></div>
+<div class="flex justify-between"><span class="text-on-surface-secondary">Modules Enabled</span><span class="font-medium text-on-surface tabular-nums">5 / 17</span></div>
+<div class="flex justify-between"><span class="text-on-surface-secondary">Cost Price Access</span><span class="font-medium text-on-surface">Hidden</span></div>
+<div class="flex justify-between"><span class="text-on-surface-secondary">Assigned Staff</span><span class="font-medium text-on-surface tabular-nums">2 selected</span></div>
+</div>
+</aside>
+</div>
+</main>
+</div>
+</div>
+<script>
+    function toggleMobileSidebar(open) {
+      document.getElementById('app-sidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('mobile-backdrop').classList.toggle('hidden', !open);
+    }
+    function toggleCollapseSidebar() {
+      const aside = document.getElementById('app-sidebar');
+      const collapsed = aside.classList.toggle('w-[76px]');
+      aside.classList.toggle('w-[264px]', !collapsed);
+      document.querySelectorAll('.sidebar-label').forEach(el => el.classList.toggle('hidden', collapsed));
+    }
+    function goStep(step) {
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById('step-panel-' + i).classList.toggle('hidden', i !== step);
+        const btn = document.getElementById('step-btn-' + i);
+        btn.classList.toggle('border-primary', i === step);
+        btn.classList.toggle('bg-light-yellow', i === step);
+        btn.classList.toggle('border-border', i !== step);
+        btn.classList.toggle('bg-surface', i !== step);
+      }
+    }
+    function syncPreview() {
+      document.getElementById('preview-name').textContent = document.getElementById('role-name-input').value || 'Untitled Role';
+      document.getElementById('preview-desc').textContent = document.getElementById('role-desc-input').value || '';
+    }
+    function pickDot(cls, btn) {
+      const dot = document.getElementById('preview-dot');
+      dot.className = 'w-3 h-3 rounded-full shrink-0 ' + cls;
+      document.querySelectorAll('.dot-btn').forEach(b => {
+        b.classList.remove('border-muted-blue');
+        b.classList.add('border-border');
+      });
+      btn.classList.remove('border-border');
+      btn.classList.add('border-muted-blue');
+    }
+    function saveRoleSuccess() {
+      document.getElementById('create-success').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+
+
+</body></html>

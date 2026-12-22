@@ -1,0 +1,504 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>BBEW — All Guests (Guest Management &amp; Purchasing Intelligence)</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&amp;family=Inter:wght@400;500&amp;family=Poppins:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFD600',
+        'on-primary': '#111111',
+        'primary-hover': '#F2C900',
+        'primary-pressed': '#E6BD00',
+        'primary-container': '#FFF9E0',
+        'on-primary-container': '#111111',
+        'light-yellow': '#FFF9E0',
+        'ultra-light-yellow': '#FFFDF0',
+        'yellow-border': '#E5D37A',
+        'premium-black': '#111111',
+        'sidebar-black': '#111111',
+        'deep-black': '#111111',
+        'dark-surface': '#1C1C1E',
+        'sidebar-hover': '#242426',
+        'sidebar-active': '#FFD600',
+        'sidebar-border': '#2C2C2E',
+        'sidebar-text': '#FFFFFF',
+        'sidebar-text-secondary': '#A1A1AA',
+        'charcoal-sidebar': '#111111',
+        'charcoal-hover': '#242426',
+        'charcoal-divider': '#2C2C2E',
+        'muted-blue': '#007AFF',
+        'accent-blue': '#007AFF',
+        'deep-blue': '#0056B3',
+        'electric-blue': '#007AFF',
+        'on-accent-blue': '#FFFFFF',
+        'light-blue': '#EAF3FF',
+        'ice-blue': '#F0F7FF',
+        'blue-container': '#EAF3FF',
+        'blue-border': '#B8D8FF',
+        'accent-blue-container': '#EAF3FF',
+        'on-accent-blue-container': '#004B9A',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'dashboard-bg': '#FAFAFA',
+        'surface-secondary': '#F5F5F7',
+        'hover-surface': '#F0F0F2',
+        'on-surface-secondary': '#636366',
+        'surface-subtle': '#F5F5F7',
+        'neutral-container': '#F5F5F7',
+        'table-header': '#FAFAFC',
+        'table-hover': '#F0F0F2',
+        'selected-row': '#FFF9E0',
+        'border': '#E5E5E7',
+        'divider': '#EEEEF0',
+        'border-strong': '#C7C7CC',
+        'soft-mint': '#ECFDF3',
+        'soft-lavender': '#F6EEFC',
+        'soft-cyan': '#EAF3FF',
+        'soft-orange': '#FFF6E6',
+        'soft-peach': '#FFF6E6',
+        'soft-pink': '#FFF1F0',
+        'soft-rose': '#FFF1F0',
+        'accent-purple': '#AF52DE',
+        'accent-teal': '#34C759',
+        'error': '#FF3B30',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFF1F0',
+        'error-text': '#C41E14',
+        'on-error-container': '#991B1B',
+        'warning': '#FF9500',
+        'on-warning': '#111111',
+        'warning-container': '#FFF6E6',
+        'warning-text': '#A35700',
+        'on-warning-container': '#7C4200',
+        'purple-container': '#F6EEFC',
+        'on-purple-container': '#7E22A8',
+        'success': '#34C759',
+        'on-success': '#FFFFFF',
+        'success-container': '#ECFDF3',
+        'success-text': '#147A32',
+        'on-success-container': '#0F5E26',
+        'neutral-grey': '#8E8E93',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'control': '12px',
+        'md': '12px',
+        'sm-card': '14px',
+        'lg': '16px',
+        'card': '18px',
+        'xl': '20px',
+        'popup': '22px',
+        'modal': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'kpi': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'button': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'headline': ['"Fraunces"', 'Georgia', 'serif'],
+        'title': ['"Fraunces"', 'Georgia', 'serif'],
+        'summary': ['"Fraunces"', 'Georgia', 'serif'],
+        'body': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'label': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'caption': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'micro': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'doc': ['"Cambria"', 'Georgia', '"Times New Roman"', 'serif'],
+      },
+      fontSize: {
+        'kpi-featured': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-featured-mobile': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'page-title': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'kpi-standard': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-heading': ['17px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'kpi-value': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'summary-num': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'micro': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '160ms',
+        'surface-enter': '220ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+<style>
+    [hidden] { display: none !important; }
+    .sidebar-scroll::-webkit-scrollbar { width: 5px; }
+    .sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+    .sidebar-scroll::-webkit-scrollbar-thumb { background: #2C2E34; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-dashboard-bg text-on-surface font-body antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<div class="fixed inset-0 bg-premium-black/50 z-40 lg:hidden hidden" id="mobile-backdrop" onclick="toggleMobileSidebar(false)"></div>
+<!-- Obsidian-Black Sidebar (288px, Complete 17-Module Hierarchy, Guest Management Expanded) -->
+<aside class="fixed lg:sticky top-0 left-0 z-50 lg:z-30 shrink-0 bg-premium-black text-surface border-r border-sidebar-border flex flex-col transition-transform duration-surface-enter -translate-x-full lg:translate-x-0 h-[1024px] w-[264px] backdrop-blur-xl" id="app-sidebar" data-stitch-vh="h-[1024px]===h-[100dvh]">
+<div class="h-[72px] px-5 flex items-center justify-between border-b border-sidebar-border shrink-0">
+<a class="flex items-center gap-3" href="../16-enterprise-dashboard/EnterpriseDashboard.html">
+<div class="w-9 h-9 rounded-DEFAULT bg-primary text-on-primary flex items-center justify-center font-headline font-medium text-body-md">B</div>
+<div class="flex flex-col"><span class="font-headline font-medium text-body-md text-surface leading-none whitespace-nowrap">BBEW</span><span class="font-micro text-micro uppercase text-sidebar-text-secondary tracking-wider whitespace-nowrap mt-1">Administration Portal</span></div>
+</a>
+<button aria-label="Close navigation" class="lg:hidden p-1.5 rounded-DEFAULT text-sidebar-text-secondary hover:text-surface" onclick="toggleMobileSidebar(false)" type="button">✕</button>
+</div>
+<nav aria-label="Primary administration navigation" class="flex-1 overflow-y-auto sidebar-scroll px-3 py-4 space-y-1 min-h-0">
+<p class="px-3 pt-1 pb-1 font-micro text-micro uppercase tracking-wider text-sidebar-text-secondary">Overview</p>
+<a class="block px-3 py-2.5 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../16-enterprise-dashboard/EnterpriseDashboard.html">Dashboard</a>
+<p class="px-3 pt-3 pb-1 font-micro text-micro uppercase tracking-wider text-sidebar-text-secondary">Customer Management</p>
+<a class="block px-3 py-2.5 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../21-all-customers/AllCustomers.html">Customer Management</a>
+<a class="block px-3 py-2.5 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../29-all-trade-accounts/AllTradeAccounts.html">Trade Account Management</a>
+<p class="px-3 pt-3 pb-1 font-micro text-micro uppercase tracking-wider text-sidebar-text-secondary">Commerce Management</p>
+<a class="block px-3 py-2.5 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../39-all-orders/AllOrders.html">Order Management</a>
+<!-- Active Main Module: Guest Management -->
+<div>
+<div class="flex items-center justify-between px-3 py-2.5 rounded-control bg-primary text-on-primary font-label text-label-md font-medium">
+<span>Guest Management</span>
+<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></svg>
+</div>
+<div class="mt-1 ml-4 pl-3 border-l border-sidebar-border space-y-1">
+<a class="relative block px-2.5 py-2 rounded text-label-sm text-on-surface bg-primary font-medium" href="../51-all-guests/AllGuests.html"><span class="absolute -left-3 top-1.5 bottom-1.5 w-1 bg-primary rounded-r"></span>All Guests</a>
+<a class="block px-2.5 py-2 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../53-all-guest-orders/AllGuestOrders.html">All Guest Orders</a>
+<a class="block px-2.5 py-2 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../54-pending-guest-orders/PendingGuestOrders.html">Pending Orders</a>
+<a class="block px-2.5 py-2 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../55-processing-guest-orders/ProcessingGuestOrders.html">Processing Orders</a>
+<a class="block px-2.5 py-2 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../56-dispatched-guest-orders/DispatchedGuestOrders.html">Dispatched Orders</a>
+<a class="block px-2.5 py-2 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../57-delivered-guest-orders/DeliveredGuestOrders.html">Delivered Orders</a>
+<a class="block px-2.5 py-2 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../58-cancelled-guest-orders/CancelledGuestOrders.html">Cancelled Orders</a>
+<a class="block px-2.5 py-2 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../59-returned-guest-orders/ReturnedGuestOrders.html">Returned Orders</a>
+<a class="block px-2.5 py-2 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../60-guest-baskets/GuestBaskets.html">Guest Baskets</a>
+<a class="block px-2.5 py-2 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../61-guest-payments-invoices/GuestPaymentsInvoices.html">Payments &amp; Invoices</a>
+</div>
+</div>
+<p class="px-3 pt-3 pb-1 font-micro text-micro uppercase tracking-wider text-sidebar-text-secondary">Catalogue &amp; Operations</p>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Category Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../10-products-list/ProductsList.html">Product Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Roles &amp; Permissions</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Quotation Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Basket Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">CMS Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Blogs &amp; News Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Refund Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Inventory Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Revenue Entry Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Revenue Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Settings</a>
+    <a class="block px-3 py-2 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../175-all-support-tickets/AllSupportTickets.html">Support &amp; Tickets</a>
+  </nav>
+<div class="p-3 border-t border-sidebar-border bg-dark-surface/90 shrink-0">
+<div class="flex items-center justify-between gap-2 p-2 rounded-DEFAULT">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-9 h-9 rounded-full bg-primary text-on-primary font-label font-medium text-label-sm flex items-center justify-center shrink-0">JH</div>
+<div class="min-w-0"><p class="font-label text-label-sm font-medium text-surface truncate">James Harrison</p><p class="font-caption text-caption text-sidebar-text-secondary truncate">Super Administrator</p></div>
+</div>
+<a class="text-caption text-sidebar-text-secondary hover:text-primary font-label shrink-0" href="../09-sign-out-modal/SignOutModal.html">Sign Out</a>
+</div>
+</div>
+</aside>
+<!-- Main Workspace -->
+<div class="flex-1 min-w-0 flex flex-col">
+<!-- Sticky 72px Luxury Top Navigation Bar -->
+<header class="h-[72px] bg-surface/95 border-b border-border/80 sticky top-0 z-30 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 backdrop-blur-md border-border">
+<div class="flex items-center gap-3 min-w-0">
+<button aria-label="Open menu" class="lg:hidden p-2 rounded-DEFAULT border border-border text-on-surface" onclick="toggleMobileSidebar(true)" type="button">☰</button>
+<nav aria-label="Breadcrumb" class="flex items-center gap-2 text-label-sm truncate">
+<a class="text-on-surface-secondary hover:text-on-surface hidden sm:inline" href="../16-enterprise-dashboard/EnterpriseDashboard.html">Administration</a>
+<span class="text-on-surface-secondary hidden sm:inline">/</span>
+<span class="text-on-surface-secondary hidden md:inline">Guest Management</span>
+<span class="text-on-surface-secondary hidden md:inline">/</span>
+<span class="font-medium text-on-surface">All Guests</span>
+</nav>
+</div>
+<div class="flex-1 max-w-md hidden md:block">
+<div class="relative">
+<input class="w-full h-11 pl-4 pr-14 rounded-md bg-surface-secondary border border-border text-body-sm focus:bg-surface focus:border-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" placeholder="Search guest name, GST ref, email, phone, order or basket ID…" type="search">
+<kbd class="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-caption bg-surface border border-border rounded-sm text-on-surface-secondary">⌘K</kbd>
+</div>
+</div>
+<div class="flex items-center gap-2.5">
+<a class="w-10 h-10 rounded-DEFAULT border border-border bg-surface hover:bg-surface-secondary flex items-center justify-center text-on-surface" href="../17-business-calendar/BusinessCalendar.html" title="Business Calendar">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="4"></rect><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path></svg>
+</a>
+<div class="hidden sm:flex items-center gap-2.5 pl-2 border-l border-border">
+<div class="w-9 h-9 rounded-full bg-premium-black text-surface font-label text-label-sm font-medium flex items-center justify-center">JH</div>
+</div>
+</div>
+</header>
+<main class="flex-1 p-4 sm:p-6 lg:p-6 space-y-5 max-w-[1600px] w-full mx-auto">
+<!-- Page Header -->
+<section class="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
+<div class="space-y-1.5">
+<span class="font-micro text-micro uppercase tracking-wider text-on-surface">COMMERCE MANAGEMENT</span>
+<h1 class="font-headline text-page-title text-on-surface">Guest Management</h1>
+<p class="font-body text-body-sm text-on-surface-secondary">Manage guest customers, purchasing activity, orders, delivery information and checkout history from one central workspace.</p>
+</div>
+<div class="flex flex-wrap items-center gap-2.5">
+<select aria-label="Global date range" class="h-10 px-3.5 rounded-md border border-border bg-surface/90 text-label-sm font-label font-medium focus:border-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+<option>Last 30 Days</option>
+<option>Today</option>
+<option>Yesterday</option>
+<option>Last 7 Days</option>
+<option>This Month</option>
+<option>Last Month</option>
+<option>This Year</option>
+<option>Custom Date Range</option>
+</select>
+<a class="h-10 px-4 rounded-md border border-border bg-surface hover:bg-surface-secondary text-on-surface font-label text-label-sm font-medium inline-flex items-center" href="../62-edit-guest-info/EditGuestInfo.html#guest-export">Export Guests</a>
+<a class="h-10 px-4 rounded-md border border-border bg-surface/95 hover:bg-blue-container text-on-surface font-label text-label-sm font-medium inline-flex items-center" href="../60-guest-baskets/GuestBaskets.html">View Guest Baskets</a>
+<a class="h-10 px-4 rounded-md bg-primary hover:bg-primary-hover text-on-primary font-label text-label-sm font-medium inline-flex items-center" href="../53-all-guest-orders/AllGuestOrders.html">View Guest Orders</a>
+</div>
+</section>
+<!-- 12 Guest Management KPI Cards (4x3 Desktop Grid) -->
+<section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+<a class="bg-primary-container border border-yellow-border rounded-card p-4 hover:-translate-y-0.5 transition-all block backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]" href="../51-all-guests/AllGuests.html">
+<div class="flex justify-between"><p class="font-kpi text-on-primary-container font-medium leading-tight min-w-0 text-[20px] sm:text-[22px]">Total Identified Guests</p><span>↗</span></div>
+<p class="font-kpi text-on-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">1,248</p>
+<p class="font-caption text-caption text-on-primary-container tabular-nums mt-2">Lifetime guest checkout records</p>
+</a>
+<div class="bg-surface/95 border border-border rounded-card p-4 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.05)]">
+<div class="flex justify-between"><p class="font-kpi font-medium leading-tight text-on-surface min-w-0 text-[20px] sm:text-[22px]">New Guests</p><span>↗</span></div>
+<p class="font-kpi text-on-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">186</p>
+<p class="font-caption text-caption text-on-surface font-medium tabular-nums mt-2">First purchase in Last 30 Days</p>
+</div>
+<div class="bg-surface/95 border border-border rounded-card p-4 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<div class="flex justify-between"><p class="font-kpi text-on-surface font-medium leading-tight min-w-0 text-[20px] sm:text-[22px]">Repeat Guests</p><span>↗</span></div>
+<p class="font-kpi text-on-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">324</p>
+<p class="font-caption text-caption text-on-surface font-medium tabular-nums mt-2">26.0% of identified guests</p>
+</div>
+<a class="bg-surface/95 border border-border rounded-card p-4 hover:-translate-y-0.5 transition-all block backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.05)]" href="../53-all-guest-orders/AllGuestOrders.html">
+<div class="flex justify-between"><p class="font-kpi font-medium leading-tight text-on-surface min-w-0 text-[20px] sm:text-[22px]">Total Guest Orders</p><span>↗</span></div>
+<p class="font-kpi text-on-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">1,860</p>
+<p class="font-caption text-caption text-on-surface-secondary tabular-nums mt-2">Orders via guest checkout</p>
+</a>
+<a class="bg-surface/95 border border-border rounded-card p-4 hover:-translate-y-0.5 transition-all block backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.05)]" href="../54-pending-guest-orders/PendingGuestOrders.html">
+<p class="font-kpi font-medium leading-tight text-on-surface min-w-0 text-[20px] sm:text-[22px]">Pending Orders</p>
+<p class="font-kpi text-on-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">84</p>
+<p class="font-caption text-caption text-warning-text font-medium tabular-nums mt-2">Awaiting payment or review</p>
+</a>
+<a class="bg-surface/95 border border-border rounded-card p-4 hover:-translate-y-0.5 transition-all block backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.05)]" href="../55-processing-guest-orders/ProcessingGuestOrders.html">
+<p class="font-kpi font-medium leading-tight text-on-surface min-w-0 text-[20px] sm:text-[22px]">Processing Orders</p>
+<p class="font-kpi text-on-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">126</p>
+<p class="font-caption text-caption text-on-surface font-medium tabular-nums mt-2">Picking &amp; packing</p>
+</a>
+<a class="bg-surface/95 border border-border rounded-card p-4 hover:-translate-y-0.5 transition-all block backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]" href="../56-dispatched-guest-orders/DispatchedGuestOrders.html">
+<p class="font-kpi text-on-surface font-medium leading-tight min-w-0 text-[20px] sm:text-[22px]">Dispatched Orders</p>
+<p class="font-kpi text-on-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">148</p>
+<p class="font-caption text-caption text-on-surface font-medium tabular-nums mt-2">In transit with UK carriers</p>
+</a>
+<a class="bg-surface/95 border border-border rounded-card p-4 hover:-translate-y-0.5 transition-all block backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.05)]" href="../57-delivered-guest-orders/DeliveredGuestOrders.html">
+<p class="font-kpi font-medium leading-tight text-on-surface min-w-0 text-[20px] sm:text-[22px]">Delivered Orders</p>
+<p class="font-kpi text-on-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">1,480</p>
+<p class="font-caption text-caption text-success-text font-medium tabular-nums mt-2">Completed UK deliveries</p>
+</a>
+<a class="bg-surface/95 border border-border rounded-card p-4 hover:-translate-y-0.5 transition-all block backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.05)]" href="../58-cancelled-guest-orders/CancelledGuestOrders.html">
+<p class="font-kpi font-medium leading-tight text-on-surface min-w-0 text-[20px] sm:text-[22px]">Cancelled Orders</p>
+<p class="font-kpi text-on-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">14</p>
+<p class="font-caption text-caption text-error-text font-medium tabular-nums mt-2">0.8% cancellation rate</p>
+</a>
+<a class="bg-surface/95 border border-border rounded-card p-4 hover:-translate-y-0.5 transition-all block backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.05)]" href="../59-returned-guest-orders/ReturnedGuestOrders.html">
+<p class="font-kpi font-medium leading-tight text-on-surface min-w-0 text-[20px] sm:text-[22px]">Returned Orders</p>
+<p class="font-kpi text-on-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">8</p>
+<p class="font-caption text-caption text-warning-text font-medium tabular-nums mt-2">Return inspection queue</p>
+</a>
+<a class="bg-light-yellow border border-yellow-border rounded-card p-4 hover:-translate-y-0.5 transition-all block backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]" href="../60-guest-baskets/GuestBaskets.html">
+<p class="font-kpi text-on-surface font-medium leading-tight min-w-0 text-[20px] sm:text-[22px]">Guest Baskets</p>
+<p class="font-kpi text-on-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">96</p>
+<p class="font-caption text-caption text-on-surface tabular-nums mt-2">Active &amp; abandoned sessions</p>
+</a>
+<!-- Signature Black Financial Hero Card -->
+<a class="bg-premium-black/95 text-surface border border-sidebar-border rounded-card p-4 hover:-translate-y-0.5 transition-all block backdrop-blur-md shadow-[0_4px_20px_-4px_rgba(17,17,17,0.14)]" href="../61-guest-payments-invoices/GuestPaymentsInvoices.html">
+<p class="font-kpi font-medium leading-tight text-sidebar-text min-w-0 text-[20px] sm:text-[22px]">Guest Net Collected Revenue</p>
+<p class="font-kpi text-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">£142,680<span class="text-headline-sm text-primary">.00</span></p>
+<p class="font-caption text-caption text-primary tabular-nums mt-2">Inc-VAT · Collected less refunds</p>
+</a>
+</section>
+<!-- Collapsible 2-Column Guest Analytics -->
+<section class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+<div class="xl:col-span-8 bg-surface/95 border border-border/80 rounded-card p-6 space-y-3 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div>
+<h2 class="font-headline text-headline-sm text-on-surface">Guest Purchasing Activity &amp; Revenue</h2>
+<p class="font-caption text-caption text-on-surface-secondary tabular-nums">Collected: £144,120.00 · Refunds: £1,440.00 · Net Collected: £142,680.00</p>
+</div>
+<div class="inline-flex rounded-DEFAULT bg-surface-secondary p-1 border border-border">
+<button class="px-2.5 py-1 rounded-sm text-caption font-label text-on-surface" type="button">Daily</button>
+<button class="px-2.5 py-1 rounded-sm text-caption font-label bg-surface text-on-surface border border-border font-medium" type="button">Monthly</button>
+<button class="px-2.5 py-1 rounded-sm text-caption font-label text-on-surface" type="button">Yearly</button>
+</div>
+</div>
+<svg class="w-full h-40" fill="none" preserveAspectRatio="none" viewBox="0 0 720 160">
+<line stroke="#E5E5E5" stroke-dasharray="4 4" x1="0" x2="720" y1="40" y2="40"></line>
+<line stroke="#E5E5E5" stroke-dasharray="4 4" x1="0" x2="720" y1="100" y2="100"></line>
+<path d="M0 132 C120 116, 220 96, 330 102 C440 108, 540 58, 630 50 C680 46, 700 32, 720 24 L720 150 L0 150 Z" fill="#FFF9DB"></path>
+<path d="M0 132 C120 116, 220 96, 330 102 C440 108, 540 58, 630 50 C680 46, 700 32, 720 24" stroke="#111111" stroke-width="2.5"></path>
+<path d="M0 144 C120 132, 220 120, 330 124 C440 128, 540 94, 630 88 C680 84, 700 72, 720 66" stroke="#FFD600" stroke-width="2"></path>
+</svg>
+</div>
+<div class="xl:col-span-4 bg-surface/95 border border-border/80 rounded-card p-6 flex flex-col justify-between space-y-4 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<div>
+<h2 class="font-headline text-headline-sm text-on-surface">New vs Repeat Guests</h2>
+<p class="font-caption text-caption text-on-surface-secondary">Verified guest identities only</p>
+</div>
+<div class="space-y-3 text-caption tabular-nums">
+<div>
+<div class="flex justify-between mb-1"><span>First-Time Guests</span><span class="font-medium">924 (74.0%)</span></div>
+<div class="w-full h-2.5 rounded-full bg-surface-subtle overflow-hidden"><div class="h-full bg-primary w-3/4 text-on-primary"></div></div>
+</div>
+<div>
+<div class="flex justify-between mb-1"><span>Repeat Guests</span><span class="font-medium">324 (26.0%)</span></div>
+<div class="w-full h-2.5 rounded-full bg-surface-subtle overflow-hidden"><div class="h-full bg-primary w-1/4"></div></div>
+</div>
+</div>
+<p class="text-caption text-on-surface-secondary pt-2 border-t border-border">Guest identities are never merged on name alone.</p>
+</div>
+</section>
+<!-- Main Guest Directory Table -->
+<section class="bg-surface/90 border border-border/80 rounded-lg overflow-hidden backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<!-- 7 Guest Directory Tabs -->
+<div class="px-5 border-b border-border flex items-center gap-5 overflow-x-auto text-label-sm font-label">
+<a class="py-3.5 border-b-2 border-primary text-on-surface font-medium whitespace-nowrap" href="../51-all-guests/AllGuests.html">All Guests <span class="ml-1 px-1.5 py-0.5 rounded-full bg-light-yellow text-on-primary-container text-caption tabular-nums">1,248</span></a>
+<a class="py-3.5 border-b-2 border-transparent text-on-surface hover:text-on-accent-blue-container whitespace-nowrap" href="#">New Guests <span class="ml-1 text-caption tabular-nums">186</span></a>
+<a class="py-3.5 border-b-2 border-transparent text-on-surface hover:text-on-accent-blue-container whitespace-nowrap" href="#">Repeat Guests <span class="ml-1 text-caption tabular-nums">324</span></a>
+<a class="py-3.5 border-b-2 border-transparent text-on-surface hover:text-on-accent-blue-container whitespace-nowrap" href="../53-all-guest-orders/AllGuestOrders.html">Active Orders <span class="ml-1 text-caption tabular-nums">358</span></a>
+<a class="py-3.5 border-b-2 border-transparent text-on-surface hover:text-on-accent-blue-container whitespace-nowrap" href="../57-delivered-guest-orders/DeliveredGuestOrders.html">Completed Orders <span class="ml-1 text-caption tabular-nums">1,480</span></a>
+<a class="py-3.5 border-b-2 border-transparent text-on-surface hover:text-on-accent-blue-container whitespace-nowrap" href="../58-cancelled-guest-orders/CancelledGuestOrders.html">Cancelled <span class="ml-1 text-caption tabular-nums">14</span></a>
+<a class="py-3.5 border-b-2 border-transparent text-on-surface hover:text-on-accent-blue-container whitespace-nowrap" href="../59-returned-guest-orders/ReturnedGuestOrders.html">Returned <span class="ml-1 text-caption tabular-nums">8</span></a>
+</div>
+<!-- Search & Filter Bar -->
+<div class="p-4 border-b border-border flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+<input class="w-full max-w-lg h-11 px-4 rounded-md border border-border text-body-sm focus:border-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" placeholder="Search guest name, email, phone, guest ID or order ID…" type="search">
+<div class="flex flex-wrap gap-2">
+<button class="h-10 px-3.5 rounded-md border border-border bg-surface text-label-sm font-medium" type="button">Guest Type</button>
+<button class="h-10 px-3.5 rounded-md border border-border bg-surface text-label-sm font-medium" type="button">Location</button>
+<button class="h-10 px-3.5 rounded-md border border-border bg-surface/95 text-on-surface text-label-sm font-medium" type="button">Advanced Filters</button>
+</div>
+</div>
+<!-- Bulk Action Toolbar -->
+<div class="px-4 py-2.5 bg-premium-black text-surface flex flex-wrap items-center justify-between gap-3">
+<span class="px-2.5 py-0.5 rounded-full bg-primary/20 text-primary font-label text-caption font-medium tabular-nums">8 guests selected</span>
+<div class="flex flex-wrap gap-2">
+<a class="px-3 py-1.5 rounded-sm bg-primary text-on-primary font-label text-caption font-medium" href="../62-edit-guest-info/EditGuestInfo.html#guest-export">Export Selected Guests</a>
+<button class="px-3 py-1.5 rounded-sm font-label text-caption bg-surface text-on-surface" type="button">Export Order References</button>
+<a class="px-3 py-1.5 rounded-sm font-label text-caption bg-surface text-on-surface" href="../53-all-guest-orders/AllGuestOrders.html">View Associated Orders</a>
+</div>
+</div>
+<!-- 18-Column Guest Directory Table -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse min-w-[1440px]">
+<thead class>
+<tr class="border-b border-border bg-table-header text-caption font-medium text-on-surface">
+<th class="py-3 px-4 w-10"><input aria-label="Select all guests" class="rounded-md border-border-strong text-primary" type="checkbox"></th>
+<th class="py-3 px-3">Guest Name &amp; Ref</th>
+<th class="py-3 px-3">Contact Information</th>
+<th class="py-3 px-3">Location &amp; Postcode</th>
+<th class="py-3 px-3">First / Last Purchase</th>
+<th class="py-3 px-3 text-right">Total Orders</th>
+<th class="py-3 px-3 text-right">Active</th>
+<th class="py-3 px-3 text-right">Delivered</th>
+<th class="py-3 px-3 text-right">Cancelled / Ret.</th>
+<th class="py-3 px-3 text-right">Net Spending</th>
+<th class="py-3 px-3">Latest Status</th>
+<th class="py-3 px-3">Guest Type</th>
+<th class="py-3 px-4 text-right">Quick Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-border text-body-sm">
+<tr class="bg-selected-row">
+<td class="py-3.5 px-4"><input aria-label="Select Oliver Bennett" checked class="rounded-md border-border-strong text-primary" type="checkbox"></td>
+<td class="py-3.5 px-3">
+<a class="flex items-center gap-3 group" href="../52-guest-details/GuestDetails.html">
+<span class="w-9 h-9 rounded-full bg-premium-black text-primary font-label text-caption font-medium flex items-center justify-center shrink-0">OB</span>
+<div><p class="font-label font-medium text-on-surface group-hover:text-on-accent-blue-container">Oliver Bennett</p><p class="text-caption text-on-surface tabular-nums">GST-001248 · Guest Checkout</p></div>
+</a>
+</td>
+<td class="py-3.5 px-3 text-caption">oliver@example.com<span class="block text-on-surface tabular-nums">+44 7700 900412</span></td>
+<td class="py-3.5 px-3 text-caption">Manchester<span class="block text-on-surface tabular-nums">M20 6TR</span></td>
+<td class="py-3.5 px-3 text-caption tabular-nums">18/08/2026<span class="block text-on-surface">12/12/2026</span></td>
+<td class="py-3.5 px-3 text-right font-medium text-on-surface tabular-nums"><a href="../53-all-guest-orders/AllGuestOrders.html">8</a></td>
+<td class="py-3.5 px-3 text-right font-medium tabular-nums">2</td>
+<td class="py-3.5 px-3 text-right tabular-nums">5</td>
+<td class="py-3.5 px-3 text-right tabular-nums">1 / 0</td>
+<td class="py-3.5 px-3 text-right font-medium tabular-nums">£1,200.00</td>
+<td class="py-3.5 px-3"><span class="px-2.5 py-0.5 rounded-full bg-surface/95 text-on-surface text-caption font-medium">Processing</span></td>
+<td class="py-3.5 px-3"><span class="px-2.5 py-0.5 rounded-sm bg-surface/95 text-on-surface text-caption font-medium">Repeat Guest</span></td>
+<td class="py-3.5 px-4 text-right space-x-1 whitespace-nowrap">
+<a class="px-2.5 py-1 rounded-sm border border-border bg-surface text-caption font-medium" href="../52-guest-details/GuestDetails.html">View</a>
+<a class="px-2.5 py-1 rounded-sm border border-border bg-surface text-caption font-medium" href="../62-edit-guest-info/EditGuestInfo.html">Edit</a>
+</td>
+</tr>
+<tr class="hover:bg-table-hover">
+<td class="py-3.5 px-4"><input aria-label="Select Chloe Patel" class="rounded-md border-border-strong text-primary" type="checkbox"></td>
+<td class="py-3.5 px-3">
+<a class="flex items-center gap-3 group" href="../52-guest-details/GuestDetails.html">
+<span class="w-9 h-9 rounded-full bg-surface/95 text-on-surface border border-border font-label text-caption font-medium flex items-center justify-center shrink-0">CP</span>
+<div><p class="font-label font-medium text-on-surface group-hover:text-on-accent-blue-container">Chloe Patel</p><p class="text-caption text-on-surface-secondary tabular-nums">GST-001247 · Guest Checkout</p></div>
+</a>
+</td>
+<td class="py-3.5 px-3 text-caption">c.patel@outlook.co.uk<span class="block text-on-surface-secondary tabular-nums">+44 7700 900819</span></td>
+<td class="py-3.5 px-3 text-caption">Leeds<span class="block text-on-surface-secondary tabular-nums">LS1 4AP</span></td>
+<td class="py-3.5 px-3 text-caption tabular-nums">11/12/2026<span class="block text-on-surface-secondary">11/12/2026</span></td>
+<td class="py-3.5 px-3 text-right font-medium text-on-surface tabular-nums">1</td>
+<td class="py-3.5 px-3 text-right tabular-nums">0</td>
+<td class="py-3.5 px-3 text-right tabular-nums">1</td>
+<td class="py-3.5 px-3 text-right tabular-nums">0 / 0</td>
+<td class="py-3.5 px-3 text-right font-medium tabular-nums">£109.20</td>
+<td class="py-3.5 px-3"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-success-text text-caption font-medium">Delivered</span></td>
+<td class="py-3.5 px-3"><span class="px-2.5 py-0.5 rounded-sm bg-surface-subtle text-on-surface text-caption font-medium">First-Time Guest</span></td>
+<td class="py-3.5 px-4 text-right space-x-1 whitespace-nowrap">
+<a class="px-2.5 py-1 rounded-sm border border-border bg-surface text-caption font-medium" href="../52-guest-details/GuestDetails.html">View</a>
+<a class="px-2.5 py-1 rounded-sm border border-border bg-surface text-caption font-medium" href="../62-edit-guest-info/EditGuestInfo.html">Edit</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="px-5 py-3.5 border-t border-border flex items-center justify-between text-caption text-on-surface-secondary">
+<span class="tabular-nums">Showing 1–25 of 1,248 identified guests</span>
+<div class="flex gap-2"><button class="px-3 py-1 rounded-sm border border-border" type="button">Previous</button><button class="px-3 py-1 rounded-sm bg-primary text-on-primary font-medium" type="button">1</button><button class="px-3 py-1 rounded-sm border border-border" type="button">Next</button></div>
+</div>
+</section>
+</main>
+</div>
+</div>
+<script>function toggleMobileSidebar(open){document.getElementById('app-sidebar').classList.toggle('-translate-x-full',!open);document.getElementById('mobile-backdrop').classList.toggle('hidden',!open);}</script>
+
+
+</body></html>

@@ -1,0 +1,532 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>BBEW — Trade Pricing &amp; Discounts (Commercial Intelligence)</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&amp;family=Inter:wght@400;500&amp;family=Poppins:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFD600',
+        'on-primary': '#111111',
+        'primary-hover': '#F2C900',
+        'primary-pressed': '#E6BD00',
+        'primary-container': '#FFF9E0',
+        'on-primary-container': '#111111',
+        'light-yellow': '#FFF9E0',
+        'ultra-light-yellow': '#FFFDF0',
+        'yellow-border': '#E5D37A',
+        'premium-black': '#111111',
+        'sidebar-black': '#111111',
+        'deep-black': '#111111',
+        'dark-surface': '#1C1C1E',
+        'sidebar-hover': '#242426',
+        'sidebar-active': '#FFD600',
+        'sidebar-border': '#2C2C2E',
+        'sidebar-text': '#FFFFFF',
+        'sidebar-text-secondary': '#A1A1AA',
+        'charcoal-sidebar': '#111111',
+        'charcoal-hover': '#242426',
+        'charcoal-divider': '#2C2C2E',
+        'muted-blue': '#007AFF',
+        'accent-blue': '#007AFF',
+        'deep-blue': '#0056B3',
+        'electric-blue': '#007AFF',
+        'on-accent-blue': '#FFFFFF',
+        'light-blue': '#EAF3FF',
+        'ice-blue': '#F0F7FF',
+        'blue-container': '#EAF3FF',
+        'blue-border': '#B8D8FF',
+        'accent-blue-container': '#EAF3FF',
+        'on-accent-blue-container': '#004B9A',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'dashboard-bg': '#FAFAFA',
+        'surface-secondary': '#F5F5F7',
+        'hover-surface': '#F0F0F2',
+        'on-surface-secondary': '#636366',
+        'surface-subtle': '#F5F5F7',
+        'neutral-container': '#F5F5F7',
+        'table-header': '#FAFAFC',
+        'table-hover': '#F0F0F2',
+        'selected-row': '#FFF9E0',
+        'border': '#E5E5E7',
+        'divider': '#EEEEF0',
+        'border-strong': '#C7C7CC',
+        'soft-mint': '#ECFDF3',
+        'soft-lavender': '#F6EEFC',
+        'soft-cyan': '#EAF3FF',
+        'soft-orange': '#FFF6E6',
+        'soft-peach': '#FFF6E6',
+        'soft-pink': '#FFF1F0',
+        'soft-rose': '#FFF1F0',
+        'accent-purple': '#AF52DE',
+        'accent-teal': '#34C759',
+        'error': '#FF3B30',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFF1F0',
+        'error-text': '#C41E14',
+        'on-error-container': '#991B1B',
+        'warning': '#FF9500',
+        'on-warning': '#111111',
+        'warning-container': '#FFF6E6',
+        'warning-text': '#A35700',
+        'on-warning-container': '#7C4200',
+        'purple-container': '#F6EEFC',
+        'on-purple-container': '#7E22A8',
+        'success': '#34C759',
+        'on-success': '#FFFFFF',
+        'success-container': '#ECFDF3',
+        'success-text': '#147A32',
+        'on-success-container': '#0F5E26',
+        'neutral-grey': '#8E8E93',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'control': '12px',
+        'md': '12px',
+        'sm-card': '14px',
+        'lg': '16px',
+        'card': '18px',
+        'xl': '20px',
+        'popup': '22px',
+        'modal': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'kpi': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'button': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'headline': ['"Fraunces"', 'Georgia', 'serif'],
+        'title': ['"Fraunces"', 'Georgia', 'serif'],
+        'summary': ['"Fraunces"', 'Georgia', 'serif'],
+        'body': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'label': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'caption': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'micro': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'doc': ['"Cambria"', 'Georgia', '"Times New Roman"', 'serif'],
+      },
+      fontSize: {
+        'kpi-featured': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-featured-mobile': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'page-title': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'kpi-standard': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-heading': ['17px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'kpi-value': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'summary-num': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'micro': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '160ms',
+        'surface-enter': '220ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+<style>
+    [hidden] { display: none !important; }
+    .sidebar-scroll::-webkit-scrollbar { width: 5px; }
+    .sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+    .sidebar-scroll::-webkit-scrollbar-thumb { background: #2C2E34; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-dashboard-bg text-on-surface font-body antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<div class="fixed inset-0 bg-premium-black/50 z-40 lg:hidden hidden" id="mobile-backdrop" onclick="toggleMobileSidebar(false)"></div>
+<!-- Obsidian-Black Sidebar (264px, Complete 17-Module Hierarchy, Trade Pricing & Discounts Active) -->
+<aside class="fixed lg:sticky top-0 left-0 z-50 lg:z-30 w-[264px] shrink-0 bg-premium-black text-surface border-r border-sidebar-border flex flex-col transition-transform duration-surface-enter -translate-x-full lg:translate-x-0 h-[1024px] backdrop-blur-xl" id="app-sidebar" data-stitch-vh="h-[1024px]===h-[100dvh]">
+<div class="h-[72px] px-5 flex items-center justify-between border-b border-sidebar-border shrink-0">
+<a class="flex items-center gap-3" href="../16-enterprise-dashboard/EnterpriseDashboard.html">
+<div class="w-9 h-9 rounded-DEFAULT bg-primary text-on-primary flex items-center justify-center font-headline font-medium text-body-md">B</div>
+<div class="flex flex-col"><span class="font-headline font-medium text-body-md text-surface leading-none whitespace-nowrap">BBEW</span><span class="font-micro text-micro uppercase text-sidebar-text-secondary tracking-wider whitespace-nowrap mt-1">Administration Portal</span></div>
+</a>
+<button aria-label="Close navigation" class="lg:hidden p-1.5 rounded-DEFAULT text-sidebar-text-secondary hover:text-surface" onclick="toggleMobileSidebar(false)" type="button">✕</button>
+</div>
+<nav aria-label="Primary administration navigation" class="flex-1 overflow-y-auto sidebar-scroll px-3 py-4 space-y-1 min-h-0">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../16-enterprise-dashboard/EnterpriseDashboard.html"><span>Dashboard</span></a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../21-all-customers/AllCustomers.html"><span>Customer Management</span></a>
+<!-- Active Main Module: Trade Account Management -->
+<div>
+<div class="flex items-center justify-between px-3 py-2.5 rounded-control bg-primary text-on-primary font-label text-label-md font-medium">
+<span>Trade Account Management</span>
+<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></svg>
+</div>
+<div class="mt-1 ml-4 pl-3 border-l border-sidebar-border space-y-1">
+<a class="block px-2.5 py-2 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../29-all-trade-accounts/AllTradeAccounts.html">All Trade Accounts</a>
+<a class="block px-2.5 py-2 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../30-trade-applications/TradeApplications.html">Trade Applications</a>
+<a class="block px-2.5 py-2 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../31-pending-applications/PendingApplications.html">Pending Applications</a>
+<a class="block px-2.5 py-2 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../32-approved-trade-accounts/ApprovedTradeAccounts.html">Approved Accounts</a>
+<a class="block px-2.5 py-2 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../33-rejected-applications/RejectedApplications.html">Rejected Applications</a>
+<a class="block px-2.5 py-2 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../34-dormant-trade-accounts/DormantTradeAccounts.html">Dormant Trade Accounts</a>
+<a class="block px-2.5 py-2 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../35-suspended-trade-accounts/SuspendedTradeAccounts.html">Suspended Trade Accounts</a>
+<a class="relative block px-2.5 py-2 rounded text-label-sm text-on-surface bg-primary font-medium" href="../37-trade-pricing-discounts/TradePricingDiscounts.html"><span class="absolute -left-3 top-1.5 bottom-1.5 w-1 bg-primary rounded-r"></span>Trade Pricing &amp; Discounts</a>
+</div>
+</div>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#"><span>Order Management</span></a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#"><span>Guest Management</span></a>
+<div class="my-2 border-t border-border"></div>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#"><span>Category Management</span></a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../10-products-list/ProductsList.html"><span>Product Management</span></a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#"><span>Roles &amp; Permissions</span></a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#"><span>Quotation Management</span></a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#"><span>Basket Management</span></a>
+<div class="my-2 border-t border-border"></div>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#"><span>CMS Management</span></a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#"><span>Blogs &amp; News Management</span></a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#"><span>Refund Management</span></a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#"><span>Inventory Management</span></a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#"><span>Revenue Entry Management</span></a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#"><span>Revenue Management</span></a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#"><span>Settings</span></a>
+    <a class="block px-3 py-2 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../175-all-support-tickets/AllSupportTickets.html">Support &amp; Tickets</a>
+  </nav>
+<div class="p-3 border-t border-sidebar-border bg-dark-surface/90 shrink-0">
+<div class="flex items-center gap-2.5 p-2 rounded-DEFAULT">
+<div class="w-9 h-9 rounded-full bg-primary text-on-primary font-label font-medium text-label-sm flex items-center justify-center">JH</div>
+<div class="min-w-0">
+<p class="font-label text-label-sm font-medium text-surface truncate">James Harrison</p>
+<p class="font-caption text-caption text-sidebar-text-secondary truncate">Super Administrator</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Workspace -->
+<div class="flex-1 min-w-0 flex flex-col">
+<!-- Sticky 72px Luxury Top Navigation Bar -->
+<header class="h-[72px] bg-surface/95 border-b border-border/80 sticky top-0 z-30 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 backdrop-blur-md border-border">
+<div class="flex items-center gap-3 min-w-0">
+<button aria-label="Open menu" class="lg:hidden p-2 rounded-DEFAULT border border-border text-on-surface" onclick="toggleMobileSidebar(true)" type="button">☰</button>
+<nav aria-label="Breadcrumb" class="flex items-center gap-2 text-label-sm truncate">
+<a class="text-on-surface-secondary hover:text-on-surface hidden sm:inline" href="../16-enterprise-dashboard/EnterpriseDashboard.html">Administration</a>
+<span class="text-on-surface-secondary hidden sm:inline">/</span>
+<a class="text-on-surface-secondary hover:text-on-surface hidden md:inline" href="../29-all-trade-accounts/AllTradeAccounts.html">Trade Account Management</a>
+<span class="text-on-surface-secondary hidden md:inline">/</span>
+<span class="font-medium text-on-surface">Trade Pricing &amp; Discounts</span>
+</nav>
+</div>
+<div class="flex-1 max-w-md hidden md:block">
+<div class="relative">
+<input class="w-full h-10 pl-4 pr-14 rounded-md bg-surface-secondary border border-border text-body-sm focus:bg-surface focus:border-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" placeholder="Search pricing rules, SKUs, Trade accounts…" type="search">
+<kbd class="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-caption bg-surface border border-border rounded-sm text-on-surface-secondary">⌘K</kbd>
+</div>
+</div>
+<div class="flex items-center gap-2.5">
+<a class="w-10 h-10 rounded-DEFAULT border border-border bg-surface hover:bg-surface-secondary flex items-center justify-center text-on-surface" href="../17-business-calendar/BusinessCalendar.html" title="Business Calendar">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="4"></rect><path d="M16 2v4"></path><path d="M8 2v4"></path><path d="M3 10h18"></path></svg>
+</a>
+<div class="hidden sm:flex items-center gap-2.5 pl-2 border-l border-border">
+<div class="w-9 h-9 rounded-full bg-premium-black text-surface font-label text-label-sm font-medium flex items-center justify-center">JH</div>
+</div>
+</div>
+</header>
+<main class="flex-1 p-4 sm:p-6 lg:p-6 space-y-5 max-w-[1600px] w-full mx-auto">
+<!-- Luxury Page Header -->
+<section class="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
+<div class="space-y-1.5">
+<span class="font-micro text-micro uppercase tracking-wider text-on-surface">BBEW / Commercial Pricing Engine</span>
+<h1 class="font-headline text-page-title text-on-surface">Trade Pricing &amp; Discounts</h1>
+<p class="font-body text-body-sm text-on-surface-secondary">Configure standard Trade price lists, account-specific overrides, bulk quantity tiers and additional commercial discounts.</p>
+</div>
+<div class="flex flex-wrap items-center gap-2.5">
+<button class="h-10 px-4 rounded-md border border-border bg-surface hover:bg-surface-secondary text-on-surface font-label text-label-sm font-medium" type="button">Import Rate Card CSV</button>
+<button class="h-10 px-4 rounded-md border border-border bg-surface/95 hover:bg-blue-container text-on-surface font-label text-label-sm font-medium" type="button">Audit Conflicts (2)</button>
+<a class="h-10 px-4 rounded-md bg-primary hover:bg-primary-hover text-on-primary font-label text-label-sm font-medium inline-flex items-center" href="#pricing-drawer">+ Create Pricing Rule</a>
+</div>
+</section>
+<!-- 8 Luxury Pricing KPI Cards -->
+<section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+<div class="bg-primary-container border border-yellow-border rounded-card p-4 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<p class="font-kpi text-on-primary-container font-medium leading-tight min-w-0 text-[20px] sm:text-[22px]">Active Pricing Rules</p>
+<p class="font-kpi text-on-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">146</p>
+<p class="font-caption text-caption text-on-primary-container tabular-nums mt-2">12 scheduled for Q1</p>
+</div>
+<div class="bg-surface/95 border border-border rounded-card p-4 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.05)]">
+<p class="font-kpi font-medium leading-tight text-on-surface min-w-0 text-[20px] sm:text-[22px]">Accounts on Custom Pricing</p>
+<p class="font-kpi text-on-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">842</p>
+<p class="font-caption text-caption text-on-surface font-medium tabular-nums mt-2">65.6% of approved Trade</p>
+</div>
+<div class="bg-surface/95 border border-border rounded-card p-4 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<p class="font-kpi text-on-surface font-medium leading-tight min-w-0 text-[20px] sm:text-[22px]">Bulk Tier Rules</p>
+<p class="font-kpi text-on-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">38</p>
+<p class="font-caption text-caption text-on-surface font-medium tabular-nums mt-2">Cable, Switchgear &amp; LED</p>
+</div>
+<div class="bg-surface/95 border border-border rounded-card p-4 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.05)]">
+<p class="font-kpi font-medium leading-tight text-on-surface min-w-0 text-[20px] sm:text-[22px]">Avg. Trade Discount</p>
+<p class="font-kpi text-on-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">14.8%</p>
+<p class="font-caption text-caption text-success-text font-medium tabular-nums mt-2">Within 18.0% margin floor</p>
+</div>
+<div class="bg-surface/95 border border-border rounded-card p-4 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.05)]">
+<p class="font-kpi font-medium leading-tight text-on-surface min-w-0 text-[20px] sm:text-[22px]">Standard Trade SKUs</p>
+<p class="font-kpi text-on-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">8,940</p>
+<p class="font-caption text-caption text-on-surface-secondary tabular-nums mt-2">89.4% of live catalogue</p>
+</div>
+<div class="bg-surface/95 border border-border rounded-card p-4 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<p class="font-kpi text-on-surface font-medium leading-tight min-w-0 text-[20px] sm:text-[22px]">Category Discounts</p>
+<p class="font-kpi text-on-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">24</p>
+<p class="font-caption text-caption text-on-surface font-medium tabular-nums mt-2">Across 14 UK categories</p>
+</div>
+<div class="bg-surface/95 border border-border rounded-card p-4 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.05)]">
+<p class="font-kpi font-medium leading-tight text-on-surface min-w-0 text-[20px] sm:text-[22px]">Rule Conflicts Flagged</p>
+<p class="font-kpi text-on-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">2</p>
+<p class="font-caption text-caption text-warning-text font-medium tabular-nums mt-2">Priority override active</p>
+</div>
+<!-- Signature Black Financial Card -->
+<div class="bg-premium-black/95 text-surface border border-sidebar-border rounded-card p-4 backdrop-blur-md shadow-[0_4px_20px_-4px_rgba(17,17,17,0.14)]">
+<p class="font-kpi font-medium leading-tight text-sidebar-text min-w-0 text-[20px] sm:text-[22px]">Discounted Trade Volume</p>
+<p class="font-kpi text-surface tabular-nums mt-2 font-medium leading-tight text-[22px] sm:text-[24px]">£112,480<span class="text-headline-sm text-primary">.00</span></p>
+<p class="font-caption text-caption text-primary tabular-nums mt-2">30-day ex-VAT net revenue</p>
+</div>
+</section>
+<!-- Pricing Rules Table + 680-720px Advanced Trade Pricing Creation Drawer -->
+<section class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+<!-- Left: 7 Pricing Tabs & Rules Table (6 cols on xl) -->
+<div class="xl:col-span-6 bg-surface/90 border border-border/80 rounded-lg overflow-hidden backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<div class="px-5 border-b border-border flex items-center gap-5 overflow-x-auto text-label-sm font-label">
+<button class="py-3.5 border-b-2 border-primary text-on-surface font-medium whitespace-nowrap" type="button">All Pricing Rules</button>
+<button class="py-3.5 border-b-2 border-transparent text-on-surface hover:text-on-accent-blue-container whitespace-nowrap" type="button">Standard Trade</button>
+<button class="py-3.5 border-b-2 border-transparent text-on-surface hover:text-on-accent-blue-container whitespace-nowrap" type="button">Custom Account</button>
+<button class="py-3.5 border-b-2 border-transparent text-on-surface hover:text-on-accent-blue-container whitespace-nowrap" type="button">Category Discounts</button>
+<button class="py-3.5 border-b-2 border-transparent text-on-surface hover:text-on-accent-blue-container whitespace-nowrap" type="button">Bulk Tiers</button>
+<button class="py-3.5 border-b-2 border-transparent text-on-surface hover:text-on-accent-blue-container whitespace-nowrap" type="button">Additional</button>
+<button class="py-3.5 border-b-2 border-transparent text-on-surface hover:text-on-accent-blue-container whitespace-nowrap" type="button">Scheduled</button>
+</div>
+<div class="p-4 border-b border-border flex flex-col sm:flex-row gap-3 justify-between">
+<input class="w-full h-10 px-3.5 rounded-md border border-border text-body-sm focus:border-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" placeholder="Filter rules by name, account or SKU…" type="search">
+<select aria-label="Rule status filter" class="h-10 px-3 rounded-md border border-border text-body-sm bg-surface/90 focus:border-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+<option>Status: Active</option>
+<option>Scheduled</option>
+<option>Draft</option>
+</select>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse min-w-[640px]">
+<thead class>
+<tr class="border-b border-border bg-table-header text-caption font-medium text-on-surface">
+<th class="py-3 px-4">Rule Name &amp; Scope</th>
+<th class="py-3 px-3">Target Account</th>
+<th class="py-3 px-3">Discount / Tier</th>
+<th class="py-3 px-3">Status</th>
+<th class="py-3 px-4 text-right">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-border text-body-sm">
+<tr class="bg-selected-row">
+<td class="py-3.5 px-4">
+<p class="font-label font-medium text-on-surface">Apex Q4 Cable &amp; Switchgear Tier</p>
+<p class="text-caption text-on-surface-secondary">Custom Account + Bulk Tiers · Priority 1</p>
+</td>
+<td class="py-3.5 px-3">
+<a class="font-medium text-on-surface hover:underline" href="../36-trade-account-details/TradeAccountDetails.html">Apex Electrical Ltd</a>
+<span class="block text-caption text-on-surface-secondary tabular-nums">TRD-4019</span>
+</td>
+<td class="py-3.5 px-3 font-medium tabular-nums">15% + 5% Add.</td>
+<td class="py-3.5 px-3"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-success-text text-caption font-medium">Active</span></td>
+<td class="py-3.5 px-4 text-right"><button class="px-2.5 py-1 rounded-sm border border-border bg-surface text-caption font-medium" type="button">Editing</button></td>
+</tr>
+<tr class="hover:bg-table-hover">
+<td class="py-3.5 px-4">
+<p class="font-label font-medium text-on-surface">Thames M&amp;E LED High-Bay Contract</p>
+<p class="text-caption text-on-surface-secondary">Category: Commercial Lighting</p>
+</td>
+<td class="py-3.5 px-3">
+<a class="font-medium text-on-surface hover:underline" href="../36-trade-account-details/TradeAccountDetails.html">Thames M&amp;E Services</a>
+<span class="block text-caption text-on-surface-secondary tabular-nums">TRD-3984</span>
+</td>
+<td class="py-3.5 px-3 font-medium tabular-nums">12% Fixed</td>
+<td class="py-3.5 px-3"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-success-text text-caption font-medium">Active</span></td>
+<td class="py-3.5 px-4 text-right"><button class="px-2.5 py-1 rounded-sm border border-border bg-surface text-caption font-medium" type="button">Edit</button></td>
+</tr>
+<tr class="hover:bg-table-hover">
+<td class="py-3.5 px-4">
+<p class="font-label font-medium text-on-surface">Standard UK Trade Price Book</p>
+<p class="text-caption text-on-surface-secondary">Global Baseline · 8,940 SKUs</p>
+</td>
+<td class="py-3.5 px-3 text-on-surface-secondary">All Approved Trade</td>
+<td class="py-3.5 px-3 font-medium tabular-nums">10% Baseline</td>
+<td class="py-3.5 px-3"><span class="px-2.5 py-0.5 rounded-full bg-surface/95 text-on-surface text-caption font-medium">Global</span></td>
+<td class="py-3.5 px-4 text-right"><button class="px-2.5 py-1 rounded-sm border border-border bg-surface text-caption font-medium" type="button">Edit</button></td>
+</tr>
+<tr class="hover:bg-table-hover">
+<td class="py-3.5 px-4">
+<p class="font-label font-medium text-on-surface">SWA Armoured Cable Bulk Rebate</p>
+<p class="text-caption text-on-surface-secondary">Bulk Quantity Tiers · 100+ Reels</p>
+</td>
+<td class="py-3.5 px-3">
+<a class="font-medium text-on-surface hover:underline" href="../36-trade-account-details/TradeAccountDetails.html">Northgate Industrial</a>
+<span class="block text-caption text-on-surface-secondary tabular-nums">TRD-3870</span>
+</td>
+<td class="py-3.5 px-3 font-medium tabular-nums">Up to 20%</td>
+<td class="py-3.5 px-3"><span class="px-2.5 py-0.5 rounded-full bg-warning-container text-warning-text text-caption font-medium">Conflict</span></td>
+<td class="py-3.5 px-4 text-right"><button class="px-2.5 py-1 rounded-sm border border-border bg-surface text-caption font-medium" type="button">Resolve</button></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Right: 680–720px Advanced Trade Pricing Creation Drawer (6 cols on xl) -->
+<aside class="xl:col-span-6 bg-surface/95 border border-border-strong rounded-xl overflow-hidden shadow-lg backdrop-blur-xl" id="pricing-drawer">
+<div class="px-6 py-5 border-b border-sidebar-border flex items-center justify-between gap-4 shrink-0">
+<div>
+<span class="font-micro text-micro uppercase text-on-accent-blue-container">Advanced Trade Pricing Rule</span>
+<h2 class="font-headline text-headline-sm text-on-surface mt-0.5">Apex Q4 Cable &amp; Switchgear Tier</h2>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-light-yellow border border-yellow-border text-on-surface text-caption font-medium">Priority 1 · Active</span>
+</div>
+<div class="p-6 space-y-5 text-body-sm">
+<!-- Rule Info & Account Scope -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div>
+<label class="block font-label text-label-sm font-medium text-on-surface mb-1.5">Rule Name</label>
+<input class="w-full h-10 px-3 rounded-control border border-border text-body-sm focus:border-accent-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue" type="text" value="Apex Q4 Cable &amp; Switchgear Tier">
+</div>
+<div>
+<label class="block font-label text-label-sm font-medium text-on-surface mb-1.5">Select Trade Account(s)</label>
+<input class="w-full h-10 px-3 rounded-control border border-border text-body-sm focus:border-accent-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue" type="text" value="Apex Electrical Contractors Ltd (TRD-4019)">
+</div>
+</div>
+<!-- Product / Category Scope -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div>
+<label class="block font-label text-label-sm font-medium text-on-surface mb-1.5">Product / Category Scope</label>
+<select class="w-full h-10 px-3 rounded-control border border-border text-body-sm bg-surface/90 focus:border-accent-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue">
+<option>3-Core SWA Cable &amp; Distribution Boards</option>
+<option>All Electrical Categories</option>
+<option>Selected SKUs Only (24 SKUs)</option>
+</select>
+</div>
+<div>
+<label class="block font-label text-label-sm font-medium text-on-surface mb-1.5">Additional Trade Discount</label>
+<input class="w-full h-10 px-3 rounded-control border border-border text-body-sm tabular-nums focus:border-accent-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue" type="text" value="5.0% stacked on account tier">
+</div>
+</div>
+<!-- Editable Bulk Quantity Tier Table -->
+<div class="space-y-2">
+<div class="flex items-center justify-between">
+<p class="font-label text-label-sm font-medium text-on-surface">Bulk Quantity Tiers (Unit Price ex-VAT)</p>
+<button class="text-caption font-medium text-on-accent-blue-container hover:underline" type="button">+ Add Tier</button>
+</div>
+<div class="border border-border/80 rounded-lg overflow-hidden backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<table class="w-full text-left border-collapse">
+<thead class>
+<tr class="bg-table-header border-b border-sidebar-border text-caption font-medium text-on-surface">
+<th class="py-2.5 px-3">Quantity Band</th>
+<th class="py-2.5 px-3 text-right">Trade Unit Price</th>
+<th class="py-2.5 px-3 text-right">Saving vs Regular</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-border text-caption tabular-nums">
+<tr>
+<td class="py-2 px-3 font-medium">1 – 9 units</td>
+<td class="py-2 px-3 text-right font-medium">£10.00</td>
+<td class="py-2 px-3 text-right text-on-surface-secondary">Standard</td>
+</tr>
+<tr>
+<td class="py-2 px-3 font-medium">10 – 49 units</td>
+<td class="py-2 px-3 text-right font-medium">£9.00</td>
+<td class="py-2 px-3 text-right text-success-text font-medium">-10.0%</td>
+</tr>
+<tr>
+<td class="py-2 px-3 font-medium">50 – 99 units</td>
+<td class="py-2 px-3 text-right font-medium">£8.50</td>
+<td class="py-2 px-3 text-right text-success-text font-medium">-15.0%</td>
+</tr>
+<tr class="bg-selected-row">
+<td class="py-2 px-3 font-medium">100+ units</td>
+<td class="py-2 px-3 text-right font-medium text-on-surface">£8.00</td>
+<td class="py-2 px-3 text-right text-success-text font-medium">-20.0%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Conflict Notice -->
+<div class="p-3.5 rounded-DEFAULT bg-soft-orange border border-warning/30 flex items-start justify-between gap-3">
+<div>
+<p class="font-label text-caption font-medium text-warning-text">Pricing Conflict Check</p>
+<p class="text-caption text-on-surface mt-0.5">Overrides Standard UK Trade Price Book (10%). Account-specific priority 1 wins.</p>
+</div>
+<span class="px-2 py-0.5 rounded-sm bg-surface border border-border text-caption font-medium shrink-0">Resolved</span>
+</div>
+<!-- Signature Black Financial Pricing Preview Card -->
+<div class="bg-premium-black text-surface rounded-xl p-5 border border-border space-y-3">
+<div class="flex items-center justify-between border-b border-sidebar-border pb-3">
+<div>
+<span class="font-micro text-micro uppercase tracking-wider text-on-surface">Signature Financial Preview</span>
+<p class="font-label text-label-sm font-medium text-surface mt-0.5">Live Price Waterfall · Per £100.00 Regular SKU</p>
+</div>
+<span class="px-2.5 py-0.5 rounded-full text-on-surface text-caption font-medium bg-surface-subtle border border-border">UK VAT 20%</span>
+</div>
+<div class="space-y-1.5 text-caption tabular-nums">
+<div class="flex justify-between text-on-surface-secondary"><span>Regular Customer Price</span><span>£100.00</span></div>
+<div class="flex justify-between text-on-surface-secondary"><span>Standard Trade Price (-10%)</span><span>£90.00</span></div>
+<div class="flex justify-between text-surface font-medium"><span>Account-Specific Trade Price (-15%)</span><span>£85.00</span></div>
+<div class="flex justify-between text-on-surface font-medium"><span>5% Additional Discount</span><span>-£4.25</span></div>
+<div class="flex justify-between text-surface font-medium pt-2 border-t border-border"><span>Final Trade Price (ex-VAT)</span><span>£80.75</span></div>
+<div class="flex justify-between text-on-surface-secondary"><span>UK VAT (20%)</span><span>£16.15</span></div>
+<div class="flex justify-between items-baseline pt-2 border-t border-border">
+<span class="font-label text-label-sm font-medium text-surface">Final Trade Price (inc-VAT)</span>
+<span class="font-headline text-headline-sm text-on-surface font-medium">£96.90</span>
+</div>
+</div>
+</div>
+</div>
+<div class="px-6 py-4 border-t border-border bg-surface-secondary flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+<button class="h-10 px-4 rounded-control border border-border bg-surface text-on-surface font-label text-label-sm font-medium" type="button">Discard Draft</button>
+<div class="flex gap-2">
+<button class="h-10 px-4 rounded-control border border-blue-border bg-light-blue text-on-accent-blue-container font-label text-label-sm font-medium" type="button">Schedule Rule</button>
+<button class="h-10 px-5 rounded-control bg-primary hover:bg-primary-hover text-on-primary font-label text-label-sm font-medium" type="button">Save Pricing Rule</button>
+</div>
+</div>
+</aside>
+</section>
+</main>
+</div>
+</div>
+<script>
+    function toggleMobileSidebar(open) {
+      document.getElementById('app-sidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('mobile-backdrop').classList.toggle('hidden', !open);
+    }
+  </script>
+
+
+</body></html>

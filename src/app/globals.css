@@ -1,0 +1,390 @@
+@import "tailwindcss";
+
+/*
+ * BBEW admin design tokens.
+ *
+ * Layout follows the Stitch "BBEW Admin Portal Design System" (docs/designs/); colours and
+ * fonts follow the client's style guide (docs/BBEW_Website_Style_Guide.pdf): a #191A18
+ * sidebar, a #F3F3EF panel canvas with white cards, #FFCE20 yellow (#FFDB54 on hover), a
+ * #375FC1 focus ring, and Apple-style status colours. Every colour, radius, shadow and font the UI uses comes from the
+ * variables below. See docs/design-system.md.
+ *
+ * House rules: no gradients. Shadows only through the elevation tokens (shadow-card,
+ * shadow-pop, shadow-modal), never raw shadow-* values.
+ *
+ * Themes: light is the default (:root). [data-theme='dark'] redefines the same colour
+ * variables. The inline script in app/layout.js sets data-theme on <html> before first
+ * paint; src/lib/theme/ keeps it in sync. Any element can opt into a theme locally with
+ * its own data-theme attribute (the sidebar and drawer are always dark; the previews in
+ * Settings → Appearance are fixed too). Every colour token MUST have a value in both blocks.
+ *
+ * Yellow is a fill colour: --primary is never readable as text on white. Use
+ * text-primary-ink for brand-coloured text and icons (dark gold in light, yellow in dark).
+ */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * Collapsed desktop sidebar (data-sidebar="collapsed" on <html>, set before first paint by
+ * the inline script in app/layout.js). `rail:` styles the sidebar itself (the element
+ * marked data-rail and everything in it), so the mobile drawer, which shares NavList, is
+ * never affected. `sidebar-collapsed:` is for things outside the sidebar (top-bar icon).
+ */
+@custom-variant rail (&:where([data-sidebar='collapsed'] [data-rail], [data-sidebar='collapsed'] [data-rail] *));
+@custom-variant sidebar-collapsed (&:where([data-sidebar='collapsed'] *));
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* Surfaces: the style guide's Panels colour is the canvas, cards are white */
+  --bg: #f3f3ef;
+  --surface: #ffffff;
+  --surface-2: #ebece6;
+  --surface-3: #e2e3dc;
+  --border: #e3e4dd;
+  --border-strong: #c8cac1;
+
+  /* Text (style guide: main text, captions) */
+  --fg: #191a18;
+  --fg-muted: #5d605a;
+  --fg-subtle: #636660;
+
+  /* Brand: primary-button yellow with dark text on it; lighter fill on hover */
+  --primary: #ffce20;
+  --primary-press: #ffdb54;
+  --primary-fg: #191a18;
+  --primary-soft: #fbf3e4;
+  --primary-ink: #7a5c00;
+  /* Outline of yellow-tinted cards (the Stitch designs' "yellow-border") */
+  --primary-border: #e5d37a;
+
+  /* Sidebar and mobile drawer (always rendered with data-theme='dark') */
+  --sidebar: #191a18;
+
+  /* Keyboard focus ring */
+  --focus: #375fc1;
+
+  /* Neutral pressable buttons */
+  --neutral-btn: #ffffff;
+  --neutral-btn-press: #c8cac1;
+
+  /* Status */
+  --success: #147a32;
+  --success-soft: #ecfdf3;
+  --warning: #a35700;
+  --warning-soft: #fff6e6;
+  --danger: #c41e14;
+  --danger-fg: #ffffff;
+  --danger-press: #9e170f;
+  --danger-soft: #fff1f0;
+  --info: #0056b3;
+  --info-soft: #eaf3ff;
+
+  /* Modal backdrop (drawer, dialogs) */
+  --overlay: rgb(25 26 24 / 0.45);
+
+  /* Elevation (soft ambient shadows, from the Stitch design system) */
+  --elev-card: 0 2px 16px -4px rgb(25 26 24 / 0.06);
+  --elev-pop: 0 12px 32px -8px rgb(25 26 24 / 0.16), 0 2px 6px -2px rgb(25 26 24 / 0.06);
+  --elev-modal: 0 24px 64px -12px rgb(25 26 24 / 0.28);
+
+  /* Charts: single-series mark colour, validated per theme (docs/design-system.md) */
+  --chart-1: #007aff;
+}
+
+/*
+ * Theme-independent tokens. Kept out of the colour blocks so a nested data-theme
+ * preview does not need to repeat them.
+ */
+:root {
+  /* Shape (Stitch: controls 12px, cards 18px, drawers 20px, modals 24px) */
+  --radius-sm: 8px;
+  --radius-nav: 10px;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+
+  /*
+   * Type (weights 400 and 500 only; the style guide's heavier weights are for the
+   * customer site). The font variables come from next/font in app/layout.js: Archivo for
+   * UI text and buttons, Fraunces for headings, Poppins for numbers, Cambria for
+   * printable documents.
+   */
+  --font-body: var(--font-archivo), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    Arial, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-numeric: var(--font-poppins), var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-document: Cambria, Georgia, "Times New Roman", serif;
+  --font-code: ui-monospace, SFMono-Regular, "Cascadia Mono", Menlo, Consolas, monospace;
+
+  /* Layout */
+  --topbar-h: 56px;
+  --desktop-topbar-h: 72px;
+  --bottomnav-h: 64px;
+  --sidebar-w: 264px;
+  --sidebar-rail-w: 76px;
+}
+
+/* The collapsed sidebar is an icon rail (Stitch design 18); content moves over with it. */
+:root[data-sidebar='collapsed'] {
+  --sidebar-w: var(--sidebar-rail-w);
+}
+
+/*
+ * Dark theme. The style guide and the Stitch designs are light only, so these values are
+ * derived: warm dark greys built from the guide's #191A18, the same yellow, and a lighter
+ * focus blue. Checked for WCAG AA: fg 15.2:1, muted 8.2:1, subtle 5.5:1 on surface;
+ * status colours ≥ 5.9:1 on their soft backgrounds; primary-ink 11.4:1 on surface; focus
+ * 6.8:1 on surface and 7.1:1 on the sidebar.
+ */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #121311;
+  --surface: #1c1d1b;
+  --surface-2: #262724;
+  --surface-3: #30312e;
+  --border: #2e2f2c;
+  --border-strong: #4a4c47;
+
+  --fg: #f3f3ef;
+  --fg-muted: #b3b5ad;
+  --fg-subtle: #92948c;
+
+  --primary: #ffce20;
+  --primary-press: #ffdb54;
+  --primary-fg: #191a18;
+  --primary-soft: #2d2610;
+  --primary-ink: #ffce20;
+  --primary-border: #5c4a14;
+
+  --sidebar: #191a18;
+
+  --focus: #86a3ee;
+
+  --neutral-btn: #262724;
+  --neutral-btn-press: #4a4c47;
+
+  --success: #30d158;
+  --success-soft: #0e2a17;
+  --warning: #ff9f0a;
+  --warning-soft: #2e1e06;
+  --danger: #ff6961;
+  --danger-fg: #2b0806;
+  --danger-press: #e5554d;
+  --danger-soft: #351311;
+  --info: #64a8ff;
+  --info-soft: #0e2340;
+
+  --overlay: rgb(0 0 0 / 0.6);
+
+  --elev-card: 0 2px 16px -4px rgb(0 0 0 / 0.5);
+  --elev-pop: 0 12px 32px -8px rgb(0 0 0 / 0.65), 0 0 0 1px rgb(255 255 255 / 0.04);
+  --elev-modal: 0 24px 64px -12px rgb(0 0 0 / 0.75);
+
+  --chart-1: #409cff;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-subtle: var(--fg-subtle);
+  --color-primary: var(--primary);
+  --color-primary-press: var(--primary-press);
+  --color-primary-fg: var(--primary-fg);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-border: var(--primary-border);
+  --color-sidebar: var(--sidebar);
+  --color-focus: var(--focus);
+  --color-neutral-btn: var(--neutral-btn);
+  --color-neutral-btn-press: var(--neutral-btn-press);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-fg: var(--danger-fg);
+  --color-danger-press: var(--danger-press);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-overlay: var(--overlay);
+  --color-chart-1: var(--chart-1);
+
+  --shadow-card: var(--elev-card);
+  --shadow-pop: var(--elev-pop);
+  --shadow-modal: var(--elev-modal);
+
+  --radius-sm: var(--radius-sm);
+  --radius-nav: var(--radius-nav);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-2xl: var(--radius-2xl);
+
+  /*
+   * Type roles from the style guide (docs/BBEW_Website_Style_Guide.pdf), with the admin's
+   * weights (400/500, set with font-normal / font-medium). Fluid sizes scale from the
+   * guide's 390px value to its 1440px value and stop there. Nothing is smaller than 14px
+   * (the guide's H6). Font size / line height in px.
+   *
+   *   text-title    page titles (Fraunces): the guide's H2 Section at its 390px size,
+   *                 kept on desktop so titles stay compact beside tables
+   *   text-h3       KPI figures                              18/20 → 23/26
+   *   text-h4       dialog titles, subheadings               17/23 → 18/24
+   *   text-h5       panel and group titles                   16/22
+   *   text-h6       small headings                           14/20
+   *   text-body     body text, table cells, inputs, menus    16/23
+   *   text-caption  muted helper text and descriptions       16/20 → 16/21
+   *   text-label    form labels                              17/24
+   *   text-button   buttons                                  16/20
+   *   text-meta     pills, badges, table headers, meta lines 14/20 (H6's size)
+   */
+  --text-title: 2rem; /* 32 / 33 */
+  --text-title--line-height: 2.0625rem;
+  --text-h3: clamp(1.125rem, 1.0089rem + 0.4762vw, 1.4375rem);
+  --text-h3--line-height: clamp(1.25rem, 1.1107rem + 0.5714vw, 1.625rem);
+  --text-h4: clamp(1.0625rem, 1.0393rem + 0.0952vw, 1.125rem);
+  --text-h4--line-height: clamp(1.4375rem, 1.4143rem + 0.0952vw, 1.5rem);
+  --text-h5: 1rem;
+  --text-h5--line-height: 1.375rem;
+  --text-h6: 0.875rem;
+  --text-h6--line-height: 1.25rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.4375rem;
+  --text-caption: 1rem;
+  --text-caption--line-height: clamp(1.25rem, 1.2268rem + 0.0952vw, 1.3125rem);
+  --text-label: 1.0625rem;
+  --text-label--line-height: 1.5rem;
+  --text-button: 1rem;
+  --text-button--line-height: 1.25rem;
+  --text-meta: 0.875rem;
+  --text-meta--line-height: 1.25rem;
+
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+  --font-numeric: var(--font-numeric);
+  --font-document: var(--font-document);
+  --font-mono: var(--font-code);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+  }
+
+  /* The design uses weights 400 and 500 only; headings default to Fraunces. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--primary-soft);
+  }
+}
+
+/* Toasts sit above the mobile bottom nav when it is on screen. */
+body:has([data-bottom-nav]) {
+  --toast-offset: var(--bottomnav-h);
+}
+@media (min-width: 64rem) {
+  body:has([data-bottom-nav]) {
+    --toast-offset: 0px;
+  }
+}
+
+@layer utilities {
+  /* Bottom padding that clears the mobile bottom nav and the iOS home indicator. */
+  .pb-safe-nav {
+    padding-bottom: calc(var(--bottomnav-h) + env(safe-area-inset-bottom) + 1rem);
+  }
+  @media (min-width: 64rem) {
+    .pb-safe-nav {
+      padding-bottom: 2rem;
+    }
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/*
+ * Theme toggle icon: one SVG that morphs sun ⇄ moon. Driven by data-theme on <html> (not React
+ * state, and not a nested data-theme such as the always-dark sidebar) so it is already correct before hydration. See components/ui/ThemeToggle.js.
+ */
+.theme-icon-core,
+.theme-icon-bite,
+.theme-icon-rays {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 250ms ease;
+}
+.theme-icon-core {
+  transform: scale(0.55);
+}
+.theme-icon-bite {
+  transform: translate(9px, -9px);
+}
+[data-theme='dark']:root .theme-icon-core {
+  transform: scale(1);
+}
+[data-theme='dark']:root .theme-icon-bite {
+  transform: translate(0, 0);
+}
+[data-theme='dark']:root .theme-icon-rays {
+  transform: rotate(-90deg) scale(0.5);
+  opacity: 0;
+}
+
+/*
+ * Theme switch reveal (View Transitions API): the new theme grows as a circle from the
+ * toggle. src/lib/theme/theme.js runs the clip-path animation; these rules stop the
+ * default cross-fade only while .theme-switching is on <html>.
+ */
+:root.theme-switching::view-transition-old(root),
+:root.theme-switching::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+  .theme-icon-core,
+  .theme-icon-bite,
+  .theme-icon-rays {
+    transition: none;
+  }
+}

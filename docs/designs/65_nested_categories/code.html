@@ -1,0 +1,434 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>BBEW — Nested Categories (Category Management)</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&amp;family=Inter:wght@400;500&amp;family=Poppins:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFD600',
+        'on-primary': '#111111',
+        'primary-hover': '#F2C900',
+        'primary-pressed': '#E6BD00',
+        'primary-container': '#FFF9E0',
+        'on-primary-container': '#111111',
+        'light-yellow': '#FFF9E0',
+        'ultra-light-yellow': '#FFFDF0',
+        'yellow-border': '#E5D37A',
+        'premium-black': '#111111',
+        'sidebar-black': '#111111',
+        'deep-black': '#111111',
+        'dark-surface': '#1C1C1E',
+        'sidebar-hover': '#242426',
+        'sidebar-active': '#FFD600',
+        'sidebar-border': '#2C2C2E',
+        'sidebar-text': '#FFFFFF',
+        'sidebar-text-secondary': '#A1A1AA',
+        'charcoal-sidebar': '#111111',
+        'charcoal-hover': '#242426',
+        'charcoal-divider': '#2C2C2E',
+        'muted-blue': '#007AFF',
+        'accent-blue': '#007AFF',
+        'deep-blue': '#0056B3',
+        'electric-blue': '#007AFF',
+        'on-accent-blue': '#FFFFFF',
+        'light-blue': '#EAF3FF',
+        'ice-blue': '#F0F7FF',
+        'blue-container': '#EAF3FF',
+        'blue-border': '#B8D8FF',
+        'accent-blue-container': '#EAF3FF',
+        'on-accent-blue-container': '#004B9A',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'dashboard-bg': '#FAFAFA',
+        'surface-secondary': '#F5F5F7',
+        'hover-surface': '#F0F0F2',
+        'on-surface-secondary': '#636366',
+        'surface-subtle': '#F5F5F7',
+        'neutral-container': '#F5F5F7',
+        'table-header': '#FAFAFC',
+        'table-hover': '#F0F0F2',
+        'selected-row': '#FFF9E0',
+        'border': '#E5E5E7',
+        'divider': '#EEEEF0',
+        'border-strong': '#C7C7CC',
+        'soft-mint': '#ECFDF3',
+        'soft-lavender': '#F6EEFC',
+        'soft-cyan': '#EAF3FF',
+        'soft-orange': '#FFF6E6',
+        'soft-peach': '#FFF6E6',
+        'soft-pink': '#FFF1F0',
+        'soft-rose': '#FFF1F0',
+        'accent-purple': '#AF52DE',
+        'accent-teal': '#34C759',
+        'error': '#FF3B30',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFF1F0',
+        'error-text': '#C41E14',
+        'on-error-container': '#991B1B',
+        'warning': '#FF9500',
+        'on-warning': '#111111',
+        'warning-container': '#FFF6E6',
+        'warning-text': '#A35700',
+        'on-warning-container': '#7C4200',
+        'purple-container': '#F6EEFC',
+        'on-purple-container': '#7E22A8',
+        'success': '#34C759',
+        'on-success': '#FFFFFF',
+        'success-container': '#ECFDF3',
+        'success-text': '#147A32',
+        'on-success-container': '#0F5E26',
+        'neutral-grey': '#8E8E93',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'control': '12px',
+        'md': '12px',
+        'sm-card': '14px',
+        'lg': '16px',
+        'card': '18px',
+        'xl': '20px',
+        'popup': '22px',
+        'modal': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'kpi': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'button': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'headline': ['"Fraunces"', 'Georgia', 'serif'],
+        'title': ['"Fraunces"', 'Georgia', 'serif'],
+        'summary': ['"Fraunces"', 'Georgia', 'serif'],
+        'body': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'label': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'caption': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'micro': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'doc': ['"Cambria"', 'Georgia', '"Times New Roman"', 'serif'],
+      },
+      fontSize: {
+        'kpi-featured': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-featured-mobile': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'page-title': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'kpi-standard': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-heading': ['17px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'kpi-value': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'summary-num': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'micro': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '160ms',
+        'surface-enter': '220ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+<style>
+    [hidden] { display: none !important; }
+    .sidebar-scroll::-webkit-scrollbar { width: 5px; }
+    .sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+    .sidebar-scroll::-webkit-scrollbar-thumb { background: #303236; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-surface-secondary text-on-surface font-body antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<div class="fixed inset-0 bg-premium-black/40 z-40 lg:hidden hidden" id="mobile-backdrop" onclick="toggleMobileSidebar(false)"></div>
+<aside class="fixed lg:sticky top-0 left-0 z-50 lg:z-30 w-[260px] shrink-0 bg-premium-black text-surface border-r border-sidebar-border flex flex-col transition-transform duration-surface-enter -translate-x-full lg:translate-x-0 h-[1024px] w-[264px] backdrop-blur-xl" id="app-sidebar" data-stitch-vh="h-[1024px]===h-[100dvh]">
+<div class="h-[72px] px-5 flex items-center justify-between border-b border-sidebar-border shrink-0">
+<a class="flex items-center gap-3" href="../16-enterprise-dashboard/EnterpriseDashboard.html">
+<div class="w-9 h-9 rounded-DEFAULT bg-primary text-on-primary flex items-center justify-center font-headline font-medium text-body-md">B</div>
+<div class="flex flex-col"><span class="font-headline font-medium text-body-md text-surface leading-none whitespace-nowrap">BBEW</span><span class="font-micro text-micro uppercase text-sidebar-text-secondary tracking-wider whitespace-nowrap mt-1">Admin Portal</span></div>
+</a>
+<button aria-label="Close navigation" class="lg:hidden p-1.5 rounded-DEFAULT text-sidebar-text-secondary hover:text-surface" onclick="toggleMobileSidebar(false)" type="button">✕</button>
+</div>
+<nav aria-label="Primary administration navigation" class="flex-1 overflow-y-auto sidebar-scroll px-3 py-4 space-y-1 min-h-0">
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../16-enterprise-dashboard/EnterpriseDashboard.html">Dashboard</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../21-all-customers/AllCustomers.html">Customer Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../29-all-trade-accounts/AllTradeAccounts.html">Trade Account Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../39-all-orders/AllOrders.html">Order Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../51-all-guests/AllGuests.html">Guest Management</a>
+<div>
+<div class="relative flex items-center justify-between px-3 py-2 rounded-control bg-sidebar-hover text-surface font-label text-label-md font-medium">
+<span class="absolute left-0 top-1.5 bottom-1.5 w-1 bg-primary rounded-r"></span>
+<span class="pl-1">Category Management</span>
+<svg class="w-4 h-4 shrink-0 text-sidebar-text-secondary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></svg>
+</div>
+<div class="mt-1 ml-3 pl-3 border-l border-sidebar-border space-y-1">
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../63-all-categories/AllCategories.html">All Categories</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../64-subcategories/Subcategories.html">Subcategories</a>
+<a class="relative block px-2.5 py-1.5 rounded text-label-sm text-surface bg-sidebar-hover font-medium" href="../65-nested-categories/NestedCategories.html"><span class="absolute -left-3 top-1.5 bottom-1.5 w-1 bg-primary rounded-r"></span>Nested Categories</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../66-add-category/AddCategory.html">Add Category</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../68-category-products/CategoryProducts.html">Category Products</a>
+</div>
+</div>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../10-products-list/ProductsList.html">Product Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Roles &amp; Permissions</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Quotation Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Basket Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">CMS Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Blogs &amp; News Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Refund Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Inventory Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Revenue Entry Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Revenue Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Settings</a>
+    <a class="block px-3 py-2 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../175-all-support-tickets/AllSupportTickets.html">Support &amp; Tickets</a>
+  </nav>
+<div class="p-3 border-t border-sidebar-border bg-dark-surface/90 shrink-0">
+<div class="flex items-center justify-between gap-2 p-2 rounded-DEFAULT">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary font-label font-medium text-label-sm flex items-center justify-center shrink-0">JH</div>
+<div class="min-w-0"><p class="font-label text-label-sm font-medium text-surface truncate">James Harrison</p><p class="font-caption text-caption text-sidebar-text-secondary truncate">Super Admin</p></div>
+</div>
+<a class="text-caption text-sidebar-text-secondary hover:text-primary font-label shrink-0" href="../09-sign-out-modal/SignOutModal.html">Sign Out</a>
+</div>
+</div>
+</aside>
+<!-- Main Workspace -->
+<div class="flex-1 min-w-0 flex flex-col bg-surface">
+<header class="h-[72px] bg-surface/95 border-b border-border/80 sticky top-0 z-30 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 backdrop-blur-md border-border">
+<div class="flex items-center gap-3 min-w-0">
+<button aria-label="Open menu" class="lg:hidden p-2 rounded-DEFAULT border border-border text-on-surface" onclick="toggleMobileSidebar(true)" type="button">☰</button>
+<nav aria-label="Breadcrumb" class="flex items-center gap-2 text-label-sm truncate">
+<a class="text-on-surface-secondary hover:text-on-surface" href="../63-all-categories/AllCategories.html">Category Management</a>
+<span class="text-on-surface-secondary">/</span>
+<span class="font-medium text-on-surface">Nested Categories</span>
+</nav>
+</div>
+<div class="w-9 h-9 rounded-full bg-premium-black text-surface font-label text-label-sm font-medium flex items-center justify-center">JH</div>
+</header>
+<main class="flex-1 p-4 sm:p-6 lg:p-6 space-y-5 max-w-[1600px] w-full mx-auto">
+<section class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+<div class="space-y-1.5">
+<span class="font-micro text-micro uppercase tracking-wider text-on-surface">LEVEL 3+ HIERARCHY</span>
+<h1 class="font-headline text-page-title text-on-surface">Nested Category Management</h1>
+<p class="font-body text-body-sm text-on-surface-secondary">Navigate deep 3-level catalogue paths, configure specialised product branches and preview live hierarchy breadcrumbs.</p>
+</div>
+<div class="flex flex-wrap items-center gap-2.5">
+<a class="h-10 px-4 rounded-md border border-border bg-surface hover:bg-surface-secondary text-label-sm font-label flex items-center" href="../64-subcategories/Subcategories.html">Subcategories</a>
+<button class="h-10 px-5 rounded-md bg-primary hover:bg-primary-hover text-on-primary text-label-lg font-label font-medium flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" onclick="openDrawer(&#39;add-nested-drawer&#39;)" type="button">+ Add Nested Category</button>
+</div>
+</section>
+<!-- 6 White KPI Cards -->
+<section class="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-6 gap-4 xl:grid-cols-3">
+<div class="p-4 rounded-card bg-surface/95 border border-border backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.05)]">
+<div class="w-7 h-1 bg-primary rounded-full mb-2.5"></div>
+<p class="font-kpi font-medium leading-tight text-on-surface min-w-0 text-[20px] sm:text-[22px]">Nested Categories</p>
+<p class="font-kpi text-on-surface mt-1 tabular-nums font-medium leading-tight text-[22px] sm:text-[24px]">68</p>
+</div>
+<div class="p-4 rounded-card bg-surface/95 border border-border backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.05)]">
+<p class="font-kpi font-medium leading-tight text-on-surface min-w-0 text-[20px] sm:text-[22px]">Published</p>
+<p class="font-kpi text-on-surface mt-1 tabular-nums font-medium leading-tight text-[22px] sm:text-[24px]">55</p>
+</div>
+<div class="p-4 rounded-card bg-surface/95 border border-border backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.05)]">
+<p class="font-kpi font-medium leading-tight text-on-surface min-w-0 text-[20px] sm:text-[22px]">Draft</p>
+<p class="font-kpi text-on-surface mt-1 tabular-nums font-medium leading-tight text-[22px] sm:text-[24px]">6</p>
+</div>
+<div class="p-4 rounded-card bg-surface/95 border border-border backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.05)]">
+<p class="font-kpi font-medium leading-tight text-on-surface min-w-0 text-[20px] sm:text-[22px]">Hidden</p>
+<p class="font-kpi text-on-surface mt-1 tabular-nums font-medium leading-tight text-[22px] sm:text-[24px]">3</p>
+</div>
+<div class="p-4 rounded-card bg-surface/95 border border-border backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.05)]">
+<p class="font-kpi font-medium leading-tight text-on-surface min-w-0 text-[20px] sm:text-[22px]">Max Depth</p>
+<p class="font-kpi text-on-surface mt-1 tabular-nums font-medium leading-tight text-[22px] sm:text-[24px]">Level 4</p>
+</div>
+<div class="p-4 rounded-card bg-surface/95 border border-border backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.05)]">
+<p class="font-kpi font-medium leading-tight text-on-surface min-w-0 text-[20px] sm:text-[22px]">Empty Nested</p>
+<p class="font-kpi text-warning-text mt-1 tabular-nums font-medium leading-tight text-[22px] sm:text-[24px]">4</p>
+</div>
+</section>
+<!-- Cascading 3-Level Category Selection + Live Breadcrumb -->
+<section class="bg-surface/95 border border-border/80 rounded-card p-5 space-y-4 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<div>
+<label class="block font-label text-label-sm font-medium text-on-surface mb-1.5">1. Main Category</label>
+<select class="w-full h-10 px-3 rounded-md border border-border bg-surface/90 text-body-sm focus:border-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" id="lvl1" onchange="syncPath()">
+<option>Lighting &amp; Luminaires</option>
+<option>Cables &amp; Wiring</option>
+<option>Switchgear &amp; Distribution</option>
+</select>
+</div>
+<div>
+<label class="block font-label text-label-sm font-medium text-on-surface mb-1.5">2. Subcategory</label>
+<select class="w-full h-10 px-3 rounded-md border border-border bg-surface/90 text-body-sm focus:border-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" id="lvl2" onchange="syncPath()">
+<option>Indoor Lighting</option>
+<option>Outdoor &amp; Floodlights</option>
+<option>Emergency Lighting</option>
+</select>
+</div>
+<div>
+<label class="block font-label text-label-sm font-medium text-on-surface mb-1.5">3. Nested Branch</label>
+<select class="w-full h-10 px-3 rounded-md border border-border bg-surface/90 text-body-sm focus:border-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" id="lvl3" onchange="syncPath()">
+<option>All Nested Branches (6)</option>
+<option>LED Downlights</option>
+<option>Track &amp; Spotlights</option>
+<option>LED Panels</option>
+</select>
+</div>
+</div>
+<div class="px-4 py-2.5 rounded-DEFAULT bg-surface-secondary border border-border flex items-center justify-between flex-wrap gap-2">
+<span class="font-caption text-caption text-on-surface-secondary">Selected Path: <strong class="text-on-surface font-medium" id="cascade-breadcrumb">Lighting &amp; Luminaires › Indoor Lighting › All Nested Branches (6)</strong></span>
+<a class="text-caption font-label text-on-surface hover:underline" href="../68-category-products/CategoryProducts.html">View Products in Branch →</a>
+</div>
+</section>
+<!-- Nested Category Table -->
+<section class="bg-surface/90 border border-border/80 rounded-lg overflow-hidden backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse min-w-[980px]">
+<thead class>
+<tr class="bg-surface-secondary border-b border-border text-caption font-label text-on-surface">
+<th class="py-3 px-4 w-10"><input aria-label="Select all" class="rounded-md border-border-strong text-on-surface focus:ring-muted-blue" type="checkbox"></th>
+<th class="py-3 px-3">ID</th>
+<th class="py-3 px-3">Nested Category</th>
+<th class="py-3 px-3">Full Hierarchy Path</th>
+<th class="py-3 px-3 text-right">Products</th>
+<th class="py-3 px-3">Status</th>
+<th class="py-3 px-3 text-right">Sort</th>
+<th class="py-3 px-4 text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-border text-body-sm">
+<tr class="hover:bg-surface-secondary/60">
+<td class="py-3.5 px-4"><input class="rounded-md border-border-strong text-on-surface focus:ring-muted-blue" type="checkbox"></td>
+<td class="py-3.5 px-3 font-caption text-caption text-on-surface-secondary tabular-nums">CAT-0048</td>
+<td class="py-3.5 px-3 font-label font-medium text-on-surface"><a class="hover:text-muted-blue" href="../67-edit-category/EditCategory.html">LED Downlights</a></td>
+<td class="py-3.5 px-3 text-caption text-on-surface-secondary">Lighting &amp; Luminaires › Indoor Lighting › LED Downlights</td>
+<td class="py-3.5 px-3 text-right tabular-nums"><a class="text-on-surface hover:underline font-medium" href="../68-category-products/CategoryProducts.html">312</a></td>
+<td class="py-3.5 px-3"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-secondary border border-border text-caption"><span class="w-1.5 h-1.5 rounded-full bg-success"></span>Published</span></td>
+<td class="py-3.5 px-3 text-right tabular-nums">10</td>
+<td class="py-3.5 px-4 text-right space-x-2"><a class="text-caption font-label text-on-surface hover:underline" href="../68-category-products/CategoryProducts.html">Products</a><a class="text-caption font-label text-on-surface hover:underline" href="../67-edit-category/EditCategory.html">Edit</a></td>
+</tr>
+<tr class="hover:bg-surface-secondary/60">
+<td class="py-3.5 px-4"><input class="rounded-md border-border-strong text-on-surface focus:ring-muted-blue" type="checkbox"></td>
+<td class="py-3.5 px-3 font-caption text-caption text-on-surface-secondary tabular-nums">CAT-0049</td>
+<td class="py-3.5 px-3 font-label font-medium text-on-surface"><a class="hover:text-muted-blue" href="../67-edit-category/EditCategory.html">Track &amp; Spotlights</a></td>
+<td class="py-3.5 px-3 text-caption text-on-surface-secondary">Lighting &amp; Luminaires › Indoor Lighting › Track &amp; Spotlights</td>
+<td class="py-3.5 px-3 text-right tabular-nums"><a class="text-on-surface hover:underline font-medium" href="../68-category-products/CategoryProducts.html">188</a></td>
+<td class="py-3.5 px-3"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-secondary border border-border text-caption"><span class="w-1.5 h-1.5 rounded-full bg-success"></span>Published</span></td>
+<td class="py-3.5 px-3 text-right tabular-nums">20</td>
+<td class="py-3.5 px-4 text-right space-x-2"><a class="text-caption font-label text-on-surface hover:underline" href="../68-category-products/CategoryProducts.html">Products</a><a class="text-caption font-label text-on-surface hover:underline" href="../67-edit-category/EditCategory.html">Edit</a></td>
+</tr>
+<tr class="hover:bg-surface-secondary/60">
+<td class="py-3.5 px-4"><input class="rounded-md border-border-strong text-on-surface focus:ring-muted-blue" type="checkbox"></td>
+<td class="py-3.5 px-3 font-caption text-caption text-on-surface-secondary tabular-nums">CAT-0050</td>
+<td class="py-3.5 px-3 font-label font-medium text-on-surface"><a class="hover:text-muted-blue" href="../67-edit-category/EditCategory.html">LED Panels &amp; Troffers</a></td>
+<td class="py-3.5 px-3 text-caption text-on-surface-secondary">Lighting &amp; Luminaires › Indoor Lighting › LED Panels &amp; Troffers</td>
+<td class="py-3.5 px-3 text-right tabular-nums"><a class="text-on-surface hover:underline font-medium" href="../68-category-products/CategoryProducts.html">154</a></td>
+<td class="py-3.5 px-3"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-secondary border border-border text-caption"><span class="w-1.5 h-1.5 rounded-full bg-success"></span>Published</span></td>
+<td class="py-3.5 px-3 text-right tabular-nums">30</td>
+<td class="py-3.5 px-4 text-right space-x-2"><a class="text-caption font-label text-on-surface hover:underline" href="../68-category-products/CategoryProducts.html">Products</a><a class="text-caption font-label text-on-surface hover:underline" href="../67-edit-category/EditCategory.html">Edit</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</div>
+</div>
+<!-- 640px Add Nested Category Drawer with Live Path Preview -->
+<div class="fixed inset-0 z-50 hidden" id="add-nested-drawer">
+<div class="fixed inset-0 bg-premium-black/30" onclick="closeDrawer(&#39;add-nested-drawer&#39;)"></div>
+<aside class="fixed top-0 right-0 h-full w-full max-w-[640px] bg-surface/95 text-on-surface border-l border-border shadow-xl flex flex-col z-10 h-[1024px] backdrop-blur-xl" data-stitch-vh="h-[1024px]===h-[100dvh]">
+<div class="h-[72px] px-6 border-b border-sidebar-border flex items-center justify-between shrink-0">
+<div>
+<span class="font-micro text-micro uppercase text-muted-blue">Level 3+ Hierarchy</span>
+<h2 class="font-headline text-headline-sm text-on-surface">Add Nested Category</h2>
+</div>
+<button aria-label="Close drawer" class="w-9 h-9 rounded-DEFAULT border border-border hover:bg-surface-secondary text-on-surface" onclick="closeDrawer(&#39;add-nested-drawer&#39;)" type="button">✕</button>
+</div>
+<div class="flex-1 overflow-y-auto p-6 space-y-5">
+<div class="p-3.5 rounded-DEFAULT bg-surface-secondary border border-border">
+<p class="font-caption text-caption text-on-surface-secondary">Live Hierarchy Preview</p>
+<p class="font-label text-label-sm font-medium text-on-surface mt-1" id="live-path-preview">Lighting &amp; Luminaires › Indoor Lighting › New Nested Category</p>
+</div>
+<div>
+<label class="block font-label text-label-sm text-on-surface mb-1.5">Parent Subcategory</label>
+<select class="w-full h-10 px-3 rounded-control border border-border bg-surface/90 text-body-sm" id="drawer-parent" onchange="updateDrawerPreview()">
+<option value="Lighting &amp; Luminaires › Indoor Lighting">Lighting &amp; Luminaires › Indoor Lighting</option>
+<option value="Lighting &amp; Luminaires › Outdoor &amp; Floodlights">Lighting &amp; Luminaires › Outdoor &amp; Floodlights</option>
+</select>
+</div>
+<div>
+<label class="block font-label text-label-sm text-on-surface mb-1.5">Nested Category Name</label>
+<input class="w-full h-10 px-3.5 rounded-control border border-border bg-surface/90 text-body-sm focus:border-muted-blue focus:outline-none focus-visible:ring-2 focus-visible:ring-muted-blue" id="drawer-name" oninput="updateDrawerPreview()" placeholder="e.g. Fire-Rated IP65 Downlights" type="text">
+</div>
+<div class="grid grid-cols-2 gap-4">
+<div>
+<label class="block font-label text-label-sm text-on-surface mb-1.5">Status</label>
+<select class="w-full h-10 px-3 rounded-control border border-border bg-surface/90 text-body-sm"><option>Published</option><option>Draft</option><option>Hidden</option></select>
+</div>
+<div>
+<label class="block font-label text-label-sm text-on-surface mb-1.5">Sort Order</label>
+<input class="w-full h-10 px-3.5 rounded-control border border-border bg-surface/90 text-body-sm" type="number" value="40">
+</div>
+</div>
+</div>
+<div class="p-6 border-t border-sidebar-border bg-dark-surface/90 flex items-center justify-end gap-3 shrink-0">
+<button class="h-10 px-4 rounded-control border border-border hover:bg-surface-secondary text-label-sm font-label" onclick="closeDrawer(&#39;add-nested-drawer&#39;)" type="button">Cancel</button>
+<button class="h-10 px-5 rounded-control bg-primary hover:bg-primary-hover text-on-primary text-label-sm font-label font-medium" onclick="closeDrawer(&#39;add-nested-drawer&#39;)" type="button">Create Nested Category</button>
+</div>
+</aside>
+</div>
+<script>
+    function toggleMobileSidebar(open) {
+      const sb = document.getElementById('app-sidebar');
+      const bd = document.getElementById('mobile-backdrop');
+      if (open) { sb.classList.remove('-translate-x-full'); bd.classList.remove('hidden'); }
+      else { sb.classList.add('-translate-x-full'); bd.classList.add('hidden'); }
+    }
+    function syncPath() {
+      const a = document.getElementById('lvl1').value;
+      const b = document.getElementById('lvl2').value;
+      const c = document.getElementById('lvl3').value;
+      document.getElementById('cascade-breadcrumb').textContent = `${a} › ${b} › ${c}`;
+    }
+    function openDrawer(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeDrawer(id) { document.getElementById(id).classList.add('hidden'); }
+    function updateDrawerPreview() {
+      const p = document.getElementById('drawer-parent').value;
+      const n = document.getElementById('drawer-name').value.trim() || 'New Nested Category';
+      document.getElementById('live-path-preview').textContent = `${p} › ${n}`;
+    }
+  </script>
+
+
+</body></html>

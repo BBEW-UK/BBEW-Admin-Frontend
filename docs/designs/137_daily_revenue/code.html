@@ -1,0 +1,425 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>BBEW Admin — 137 Daily Revenue</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&amp;family=Inter:wght@400;500&amp;family=Poppins:wght@400;500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFD600',
+        'on-primary': '#111111',
+        'primary-hover': '#F2C900',
+        'primary-pressed': '#E6BD00',
+        'primary-container': '#FFF9E0',
+        'on-primary-container': '#111111',
+        'light-yellow': '#FFF9E0',
+        'ultra-light-yellow': '#FFFDF0',
+        'yellow-border': '#E5D37A',
+        'premium-black': '#111111',
+        'sidebar-black': '#111111',
+        'deep-black': '#111111',
+        'dark-surface': '#1C1C1E',
+        'sidebar-hover': '#242426',
+        'sidebar-active': '#FFD600',
+        'sidebar-border': '#2C2C2E',
+        'sidebar-text': '#FFFFFF',
+        'sidebar-text-secondary': '#A1A1AA',
+        'charcoal-sidebar': '#111111',
+        'charcoal-hover': '#242426',
+        'charcoal-divider': '#2C2C2E',
+        'muted-blue': '#007AFF',
+        'accent-blue': '#007AFF',
+        'deep-blue': '#0056B3',
+        'electric-blue': '#007AFF',
+        'on-accent-blue': '#FFFFFF',
+        'light-blue': '#EAF3FF',
+        'ice-blue': '#F0F7FF',
+        'blue-container': '#EAF3FF',
+        'blue-border': '#B8D8FF',
+        'accent-blue-container': '#EAF3FF',
+        'on-accent-blue-container': '#004B9A',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'dashboard-bg': '#FAFAFA',
+        'surface-secondary': '#F5F5F7',
+        'hover-surface': '#F0F0F2',
+        'on-surface-secondary': '#636366',
+        'surface-subtle': '#F5F5F7',
+        'neutral-container': '#F5F5F7',
+        'table-header': '#FAFAFC',
+        'table-hover': '#F0F0F2',
+        'selected-row': '#FFF9E0',
+        'border': '#E5E5E7',
+        'divider': '#EEEEF0',
+        'border-strong': '#C7C7CC',
+        'soft-mint': '#ECFDF3',
+        'soft-lavender': '#F6EEFC',
+        'soft-cyan': '#EAF3FF',
+        'soft-orange': '#FFF6E6',
+        'soft-peach': '#FFF6E6',
+        'soft-pink': '#FFF1F0',
+        'soft-rose': '#FFF1F0',
+        'accent-purple': '#AF52DE',
+        'accent-teal': '#34C759',
+        'error': '#FF3B30',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFF1F0',
+        'error-text': '#C41E14',
+        'on-error-container': '#991B1B',
+        'warning': '#FF9500',
+        'on-warning': '#111111',
+        'warning-container': '#FFF6E6',
+        'warning-text': '#A35700',
+        'on-warning-container': '#7C4200',
+        'purple-container': '#F6EEFC',
+        'on-purple-container': '#7E22A8',
+        'success': '#34C759',
+        'on-success': '#FFFFFF',
+        'success-container': '#ECFDF3',
+        'success-text': '#147A32',
+        'on-success-container': '#0F5E26',
+        'neutral-grey': '#8E8E93',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'control': '12px',
+        'md': '12px',
+        'sm-card': '14px',
+        'lg': '16px',
+        'card': '18px',
+        'xl': '20px',
+        'popup': '22px',
+        'modal': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'kpi': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'button': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'headline': ['"Fraunces"', 'Georgia', 'serif'],
+        'title': ['"Fraunces"', 'Georgia', 'serif'],
+        'summary': ['"Fraunces"', 'Georgia', 'serif'],
+        'body': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'label': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'caption': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'micro': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'doc': ['"Cambria"', 'Georgia', '"Times New Roman"', 'serif'],
+      },
+      fontSize: {
+        'kpi-featured': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-featured-mobile': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'page-title': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'kpi-standard': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-heading': ['17px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'kpi-value': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'summary-num': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'micro': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '160ms',
+        'surface-enter': '220ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+<style>
+    body{font-family:"Inter",system-ui,sans-serif;}
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20; }
+    .drawer-panel { transition: transform 200ms cubic-bezier(0.2, 0, 0, 1); }
+  </style>
+</head>
+<body class="min-h-[1024px] flex bg-dashboard-bg text-on-surface font-body antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<div class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden" id="mobileSidebarBackdrop" onclick="toggleMobileSidebar(false)"></div>
+<!-- Sidebar -->
+<aside class="fixed lg:static inset-y-0 left-0 z-50 bg-premium-black text-surface flex flex-col shrink-0 border-r border-sidebar-border -translate-x-full lg:translate-x-0 transition-transform duration-200 h-[1024px] w-[264px] backdrop-blur-xl" id="sidebar" data-stitch-vh="h-[1024px]===h-[100dvh]">
+<div class="px-6 py-4 border-b border-sidebar-border flex items-center justify-between min-h-[72px] shrink-0">
+<a class="flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-muted-blue rounded" href="../16-enterprise-dashboard/EnterpriseDashboard.html">
+<div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center font-medium text-sm tracking-tight">BB</div>
+<div>
+<div class="text-sm font-medium text-surface whitespace-nowrap tracking-tight">BBEW Admin</div>
+<div class="text-caption text-sidebar-text-secondary">UK B2B &amp; B2C Platform</div>
+</div>
+</a>
+<button aria-label="Close navigation" class="lg:hidden text-sidebar-text-secondary hover:text-surface p-1 rounded" onclick="toggleMobileSidebar(false)" type="button"><span class="material-symbols-outlined text-[20px]">close</span></button>
+</div>
+<nav class="flex-1 overflow-y-auto py-3 px-3 space-y-0.5 text-body-sm min-h-0">
+<a class="flex items-center gap-3 px-3 py-2 rounded text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../16-enterprise-dashboard/EnterpriseDashboard.html"><span class="material-symbols-outlined text-[18px]">dashboard</span><span>Dashboard</span></a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../39-all-orders/AllOrders.html"><span class="material-symbols-outlined text-[18px]">receipt_long</span><span>Order Management</span></a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../120-all-refunds/AllRefunds.html"><span class="material-symbols-outlined text-[18px]">assignment_return</span><span>Refund Management</span></a>
+<a class="flex items-center gap-3 px-3 py-2 rounded text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../132-all-revenue-entries/AllRevenueEntries.html"><span class="material-symbols-outlined text-[18px]">account_balance_wallet</span><span>Revenue Entry Management</span></a>
+<div class="pt-1 pb-1">
+<div class="relative flex items-center px-3 py-2 rounded-control bg-sidebar-hover text-surface font-medium">
+<span class="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r bg-primary"></span>
+<span class="material-symbols-outlined text-[18px] text-surface mr-3">monitoring</span>
+<span>Revenue Management</span>
+</div>
+<div class="mt-1 ml-4 pl-3 border-l border-sidebar-border space-y-0.5 text-label-sm">
+<a class="block px-3 py-1.5 rounded text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../136-revenue-overview/RevenueOverview.html">Revenue Overview</a>
+<a class="block px-3 py-1.5 rounded bg-primary text-on-primary font-medium" href="../137-daily-revenue/DailyRevenue.html">Daily Revenue</a>
+<a class="block px-3 py-1.5 rounded text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../138-monthly-revenue/MonthlyRevenue.html">Monthly Revenue</a>
+<a class="block px-3 py-1.5 rounded text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../139-yearly-revenue/YearlyRevenue.html">Yearly Revenue</a>
+<a class="block px-3 py-1.5 rounded text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../140-regular-customer-revenue/RegularCustomerRevenue.html">Regular Customer Revenue</a>
+<a class="block px-3 py-1.5 rounded text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../141-trade-account-revenue/TradeAccountRevenue.html">Trade Account Revenue</a>
+<a class="block px-3 py-1.5 rounded text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../142-revenue-reports/RevenueReports.html">Revenue Reports</a>
+</div>
+</div>
+    <a class="block px-3 py-2 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../175-all-support-tickets/AllSupportTickets.html">Support &amp; Tickets</a>
+  </nav>
+<div class="p-4 border-t border-sidebar-border bg-dark-surface/90 flex items-center justify-between gap-3 shrink-0">
+<a class="flex items-center gap-3 min-w-0" href="../88-admin-360-profile/Admin360Profile.html">
+<div class="w-9 h-9 rounded-full bg-sidebar-hover border border-border flex items-center justify-center text-caption font-medium text-surface shrink-0">EW</div>
+<div class="min-w-0">
+<div class="text-body-sm font-medium text-surface truncate">Eleanor Wright</div>
+<div class="text-caption text-sidebar-text-secondary truncate">Finance Controller</div>
+</div>
+</a>
+<a aria-label="Sign out" class="p-2 rounded text-sidebar-text-secondary hover:text-surface" href="../09-sign-out-modal/SignOutModal.html"><span class="material-symbols-outlined text-[18px]">logout</span></a>
+</div>
+</aside>
+<!-- Main Workspace -->
+<div class="flex-1 flex flex-col min-w-0">
+<header class="sticky top-0 z-30 bg-surface/95 border-b border-border/80 px-4 sm:px-8 min-h-[72px] flex items-center justify-between gap-4 min-w-0 backdrop-blur-md border-border">
+<div class="flex items-center gap-3 min-w-0">
+<button aria-label="Open navigation" class="lg:hidden p-2 rounded border border-border text-on-surface hover:bg-surface-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" onclick="toggleMobileSidebar(true)" type="button"><span class="material-symbols-outlined text-[20px]">menu</span></button>
+<div class="min-w-0">
+<div class="flex items-center gap-2 text-caption text-on-surface-secondary">
+<a class="hover:text-on-surface" href="../136-revenue-overview/RevenueOverview.html">Revenue Management</a>
+<span>/</span>
+<span class="text-on-surface font-medium">Daily Revenue</span>
+</div>
+<h1 class="font-headline text-headline-sm sm:text-page-title text-on-surface tracking-tight truncate">Daily Revenue · 12/12/2026</h1>
+</div>
+</div>
+<div class="flex items-center gap-2 sm:gap-3 shrink-0">
+<button class="hidden sm:inline-flex items-center gap-2 px-3.5 h-10 rounded-md border border-border bg-surface text-label-md text-on-surface hover:bg-surface-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" onclick="openDrawer(&#39;dailyDrawer&#39;)" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+<span>Day Breakdown</span>
+</button>
+<a class="inline-flex items-center gap-2 px-4 h-10 rounded-md bg-primary hover:bg-primary-hover text-on-primary font-medium text-label-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" href="../142-revenue-reports/RevenueReports.html">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span>Export Daily Report</span>
+</a>
+</div>
+</header>
+<main class="flex-1 p-4 sm:p-6 space-y-5 max-w-[1600px] w-full mx-auto">
+<!-- Section 1: Daily Controls -->
+<section class="bg-surface/95 border border-border/80 rounded-card p-4 flex flex-wrap items-center justify-between gap-3 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<div class="flex flex-wrap items-center gap-2">
+<input aria-label="Select date" class="h-11 px-3 rounded-md border border-border bg-surface/90 text-body-sm text-on-surface" type="date" value="2026-12-12">
+<button class="px-3 h-10 rounded-md border border-border bg-light-yellow font-medium text-label-sm" type="button">Today</button>
+<button class="px-3 h-10 rounded-md border border-border bg-surface text-label-sm hover:bg-surface-subtle" type="button">Yesterday</button>
+<select aria-label="Comparison" class="h-11 px-3 rounded-md border border-border bg-surface/90 text-body-sm">
+<option selected>Compare: Previous Day (11/12/2026)</option>
+<option>Compare: Same Weekday Last Week</option>
+</select>
+</div>
+<div class="text-caption text-on-surface-secondary">Timezone: <strong class="text-on-surface">Europe/London (GMT)</strong> · Basis: Revenue Recognition Date</div>
+</section>
+<!-- Section 2: Daily KPI Cards (4 Priority + Expandable) -->
+<section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 tabular-nums">
+<div class="bg-surface/95 border border-border rounded-card p-4 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.05)]">
+<div class="font-kpi font-medium leading-tight text-on-surface min-w-0 text-[20px] sm:text-[22px]">Today&#39;s Net Revenue</div>
+<div class="font-kpi mt-2 text-on-surface font-medium tabular-nums leading-tight text-[22px] sm:text-[24px]">£21,480.00</div>
+<div class="mt-1 text-caption text-on-surface">+6.4% vs yesterday (£20,188.00)</div>
+</div>
+<div class="bg-surface/95 border border-border rounded-card p-4 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.05)]">
+<div class="font-kpi font-medium leading-tight text-on-surface min-w-0 text-[20px] sm:text-[22px]">Order Revenue / Manual Revenue</div>
+<div class="font-kpi mt-2 text-on-surface font-medium tabular-nums leading-tight text-[22px] sm:text-[24px]">£20,240 / £1,240</div>
+<div class="mt-1 text-caption text-on-surface-secondary">214 eligible orders · 4 manual entries</div>
+</div>
+<div class="bg-surface/95 border border-border rounded-card p-4 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.05)]">
+<div class="font-kpi font-medium leading-tight text-on-surface min-w-0 text-[20px] sm:text-[22px]">Today&#39;s Gross Profit</div>
+<div class="font-kpi mt-2 text-on-surface font-medium tabular-nums leading-tight text-[22px] sm:text-[24px]">£6,912.00</div>
+<div class="mt-1 text-caption text-on-surface-secondary">32.2% margin · VAT £4,296.00</div>
+</div>
+<div class="bg-surface/95 border border-border rounded-card p-4 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.05)]">
+<div class="font-kpi font-medium leading-tight text-on-surface min-w-0 text-[20px] sm:text-[22px]">Today&#39;s Payment Collections</div>
+<div class="font-kpi mt-2 text-on-surface font-medium tabular-nums leading-tight text-[22px] sm:text-[24px]">£24,820.00</div>
+<div class="mt-1 text-caption text-on-surface-secondary">Outstanding today: £956.00</div>
+</div>
+</section>
+<!-- Section 3: Hourly Revenue Chart (00:00 - 23:59 Europe/London) -->
+<section class="bg-surface/95 border border-border/80 rounded-card p-6 space-y-4 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<div class="flex flex-wrap items-center justify-between gap-4">
+<div>
+<h2 class="text-headline-sm text-on-surface">Hourly Revenue Distribution (00:00 – 23:59 GMT)</h2>
+<p class="text-body-sm text-on-surface-secondary">Peak hour: 14:00 (£3,420.00) · Lowest active hour: 06:00 (£180.00) · Average: £895.00/hr</p>
+</div>
+<div class="flex items-center gap-3 text-caption">
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-premium-black"></span>Net Revenue</span>
+<span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-primary border border-premium-black"></span>Peak Hour</span>
+</div>
+</div>
+<div class="h-44 flex items-end justify-between gap-1.5 pt-4 border-b border-border pb-2">
+<div class="flex-1 bg-border-strong rounded-t" style="height:10%" title="00:00"></div>
+<div class="flex-1 bg-border-strong rounded-t" style="height:8%" title="02:00"></div>
+<div class="flex-1 bg-border-strong rounded-t" style="height:12%" title="04:00"></div>
+<div class="flex-1 bg-premium-black rounded-t" style="height:18%" title="06:00"></div>
+<div class="flex-1 bg-premium-black rounded-t" style="height:45%" title="08:00"></div>
+<div class="flex-1 bg-premium-black rounded-t" style="height:72%" title="10:00"></div>
+<div class="flex-1 bg-premium-black rounded-t" style="height:80%" title="12:00"></div>
+<div class="flex-1 bg-primary border border-premium-black rounded-t cursor-pointer" onclick="openDrawer(&#39;dailyDrawer&#39;)" style="height:95%" title="14:00 Peak"></div>
+<div class="flex-1 bg-premium-black rounded-t" style="height:78%" title="16:00"></div>
+<div class="flex-1 bg-premium-black rounded-t" style="height:54%" title="18:00"></div>
+<div class="flex-1 bg-premium-black rounded-t" style="height:36%" title="20:00"></div>
+<div class="flex-1 bg-premium-black rounded-t" style="height:22%" title="22:00"></div>
+</div>
+<div class="flex justify-between text-caption text-on-surface-secondary tabular-nums">
+<span>00:00</span><span>06:00</span><span>12:00</span><span>14:00 (Peak)</span><span>18:00</span><span>23:59</span>
+</div>
+</section>
+<!-- Section 6: Date-Wise Financial Table with Sticky Totals -->
+<section class="bg-surface/90 border border-border/80 rounded-lg overflow-hidden backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<div class="px-6 py-4 border-b border-border flex items-center justify-between">
+<h2 class="text-headline-sm text-on-surface">Date-Wise Financial Breakdown</h2>
+<span class="text-caption text-on-surface-secondary">Totals reflect entire selected reporting period</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse text-body-sm tabular-nums">
+<thead class>
+<tr class="bg-table-header border-b border-border text-label-sm font-medium text-on-surface">
+<th class="py-3.5 px-4">Date</th>
+<th class="py-3.5 px-3">Day</th>
+<th class="py-3.5 px-3 text-right">Orders</th>
+<th class="py-3.5 px-3 text-right">Order Rev</th>
+<th class="py-3.5 px-3 text-right">Manual Rev</th>
+<th class="py-3.5 px-3 text-right">Refunds</th>
+<th class="py-3.5 px-3 text-right">Net Revenue</th>
+<th class="py-3.5 px-3 text-right">VAT</th>
+<th class="py-3.5 px-3 text-right">Gross Profit</th>
+<th class="py-3.5 px-4 text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-border">
+<tr class="bg-light-yellow hover:bg-table-hover">
+<td class="py-4 px-4 font-medium">12/12/2026</td>
+<td class="py-4 px-3">Saturday</td>
+<td class="py-4 px-3 text-right">214</td>
+<td class="py-4 px-3 text-right">£20,240.00</td>
+<td class="py-4 px-3 text-right">£1,240.00</td>
+<td class="py-4 px-3 text-right text-error-text">-£320.00</td>
+<td class="py-4 px-3 text-right font-medium">£21,160.00</td>
+<td class="py-4 px-3 text-right">£4,232.00</td>
+<td class="py-4 px-3 text-right text-on-surface font-medium">£6,912.00</td>
+<td class="py-4 px-4 text-right"><button class="text-on-surface hover:underline font-medium" onclick="openDrawer(&#39;dailyDrawer&#39;)" type="button">Inspect</button></td>
+</tr>
+<tr class="hover:bg-table-hover">
+<td class="py-4 px-4 font-medium">11/12/2026</td>
+<td class="py-4 px-3">Friday</td>
+<td class="py-4 px-3 text-right">208</td>
+<td class="py-4 px-3 text-right">£18,740.00</td>
+<td class="py-4 px-3 text-right">£1,840.00</td>
+<td class="py-4 px-3 text-right text-error-text">-£392.00</td>
+<td class="py-4 px-3 text-right font-medium">£20,188.00</td>
+<td class="py-4 px-3 text-right">£4,037.60</td>
+<td class="py-4 px-3 text-right text-on-surface font-medium">£6,460.00</td>
+<td class="py-4 px-4 text-right"><button class="text-on-surface hover:underline font-medium" onclick="openDrawer(&#39;dailyDrawer&#39;)" type="button">Inspect</button></td>
+</tr>
+</tbody>
+<tfoot>
+<tr class="bg-table-header border-t-2 border-border font-medium text-on-surface">
+<td class="py-3.5 px-4" colspan="2">Period Totals (12 Days)</td>
+<td class="py-3.5 px-3 text-right">2,400</td>
+<td class="py-3.5 px-3 text-right">£223,940.00</td>
+<td class="py-3.5 px-3 text-right">£24,680.00</td>
+<td class="py-3.5 px-3 text-right text-error-text">-£4,200.00</td>
+<td class="py-3.5 px-3 text-right">£244,420.00</td>
+<td class="py-3.5 px-3 text-right">£48,884.00</td>
+<td class="py-3.5 px-3 text-right text-on-surface">£78,214.00</td>
+<td class="py-3.5 px-4"></td>
+</tr>
+</tfoot>
+</table>
+</div>
+</section>
+</main>
+</div>
+<!-- Drawer Backdrop & 680px Daily Revenue Details Drawer -->
+<div class="fixed inset-0 bg-black/40 z-50 hidden" id="drawerBackdrop" onclick="closeAllDrawers()"></div>
+<aside class="drawer-panel fixed inset-y-0 right-0 z-50 w-full max-w-[680px] bg-surface/95 text-on-surface border-l border-border shadow-xl translate-x-full flex flex-col backdrop-blur-xl rounded-l-xl h-[1024px]" id="dailyDrawer" data-stitch-vh="h-[1024px]===h-[100dvh]">
+<div class="px-6 py-5 border-b border-sidebar-border flex items-center justify-between shrink-0">
+<div>
+<h2 class="text-headline-sm text-on-surface">Daily Financial Breakdown · 12/12/2026</h2>
+<p class="text-caption text-on-surface-secondary">Orders, Manual Revenue, Payments &amp; Refunds remain separated.</p>
+</div>
+<button aria-label="Close" class="p-2 rounded text-on-surface-secondary hover:bg-surface-subtle" onclick="closeAllDrawers()" type="button"><span class="material-symbols-outlined">close</span></button>
+</div>
+<div class="flex-1 overflow-y-auto p-6 space-y-4 text-body-sm tabular-nums">
+<div class="p-4 rounded-md bg-surface-secondary border border-border space-y-2">
+<div class="flex justify-between"><span>Gross Sales (Excl. VAT)</span><span class="font-medium">£22,640.00</span></div>
+<div class="flex justify-between"><span>Discounts</span><span class="text-error-text">-£1,160.00</span></div>
+<div class="flex justify-between"><span>Refund Adjustments</span><span class="text-error-text">-£320.00</span></div>
+<div class="flex justify-between pt-2 border-t border-border font-medium"><span>Net Recognised Revenue</span><span>£21,160.00</span></div>
+</div>
+<div class="p-4 rounded-md border border-border space-y-2">
+<div class="font-medium">Payment Collections vs Refunds</div>
+<div class="flex justify-between"><span class="text-on-surface-secondary">Payment Collections</span><span>£24,820.00</span></div>
+<div class="flex justify-between"><span class="text-on-surface-secondary">Payment Refunds Issued</span><span class="text-error-text">-£384.00 (incl. £64.00 VAT)</span></div>
+</div>
+</div>
+<div class="p-6 border-t border-border flex justify-end gap-3 shrink-0">
+<button class="px-4 h-10 rounded-control border border-border" onclick="closeAllDrawers()" type="button">Close</button>
+<a class="px-5 h-10 inline-flex items-center rounded-control bg-primary text-on-primary font-medium" href="../142-revenue-reports/RevenueReports.html">Export Selected Date</a>
+</div>
+</aside>
+<script>
+    function toggleMobileSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('mobileSidebarBackdrop');
+      if (open) { sb.classList.remove('-translate-x-full'); bd.classList.remove('hidden'); }
+      else { sb.classList.add('-translate-x-full'); bd.classList.add('hidden'); }
+    }
+    function openDrawer(id) {
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+      document.getElementById(id).classList.remove('translate-x-full');
+    }
+    function closeAllDrawers() {
+      document.getElementById('drawerBackdrop').classList.add('hidden');
+      document.querySelectorAll('.drawer-panel').forEach(d => d.classList.add('translate-x-full'));
+    }
+  </script>
+
+
+</body></html>

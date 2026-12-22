@@ -1,0 +1,228 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Sign Out Confirmation — BBEW Administration Portal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFD600',
+        'on-primary': '#111111',
+        'primary-hover': '#F2C900',
+        'primary-pressed': '#E6BD00',
+        'primary-container': '#FFF9E0',
+        'on-primary-container': '#111111',
+        'light-yellow': '#FFF9E0',
+        'ultra-light-yellow': '#FFFDF0',
+        'yellow-border': '#E5D37A',
+        'premium-black': '#111111',
+        'sidebar-black': '#111111',
+        'deep-black': '#111111',
+        'dark-surface': '#1C1C1E',
+        'sidebar-hover': '#242426',
+        'sidebar-active': '#FFD600',
+        'sidebar-border': '#2C2C2E',
+        'sidebar-text': '#FFFFFF',
+        'sidebar-text-secondary': '#A1A1AA',
+        'charcoal-sidebar': '#111111',
+        'charcoal-hover': '#242426',
+        'charcoal-divider': '#2C2C2E',
+        'muted-blue': '#007AFF',
+        'accent-blue': '#007AFF',
+        'deep-blue': '#0056B3',
+        'electric-blue': '#007AFF',
+        'on-accent-blue': '#FFFFFF',
+        'light-blue': '#EAF3FF',
+        'ice-blue': '#F0F7FF',
+        'blue-container': '#EAF3FF',
+        'blue-border': '#B8D8FF',
+        'accent-blue-container': '#EAF3FF',
+        'on-accent-blue-container': '#004B9A',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'dashboard-bg': '#FAFAFA',
+        'surface-secondary': '#F5F5F7',
+        'hover-surface': '#F0F0F2',
+        'on-surface-secondary': '#636366',
+        'surface-subtle': '#F5F5F7',
+        'neutral-container': '#F5F5F7',
+        'table-header': '#FAFAFC',
+        'table-hover': '#F0F0F2',
+        'selected-row': '#FFF9E0',
+        'border': '#E5E5E7',
+        'divider': '#EEEEF0',
+        'border-strong': '#C7C7CC',
+        'soft-mint': '#ECFDF3',
+        'soft-lavender': '#F6EEFC',
+        'soft-cyan': '#EAF3FF',
+        'soft-orange': '#FFF6E6',
+        'soft-peach': '#FFF6E6',
+        'soft-pink': '#FFF1F0',
+        'soft-rose': '#FFF1F0',
+        'accent-purple': '#AF52DE',
+        'accent-teal': '#34C759',
+        'error': '#FF3B30',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFF1F0',
+        'error-text': '#C41E14',
+        'on-error-container': '#991B1B',
+        'warning': '#FF9500',
+        'on-warning': '#111111',
+        'warning-container': '#FFF6E6',
+        'warning-text': '#A35700',
+        'on-warning-container': '#7C4200',
+        'purple-container': '#F6EEFC',
+        'on-purple-container': '#7E22A8',
+        'success': '#34C759',
+        'on-success': '#FFFFFF',
+        'success-container': '#ECFDF3',
+        'success-text': '#147A32',
+        'on-success-container': '#0F5E26',
+        'neutral-grey': '#8E8E93',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'control': '12px',
+        'md': '12px',
+        'sm-card': '14px',
+        'lg': '16px',
+        'card': '18px',
+        'xl': '20px',
+        'popup': '22px',
+        'modal': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'kpi': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'button': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'headline': ['"Fraunces"', 'Georgia', 'serif'],
+        'title': ['"Fraunces"', 'Georgia', 'serif'],
+        'summary': ['"Fraunces"', 'Georgia', 'serif'],
+        'body': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'label': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'caption': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'micro': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'doc': ['"Cambria"', 'Georgia', '"Times New Roman"', 'serif'],
+      },
+      fontSize: {
+        'kpi-featured': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-featured-mobile': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'page-title': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'kpi-standard': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-heading': ['17px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'kpi-value': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'summary-num': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'micro': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '160ms',
+        'surface-enter': '220ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&amp;family=Inter:wght@400;500&amp;family=Poppins:wght@400;500&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-surface-secondary text-on-surface font-body antialiased">
+<div class="min-h-[1024px] flex flex-col relative" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<!-- Underlying Authenticated Dashboard -->
+<header class="bg-surface/95 border-b border-border/80 px-gutter-lg sm:px-section h-16 flex items-center justify-between gap-gutter-md backdrop-blur-md border-border">
+<div class="flex items-center gap-6">
+<div class="inline-flex items-center gap-3">
+<svg aria-hidden="true" class="w-8 h-8 shrink-0" fill="none" viewBox="0 0 36 36">
+<rect fill="#111111" height="36" rx="8" width="36"></rect>
+<rect fill="#FFD600" height="20" rx="2" width="10" x="7" y="8"></rect>
+<path d="M20 8H25.5C27.433 8 29 9.567 29 11.5V14.5C29 16.433 27.433 18 25.5 18H20V8Z" fill="#FFFFFF"></path>
+<path d="M20 18H26C27.6569 18 29 19.3431 29 21V24.5C29 26.433 27.433 28 25.5 28H20V18Z" fill="#111111"></path>
+</svg>
+<span class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">BBEW</span>
+</div>
+</div>
+<div class="flex items-center gap-gutter-md">
+<span class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Oliver Bennett</span>
+</div>
+</header>
+<main aria-hidden="true" class="flex-1 px-gutter-lg sm:px-section py-gutter-xl max-w-[1440px] w-full mx-auto flex flex-col gap-gutter-lg opacity-45 pointer-events-none">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+<div class="bg-surface rounded-md border border-border p-gutter-lg flex flex-col gap-2">
+<span class="font-body text-label-sm text-on-surface-secondary">Daily Gross Revenue</span>
+<span class="font-headline text-headline-md text-on-surface tabular-nums">£142,840.00</span>
+</div>
+<div class="bg-surface rounded-md border border-border p-gutter-lg flex flex-col gap-2">
+<span class="font-body text-label-sm text-on-surface-secondary">Active Orders</span>
+<span class="font-headline text-headline-md text-on-surface tabular-nums">1,284</span>
+</div>
+<div class="bg-surface rounded-md border border-border p-gutter-lg flex flex-col gap-2">
+<span class="font-body text-label-sm text-on-surface-secondary">Published Catalogue</span>
+<span class="font-headline text-headline-md text-on-surface tabular-nums">8,420</span>
+</div>
+<div class="bg-surface rounded-md border border-border p-gutter-lg flex flex-col gap-2">
+<span class="font-body text-label-sm text-on-surface-secondary">Fulfilment SLA</span>
+<span class="font-headline text-headline-md text-on-surface tabular-nums">99.98%</span>
+</div>
+</div>
+</main>
+<!-- Sign Out Confirmation Overlay -->
+<div class="fixed inset-0 z-50 bg-premium-black/35 flex items-center justify-center p-gutter-md">
+<div aria-describedby="signout-desc" aria-labelledby="signout-title" aria-modal="true" class="w-full max-w-[400px] rounded-modal border border-border bg-surface/95 p-gutter-lg shadow-[0_12px_32px_-8px_rgba(17,17,17,0.12)] flex flex-col gap-gutter-md backdrop-blur-xl shadow-[0_20px_50px_-12px_rgba(17,17,17,0.16)]" data-component-id="modal-alert" data-component-type="modal" data-component-variant="alert" role="alertdialog">
+<header class="flex items-start gap-3 bg-surface/95 backdrop-blur-md border-border">
+<div class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface-secondary border border-border text-on-surface shrink-0">
+<svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" x2="9" y1="12" y2="12"></line></svg>
+</div>
+<div class="flex flex-col gap-1">
+<h1 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm" id="signout-title">Sign out of BBEW?</h1>
+<p class="font-body text-body-sm text-on-surface-secondary" data-design-text-token="body-sm" id="signout-desc">Your current administration session will end and you will return to the Admin Sign In screen.</p>
+</div>
+</header>
+<footer class="flex items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-border">
+<a class="inline-flex items-center justify-center h-11 px-gutter-md rounded bg-surface hover:bg-surface-secondary text-on-surface border border-border font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" href="../08-admin-dashboard/AdminDashboard.html">
+<span data-design-text-token="label-lg">Cancel</span>
+</a>
+<a class="inline-flex items-center justify-center h-11 px-gutter-md rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="../01-admin-sign-in/AdminSignIn.html">
+<span data-design-text-token="label-lg">Sign out</span>
+</a>
+</footer>
+</div>
+</div>
+</div>
+
+
+</body></html>

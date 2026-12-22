@@ -1,0 +1,361 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>BBEW — Quotation Details &amp; Edit (Quotation Management)</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&amp;family=Inter:wght@400;500&amp;family=Poppins:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFD600',
+        'on-primary': '#111111',
+        'primary-hover': '#F2C900',
+        'primary-pressed': '#E6BD00',
+        'primary-container': '#FFF9E0',
+        'on-primary-container': '#111111',
+        'light-yellow': '#FFF9E0',
+        'ultra-light-yellow': '#FFFDF0',
+        'yellow-border': '#E5D37A',
+        'premium-black': '#111111',
+        'sidebar-black': '#111111',
+        'deep-black': '#111111',
+        'dark-surface': '#1C1C1E',
+        'sidebar-hover': '#242426',
+        'sidebar-active': '#FFD600',
+        'sidebar-border': '#2C2C2E',
+        'sidebar-text': '#FFFFFF',
+        'sidebar-text-secondary': '#A1A1AA',
+        'charcoal-sidebar': '#111111',
+        'charcoal-hover': '#242426',
+        'charcoal-divider': '#2C2C2E',
+        'muted-blue': '#007AFF',
+        'accent-blue': '#007AFF',
+        'deep-blue': '#0056B3',
+        'electric-blue': '#007AFF',
+        'on-accent-blue': '#FFFFFF',
+        'light-blue': '#EAF3FF',
+        'ice-blue': '#F0F7FF',
+        'blue-container': '#EAF3FF',
+        'blue-border': '#B8D8FF',
+        'accent-blue-container': '#EAF3FF',
+        'on-accent-blue-container': '#004B9A',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'dashboard-bg': '#FAFAFA',
+        'surface-secondary': '#F5F5F7',
+        'hover-surface': '#F0F0F2',
+        'on-surface-secondary': '#636366',
+        'surface-subtle': '#F5F5F7',
+        'neutral-container': '#F5F5F7',
+        'table-header': '#FAFAFC',
+        'table-hover': '#F0F0F2',
+        'selected-row': '#FFF9E0',
+        'border': '#E5E5E7',
+        'divider': '#EEEEF0',
+        'border-strong': '#C7C7CC',
+        'soft-mint': '#ECFDF3',
+        'soft-lavender': '#F6EEFC',
+        'soft-cyan': '#EAF3FF',
+        'soft-orange': '#FFF6E6',
+        'soft-peach': '#FFF6E6',
+        'soft-pink': '#FFF1F0',
+        'soft-rose': '#FFF1F0',
+        'accent-purple': '#AF52DE',
+        'accent-teal': '#34C759',
+        'error': '#FF3B30',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFF1F0',
+        'error-text': '#C41E14',
+        'on-error-container': '#991B1B',
+        'warning': '#FF9500',
+        'on-warning': '#111111',
+        'warning-container': '#FFF6E6',
+        'warning-text': '#A35700',
+        'on-warning-container': '#7C4200',
+        'purple-container': '#F6EEFC',
+        'on-purple-container': '#7E22A8',
+        'success': '#34C759',
+        'on-success': '#FFFFFF',
+        'success-container': '#ECFDF3',
+        'success-text': '#147A32',
+        'on-success-container': '#0F5E26',
+        'neutral-grey': '#8E8E93',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'control': '12px',
+        'md': '12px',
+        'sm-card': '14px',
+        'lg': '16px',
+        'card': '18px',
+        'xl': '20px',
+        'popup': '22px',
+        'modal': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'kpi': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'button': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'headline': ['"Fraunces"', 'Georgia', 'serif'],
+        'title': ['"Fraunces"', 'Georgia', 'serif'],
+        'summary': ['"Fraunces"', 'Georgia', 'serif'],
+        'body': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'label': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'caption': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'micro': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'doc': ['"Cambria"', 'Georgia', '"Times New Roman"', 'serif'],
+      },
+      fontSize: {
+        'kpi-featured': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-featured-mobile': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'page-title': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'kpi-standard': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-heading': ['17px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'kpi-value': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'summary-num': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'micro': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '160ms',
+        'surface-enter': '220ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+<style>
+    [hidden] { display: none !important; }
+    .sidebar-scroll::-webkit-scrollbar { width: 5px; }
+    .sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+    .sidebar-scroll::-webkit-scrollbar-thumb { background: #303236; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-dashboard-bg text-on-surface font-body antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<div class="fixed inset-0 bg-premium-black/40 z-40 lg:hidden hidden" id="mobile-backdrop" onclick="toggleMobileSidebar(false)"></div>
+<aside class="fixed lg:sticky top-0 left-0 z-50 lg:z-30 shrink-0 bg-premium-black text-surface border-r border-sidebar-border flex flex-col transition-all duration-surface-enter -translate-x-full lg:translate-x-0 h-[1024px] w-[264px] backdrop-blur-xl" id="app-sidebar" data-stitch-vh="h-[1024px]===h-[100dvh]">
+<div class="h-[72px] px-5 flex items-center justify-between border-b border-sidebar-border shrink-0">
+<a class="flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-muted-blue rounded-DEFAULT" href="../16-enterprise-dashboard/EnterpriseDashboard.html">
+<div class="w-9 h-9 rounded-DEFAULT bg-primary text-on-primary flex items-center justify-center font-headline font-medium text-body-md shrink-0">B</div>
+<div class="sidebar-label flex flex-col"><span class="font-headline font-medium text-body-md text-surface leading-none whitespace-nowrap">BBEW</span><span class="font-micro text-micro uppercase text-sidebar-text-secondary tracking-wider whitespace-nowrap mt-1">Administration Portal</span></div>
+</a>
+<button aria-label="Close navigation" class="lg:hidden p-1.5 rounded-DEFAULT text-sidebar-text-secondary hover:text-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-muted-blue" onclick="toggleMobileSidebar(false)" type="button">✕</button>
+</div>
+<nav aria-label="Primary administration navigation" class="flex-1 overflow-y-auto sidebar-scroll px-3 py-4 space-y-1 min-h-0">
+<p class="sidebar-label px-3 pt-1 pb-1 font-micro text-micro uppercase tracking-wider text-sidebar-text-secondary">Overview</p>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../16-enterprise-dashboard/EnterpriseDashboard.html">Dashboard</a>
+<p class="sidebar-label px-3 pt-3 pb-1 font-micro text-micro uppercase tracking-wider text-sidebar-text-secondary">Customer Management</p>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../21-all-customers/AllCustomers.html">Customer Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../29-all-trade-accounts/AllTradeAccounts.html">Trade Account Management</a>
+<p class="sidebar-label px-3 pt-3 pb-1 font-micro text-micro uppercase tracking-wider text-sidebar-text-secondary">Commerce Management</p>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../39-all-orders/AllOrders.html">Order Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../51-all-guests/AllGuests.html">Guest Management</a>
+<p class="sidebar-label px-3 pt-3 pb-1 font-micro text-micro uppercase tracking-wider text-sidebar-text-secondary">Catalogue Management</p>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../63-all-categories/AllCategories.html">Category Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../69-all-products/AllProducts.html">Product Management</a>
+<p class="sidebar-label px-3 pt-3 pb-1 font-micro text-micro uppercase tracking-wider text-sidebar-text-secondary">Administration &amp; Sales</p>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="../80-roles-overview/RolesOverview.html">Roles &amp; Permissions</a>
+<div>
+<div class="relative flex items-center justify-between px-3 py-2 rounded-control bg-sidebar-hover text-surface font-label text-label-md font-medium">
+<span class="absolute left-0 top-1.5 bottom-1.5 w-1 bg-primary rounded-r"></span>
+<span class="pl-1 sidebar-label">Quotation Management</span>
+<svg class="w-4 h-4 shrink-0 text-surface" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></svg>
+</div>
+<div class="sidebar-label mt-1 ml-3 pl-3 border-l border-sidebar-border space-y-1">
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../94-all-quotations/AllQuotations.html">All Quotations</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../95-requested-quotations/RequestedQuotations.html">Requested Quotations</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../97-draft-quotations/DraftQuotations.html">Draft Quotations</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../98-pending-approval/PendingApproval.html">Pending Approval</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../99-approved-sent/ApprovedSent.html">Sent Quotations</a>
+<a class="block px-2.5 py-1.5 rounded text-label-sm text-sidebar-text-secondary hover:text-surface hover:bg-sidebar-hover" href="../101-closed-quotations/ClosedQuotations.html">Closed Quotations</a>
+</div>
+</div>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Basket Management</a>
+<p class="sidebar-label px-3 pt-3 pb-1 font-micro text-micro uppercase tracking-wider text-sidebar-text-secondary">Website &amp; Operations</p>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">CMS Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Blogs &amp; News Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Refund Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Inventory Management</a>
+<p class="sidebar-label px-3 pt-3 pb-1 font-micro text-micro uppercase tracking-wider text-sidebar-text-secondary">Finance &amp; System</p>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Revenue Entry Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Revenue Management</a>
+<a class="block px-3 py-2 rounded text-surface/90 hover:bg-sidebar-hover hover:text-surface font-label text-label-md" href="#">Settings</a>
+    <a class="block px-3 py-2 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../175-all-support-tickets/AllSupportTickets.html">Support &amp; Tickets</a>
+  </nav>
+<div class="p-3 border-t border-sidebar-border bg-dark-surface/90 shrink-0">
+<div class="flex items-center justify-between gap-2 p-2 rounded-DEFAULT">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary font-label font-medium text-label-sm flex items-center justify-center shrink-0">JH</div>
+<div class="sidebar-label min-w-0"><p class="font-label text-label-sm font-medium text-surface truncate">James Harrison</p><p class="font-caption text-caption text-sidebar-text-secondary truncate">Super Administrator</p></div>
+</div>
+<a class="sidebar-label text-caption text-sidebar-text-secondary hover:text-primary font-label shrink-0" href="../09-sign-out-modal/SignOutModal.html">Sign Out</a>
+</div>
+</div>
+</aside>
+<div class="flex-1 min-w-0 flex flex-col">
+<header class="h-[72px] bg-surface/95 border-b border-border/80 sticky top-0 z-30 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 backdrop-blur-md border-border">
+<div class="flex items-center gap-3 min-w-0">
+<button aria-label="Open menu" class="lg:hidden p-2 rounded-DEFAULT border border-border text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" onclick="toggleMobileSidebar(true)" type="button">☰</button>
+<button aria-label="Toggle sidebar" class="hidden lg:inline-flex w-9 h-9 rounded-DEFAULT border border-border hover:bg-surface-secondary items-center justify-center text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" onclick="toggleCollapseSidebar()" type="button">⇄</button>
+<nav aria-label="Breadcrumb" class="flex items-center gap-2 text-label-sm">
+<a class="hidden sm:inline text-on-surface-secondary hover:text-on-surface" href="../94-all-quotations/AllQuotations.html">All Quotations</a>
+<span class="hidden sm:inline text-on-surface-secondary">/</span>
+<span class="font-medium text-on-surface tabular-nums">QUO-2026-0418 (v2)</span>
+</nav>
+</div>
+<div class="flex items-center gap-2.5 shrink-0">
+<a class="hidden md:inline-flex h-10 px-4 rounded-md bg-primary hover:bg-primary-hover text-on-primary items-center text-label-sm font-label font-medium" href="../96-create-quotation/CreateQuotation.html">Create Revision (v3)</a>
+<div class="w-9 h-9 rounded-full bg-premium-black text-surface font-label text-label-sm font-medium flex items-center justify-center">JH</div>
+</div>
+</header>
+<main class="flex-1 p-4 sm:p-6 lg:p-6 space-y-5 max-w-[1600px] w-full mx-auto">
+<section class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div class="space-y-1.5">
+<span class="font-micro text-micro uppercase tracking-wider text-on-surface">TRADE ACCOUNT · LINKED TO REQ-Q912</span>
+<h1 class="font-headline text-page-title text-on-surface tabular-nums">QUO-2026-0418 (Version 2)</h1>
+<p class="font-body text-body-sm text-on-surface-secondary">Apex Electrical Ltd · Created 10/12/2026 · Valid until 26/12/2026 · Assigned to Amelia Clarke</p>
+</div>
+<div class="flex flex-wrap items-center gap-2.5">
+<button class="h-10 px-4 rounded-md border border-border bg-surface hover:bg-surface-secondary text-label-sm font-label" onclick="openCompareVer()" type="button">Compare Versions</button>
+<a class="h-10 px-5 rounded-md bg-primary hover:bg-primary-hover text-on-primary text-label-sm font-label font-medium flex items-center" href="../96-create-quotation/CreateQuotation.html">Create Revision</a>
+</div>
+</section>
+<!-- Horizontal Lifecycle Stepper -->
+<section class="bg-surface/95 border border-border/80 rounded-card p-4 backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<ol class="grid grid-cols-3 lg:grid-cols-6 gap-2 text-caption">
+<li class="p-2.5 rounded-sm bg-surface-secondary text-on-surface font-medium">1. Requested ✓</li>
+<li class="p-2.5 rounded-sm bg-surface-secondary text-on-surface font-medium">2. Draft ✓</li>
+<li class="p-2.5 rounded-sm bg-light-yellow border border-primary font-medium text-on-surface">3. Submitted (Current)</li>
+<li class="p-2.5 rounded-sm bg-surface-secondary text-on-surface-secondary">4. Approved</li>
+<li class="p-2.5 rounded-sm bg-surface-secondary text-on-surface-secondary">5. Sent</li>
+<li class="p-2.5 rounded-sm bg-surface-secondary text-on-surface-secondary">6. Accepted (Info)</li>
+</ol>
+</section>
+<!-- 9 Navigation Tabs -->
+<section class="bg-surface/90 border border-border/80 rounded-lg overflow-hidden backdrop-blur-md shadow-[0_2px_16px_-4px_rgba(17,17,17,0.04)]">
+<div class="border-b border-border px-4 sm:px-6 overflow-x-auto">
+<div class="flex items-center gap-6 whitespace-nowrap" role="tablist">
+<button class="det-tab py-3.5 border-b-2 border-primary text-label-sm font-label font-medium text-on-surface" onclick="switchDetTab(this,&#39;overview&#39;)" type="button">Overview</button>
+<button class="det-tab py-3.5 border-b-2 border-transparent text-label-sm font-label text-on-surface hover:text-muted-blue" onclick="switchDetTab(this,&#39;customer&#39;)" type="button">Customer Info</button>
+<button class="det-tab py-3.5 border-b-2 border-transparent text-label-sm font-label text-on-surface hover:text-muted-blue" onclick="switchDetTab(this,&#39;products&#39;)" type="button">Products &amp; Pricing</button>
+<button class="det-tab py-3.5 border-b-2 border-transparent text-label-sm font-label text-on-surface hover:text-muted-blue" onclick="switchDetTab(this,&#39;vat&#39;)" type="button">Discounts &amp; VAT</button>
+<button class="det-tab py-3.5 border-b-2 border-transparent text-label-sm font-label text-on-surface hover:text-muted-blue" onclick="switchDetTab(this,&#39;delivery&#39;)" type="button">Delivery &amp; Terms</button>
+<button class="det-tab py-3.5 border-b-2 border-transparent text-label-sm font-label text-on-surface hover:text-muted-blue" onclick="switchDetTab(this,&#39;approval&#39;)" type="button">Approval History</button>
+<button class="det-tab py-3.5 border-b-2 border-transparent text-label-sm font-label text-on-surface hover:text-muted-blue" onclick="switchDetTab(this,&#39;comms&#39;)" type="button">Communication</button>
+<button class="det-tab py-3.5 border-b-2 border-transparent text-label-sm font-label text-on-surface hover:text-muted-blue" onclick="switchDetTab(this,&#39;revisions&#39;)" type="button">Revision History (2)</button>
+<button class="det-tab py-3.5 border-b-2 border-transparent text-label-sm font-label text-on-surface hover:text-muted-blue" onclick="switchDetTab(this,&#39;timeline&#39;)" type="button">Activity Timeline</button>
+</div>
+</div>
+<div class="p-6">
+<div class="det-panel grid grid-cols-1 lg:grid-cols-3 gap-6 text-body-sm" id="det-overview">
+<div class="lg:col-span-2 space-y-4">
+<h2 class="font-headline text-label-lg">Quotation Snapshot</h2>
+<p class="text-on-surface-secondary">Prepared from request REQ-Q912 for Apex Electrical Ltd. Contains 8 product lines (180 total units). Preserves original customer request alongside v2 proposed pricing.</p>
+</div>
+<div class="p-4 rounded-md bg-surface-secondary border border-border space-y-2 text-caption">
+<div class="flex justify-between"><span class="text-on-surface-secondary">Subtotal (Ex VAT)</span><span class="tabular-nums">£4,280.00</span></div>
+<div class="flex justify-between"><span class="text-on-surface-secondary">UK VAT (20%)</span><span class="tabular-nums">£856.00</span></div>
+<div class="flex justify-between pt-2 border-t border-border font-medium text-body-sm"><span>Final Total</span><span class="tabular-nums">£5,136.00</span></div>
+</div>
+</div>
+<div class="det-panel hidden" id="det-revisions">
+<table class="w-full text-left border-collapse text-body-sm">
+<thead class="bg-table-header/80 border-b border-border text-caption font-label uppercase text-on-surface-secondary"><tr><th class="py-2.5 px-3">Version</th><th class="py-2.5 px-3">Created</th><th class="py-2.5 px-3">Reason</th><th class="py-2.5 px-3 text-right">Total</th><th class="py-2.5 px-3 text-right">Action</th></tr></thead>
+<tbody class="divide-y divide-border">
+<tr><td class="py-2.5 px-3 font-medium">v2 (Current)</td><td class="py-2.5 px-3 tabular-nums">12/12/2026</td><td class="py-2.5 px-3">Updated cable quantity tier</td><td class="py-2.5 px-3 text-right tabular-nums">£5,136.00</td><td class="py-2.5 px-3 text-right"><button class="text-on-surface hover:underline" onclick="openCompareVer()" type="button">Compare</button></td></tr>
+<tr><td class="py-2.5 px-3">v1</td><td class="py-2.5 px-3 tabular-nums">10/12/2026</td><td class="py-2.5 px-3">Original Quotation</td><td class="py-2.5 px-3 text-right tabular-nums">£5,420.00</td><td class="py-2.5 px-3 text-right"><button class="text-on-surface hover:underline" onclick="openCompareVer()" type="button">Compare</button></td></tr>
+</tbody>
+</table>
+</div>
+<div class="det-panel hidden text-body-sm text-on-surface-secondary" id="det-customer">Apex Electrical Ltd (ACC-T-204) · Robert Dawson · GB 842 9104 22</div>
+<div class="det-panel hidden text-body-sm text-on-surface-secondary" id="det-products">8 product lines · 180 total units · Trade &amp; Custom Quotation pricing applied.</div>
+<div class="det-panel hidden text-body-sm text-on-surface-secondary" id="det-vat">UK Standard Rate 20% VAT (£856.00) on £4,280.00 taxable subtotal.</div>
+<div class="det-panel hidden text-body-sm text-on-surface-secondary" id="det-delivery">Pallet Courier (£45.00 ex VAT estimated) · Net 30 Trade Terms.</div>
+<div class="det-panel hidden text-body-sm text-on-surface-secondary" id="det-approval">Submitted by Amelia Clarke on 12/12/2026 10:15 GMT · Pending review by James Harrison.</div>
+<div class="det-panel hidden text-body-sm text-on-surface-secondary" id="det-comms">No emails sent yet for v2.</div>
+<div class="det-panel hidden text-body-sm text-on-surface-secondary" id="det-timeline">12/12/2026 10:15 — Submitted v2 for approval · 10/12/2026 14:20 — Created v1 from REQ-Q912.</div>
+</div>
+</section>
+</main>
+</div>
+</div>
+<!-- Version Comparison Drawer -->
+<div class="fixed inset-0 bg-premium-black/40 z-50 hidden" id="cv-backdrop" onclick="closeCompareVer()"></div>
+<aside aria-label="Compare Versions" class="fixed top-0 right-0 z-50 w-full max-w-[600px] bg-surface/95 text-on-surface border-l border-border flex flex-col hidden h-[1024px] backdrop-blur-xl" id="cv-drawer" data-stitch-vh="h-[1024px]===h-[100dvh]">
+<div class="h-[72px] px-6 border-b border-sidebar-border flex items-center justify-between shrink-0">
+<h2 class="font-headline text-headline-sm">Compare Versions (v1 vs v2)</h2>
+<button aria-label="Close drawer" class="w-9 h-9 rounded-DEFAULT border border-border hover:bg-surface-secondary flex items-center justify-center" onclick="closeCompareVer()" type="button">✕</button>
+</div>
+<div class="flex-1 overflow-y-auto p-6 space-y-4 text-caption shrink-0">
+<table class="w-full text-left border-collapse border border-border">
+<thead class="bg-table-header/80 border-b border-sidebar-border uppercase text-on-surface-secondary"><tr><th class="py-2.5 px-3">Attribute</th><th class="py-2.5 px-3">v1</th><th class="py-2.5 px-3">v2 (Current)</th></tr></thead>
+<tbody class="divide-y divide-border">
+<tr><td class="py-2.5 px-3 font-medium">2.5mm² Cable Unit Price</td><td class="py-2.5 px-3 tabular-nums">£42.00</td><td class="py-2.5 px-3 tabular-nums bg-light-yellow font-medium">£39.50</td></tr>
+<tr><td class="py-2.5 px-3 font-medium">Final Total (Inc VAT)</td><td class="py-2.5 px-3 tabular-nums">£5,420.00</td><td class="py-2.5 px-3 tabular-nums bg-light-yellow font-medium">£5,136.00</td></tr>
+</tbody>
+</table>
+</div>
+</aside>
+<script>
+    function toggleMobileSidebar(open) {
+      document.getElementById('app-sidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('mobile-backdrop').classList.toggle('hidden', !open);
+    }
+    function toggleCollapseSidebar() {
+      const aside = document.getElementById('app-sidebar');
+      const collapsed = aside.classList.toggle('w-[76px]');
+      aside.classList.toggle('w-[288px]', !collapsed);
+      document.querySelectorAll('.sidebar-label').forEach(el => el.classList.toggle('hidden', collapsed));
+    }
+    function switchDetTab(btn, id) {
+      document.querySelectorAll('.det-tab').forEach(t => { t.classList.remove('border-primary', 'font-medium'); t.classList.add('border-transparent'); });
+      btn.classList.add('border-primary', 'font-medium');
+      btn.classList.remove('border-transparent');
+      document.querySelectorAll('.det-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('det-' + id).classList.remove('hidden');
+    }
+    function openCompareVer() { document.getElementById('cv-backdrop').classList.remove('hidden'); document.getElementById('cv-drawer').classList.remove('hidden'); }
+    function closeCompareVer() { document.getElementById('cv-backdrop').classList.add('hidden'); document.getElementById('cv-drawer').classList.add('hidden'); }
+  </script>
+
+
+</body></html>

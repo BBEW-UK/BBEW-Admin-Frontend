@@ -1,0 +1,299 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>BBEW Admin — 156 Invoice PDF Preview &amp; Send</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&amp;family=Inter:wght@400;500&amp;family=Poppins:wght@400;500&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFD600',
+        'on-primary': '#111111',
+        'primary-hover': '#F2C900',
+        'primary-pressed': '#E6BD00',
+        'primary-container': '#FFF9E0',
+        'on-primary-container': '#111111',
+        'light-yellow': '#FFF9E0',
+        'ultra-light-yellow': '#FFFDF0',
+        'yellow-border': '#E5D37A',
+        'premium-black': '#111111',
+        'sidebar-black': '#111111',
+        'deep-black': '#111111',
+        'dark-surface': '#1C1C1E',
+        'sidebar-hover': '#242426',
+        'sidebar-active': '#FFD600',
+        'sidebar-border': '#2C2C2E',
+        'sidebar-text': '#FFFFFF',
+        'sidebar-text-secondary': '#A1A1AA',
+        'charcoal-sidebar': '#111111',
+        'charcoal-hover': '#242426',
+        'charcoal-divider': '#2C2C2E',
+        'muted-blue': '#007AFF',
+        'accent-blue': '#007AFF',
+        'deep-blue': '#0056B3',
+        'electric-blue': '#007AFF',
+        'on-accent-blue': '#FFFFFF',
+        'light-blue': '#EAF3FF',
+        'ice-blue': '#F0F7FF',
+        'blue-container': '#EAF3FF',
+        'blue-border': '#B8D8FF',
+        'accent-blue-container': '#EAF3FF',
+        'on-accent-blue-container': '#004B9A',
+        'surface': '#FFFFFF',
+        'on-surface': '#111111',
+        'dashboard-bg': '#FAFAFA',
+        'surface-secondary': '#F5F5F7',
+        'hover-surface': '#F0F0F2',
+        'on-surface-secondary': '#636366',
+        'surface-subtle': '#F5F5F7',
+        'neutral-container': '#F5F5F7',
+        'table-header': '#FAFAFC',
+        'table-hover': '#F0F0F2',
+        'selected-row': '#FFF9E0',
+        'border': '#E5E5E7',
+        'divider': '#EEEEF0',
+        'border-strong': '#C7C7CC',
+        'soft-mint': '#ECFDF3',
+        'soft-lavender': '#F6EEFC',
+        'soft-cyan': '#EAF3FF',
+        'soft-orange': '#FFF6E6',
+        'soft-peach': '#FFF6E6',
+        'soft-pink': '#FFF1F0',
+        'soft-rose': '#FFF1F0',
+        'accent-purple': '#AF52DE',
+        'accent-teal': '#34C759',
+        'error': '#FF3B30',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFF1F0',
+        'error-text': '#C41E14',
+        'on-error-container': '#991B1B',
+        'warning': '#FF9500',
+        'on-warning': '#111111',
+        'warning-container': '#FFF6E6',
+        'warning-text': '#A35700',
+        'on-warning-container': '#7C4200',
+        'purple-container': '#F6EEFC',
+        'on-purple-container': '#7E22A8',
+        'success': '#34C759',
+        'on-success': '#FFFFFF',
+        'success-container': '#ECFDF3',
+        'success-text': '#147A32',
+        'on-success-container': '#0F5E26',
+        'neutral-grey': '#8E8E93',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'control': '12px',
+        'md': '12px',
+        'sm-card': '14px',
+        'lg': '16px',
+        'card': '18px',
+        'xl': '20px',
+        'popup': '22px',
+        'modal': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'kpi': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'button': ['"Poppins"', '"Inter"', 'system-ui', 'sans-serif'],
+        'headline': ['"Fraunces"', 'Georgia', 'serif'],
+        'title': ['"Fraunces"', 'Georgia', 'serif'],
+        'summary': ['"Fraunces"', 'Georgia', 'serif'],
+        'body': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'label': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'caption': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'micro': ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+        'doc': ['"Cambria"', 'Georgia', '"Times New Roman"', 'serif'],
+      },
+      fontSize: {
+        'kpi-featured': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-featured-mobile': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '500' }],
+        'page-title': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'kpi-standard': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'kpi-heading': ['17px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'kpi-value': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'summary-num': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'micro': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '160ms',
+        'surface-enter': '220ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+<style>body{font-family:"Inter",system-ui,sans-serif;}</style>
+</head>
+<body class="bg-dashboard-bg text-on-surface font-body antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<div class="fixed inset-0 bg-premium-black/40 z-40 hidden lg:hidden" id="mobileBackdrop" onclick="toggleSidebar(false)"></div>
+<aside class="fixed lg:sticky top-0 left-0 z-50 lg:z-30 h-[1024px] w-[264px] shrink-0 bg-premium-black backdrop-blur-xl border-r border-sidebar-border flex flex-col -translate-x-full lg:translate-x-0 transition-transform duration-200" id="sidebar" data-stitch-vh="h-[1024px]===h-[100dvh]">
+  <div class="h-[72px] px-5 border-b border-sidebar-border flex items-center justify-between shrink-0">
+    <a class="flex items-center gap-3" href="../16-enterprise-dashboard/EnterpriseDashboard.html">
+      <div class="w-9 h-9 rounded-control bg-primary text-on-primary flex items-center justify-center font-medium text-sm">BB</div>
+      <div><div class="text-sm font-medium text-surface leading-none whitespace-nowrap">BBEW Admin</div><div class="text-caption text-sidebar-text-secondary mt-1 whitespace-nowrap">UK B2B &amp; B2C Portal</div></div>
+    </a>
+    <button aria-label="Close menu" class="lg:hidden p-1.5 rounded-control text-sidebar-text-secondary hover:text-surface" onclick="toggleSidebar(false)" type="button">✕</button>
+  </div>
+  <nav aria-label="Primary administration navigation" class="flex-1 overflow-y-auto px-3 py-3 space-y-1 text-body-sm min-h-0">
+    <a class="block px-3 py-2 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../153-all-invoices/AllInvoices.html">All Invoices</a>
+    <a class="block px-3 py-2 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../155-invoice-details/InvoiceDetails.html">Invoice Details</a>
+    <a class="block px-3 py-2 rounded-control bg-primary text-on-primary font-medium" href="../156-invoice-pdf-preview/InvoicePdfPreview.html">Invoice PDF Preview</a>
+    <a class="block px-3 py-2 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../46-order-details/OrderDetails.html">Order #BBEW-10482</a>
+      <a class="block px-3 py-2 rounded-control text-sidebar-text-secondary hover:bg-sidebar-hover hover:text-surface" href="../175-all-support-tickets/AllSupportTickets.html">Support &amp; Tickets</a>
+  </nav>
+  <div class="p-3 border-t border-sidebar-border bg-dark-surface/90 shrink-0">
+    <div class="flex items-center gap-2.5 p-2 rounded-control">
+      <div class="w-9 h-9 rounded-full bg-primary text-on-primary font-medium text-label-sm flex items-center justify-center shrink-0">JH</div>
+      <div class="min-w-0"><p class="text-label-sm font-medium text-surface truncate">James Harrison</p><p class="text-caption text-sidebar-text-secondary truncate">Super Administrator</p></div>
+    </div>
+  </div>
+</aside>
+
+<div class="flex-1 min-w-0 flex flex-col">
+  <header class="sticky top-0 z-30 h-[72px] bg-surface/95 backdrop-blur-md border-b border-border px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3 min-w-0">
+      <button aria-label="Open menu" class="lg:hidden p-2 rounded-control border border-border" onclick="toggleSidebar(true)" type="button">☰</button>
+      <div class="min-w-0">
+        <p class="text-caption text-on-surface-secondary truncate">Invoices / Print &amp; Dispatch</p>
+        <h1 class="font-headline text-headline-sm font-medium text-on-surface truncate">VAT Invoice PDF Preview · INV-2026-0842</h1>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button class="h-10 px-4 rounded-control border border-border bg-surface hover:bg-light-yellow text-label-sm font-medium" onclick="document.getElementById(&#39;sendStatus&#39;).textContent=&#39;Dispatched to m.hughes@apexelectrical.co.uk at 23:12&#39;" type="button">Send Email</button>
+      <a class="h-10 px-4 rounded-control bg-primary hover:bg-primary-hover text-on-primary text-label-sm font-medium inline-flex items-center" href="../155-invoice-details/InvoiceDetails.html">Back to Details</a>
+    </div>
+  </header>
+
+  <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+    <!-- A4 VAT Invoice Sheet -->
+    <section class="xl:col-span-8 font-doc bg-surface border border-border rounded-xl p-6 sm:p-10 shadow-sm space-y-6">
+      <div class="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
+        <div>
+          <div class="inline-flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-control bg-primary text-on-primary font-medium flex items-center justify-center">BB</div>
+            <span class="text-headline-sm font-medium">BBEW Electrical Wholesale Ltd</span>
+          </div>
+          <p class="text-caption text-on-surface-secondary mt-2">Unit 4, Trafford Park, Manchester, M17 1AB, United Kingdom</p>
+          <p class="text-caption text-on-surface-secondary tabular-nums">Company Reg: 08412992 · UK VAT Reg: GB 842 9104 22</p>
+        </div>
+        <div class="text-right tabular-nums">
+          <span class="px-3 py-1 rounded-full bg-light-yellow border border-yellow-border text-caption font-medium">TAX INVOICE · PAID</span>
+          <h2 class="text-headline-md font-medium mt-2">INV-2026-0842</h2>
+          <p class="text-caption text-on-surface-secondary">Tax Point: 12/12/2026 · Order #BBEW-10482</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 text-body-sm">
+        <div>
+          <p class="text-caption font-medium uppercase text-on-surface-secondary">Invoice To</p>
+          <p class="font-medium mt-1">Apex Electrical Contractors Ltd</p>
+          <p class="text-on-surface-secondary">Unit 12, Aston Cross Business Park, Birmingham, B3 2DL</p>
+          <p class="text-caption text-on-surface-secondary tabular-nums mt-1">Customer VAT: GB 349 8821 04</p>
+        </div>
+        <div class="sm:text-right">
+          <p class="text-caption font-medium uppercase text-on-surface-secondary">Deliver To</p>
+          <p class="font-medium mt-1">Martin Hughes (Site Office)</p>
+          <p class="text-on-surface-secondary">Unit 12, Aston Cross Business Park, Birmingham, B3 2DL</p>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto border border-border rounded-control">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-table-header border-b border-border text-caption font-medium">
+              <th class="py-3 px-4">Description</th>
+              <th class="py-3 px-3 text-right">Qty</th>
+              <th class="py-3 px-3 text-right">Unit ex-VAT</th>
+              <th class="py-3 px-3 text-right">VAT (20%)</th>
+              <th class="py-3 px-4 text-right">Total</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border text-body-sm tabular-nums">
+            <tr><td class="py-3 px-4">LED Downlight 8W Warm White (BBEW-DL-8W)</td><td class="py-3 px-3 text-right">24</td><td class="py-3 px-3 text-right">£5.00</td><td class="py-3 px-3 text-right">£24.00</td><td class="py-3 px-4 text-right font-medium">£144.00</td></tr>
+            <tr><td class="py-3 px-4">3-Core SWA Armoured Cable 50m (BBEW-SWA-3C)</td><td class="py-3 px-3 text-right">24</td><td class="py-3 px-3 text-right">£3.75</td><td class="py-3 px-3 text-right">£18.00</td><td class="py-3 px-4 text-right font-medium">£108.00</td></tr>
+            <tr><td class="py-3 px-4">DPD Next Day UK Trade Delivery</td><td class="py-3 px-3 text-right">1</td><td class="py-3 px-3 text-right">£10.00</td><td class="py-3 px-3 text-right">£2.00</td><td class="py-3 px-4 text-right font-medium">£12.00</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 pt-4 border-t border-border text-body-sm tabular-nums">
+        <div class="text-caption text-on-surface-secondary">
+          <p class="font-medium text-on-surface">Payment Confirmation</p>
+          <p>Settled via Stripe (pi_3Q8xL9K2) on 12/12/2026 · No balance due.</p>
+        </div>
+        <div class="w-full sm:w-64 space-y-1.5">
+          <div class="flex justify-between text-on-surface-secondary"><span>Net Total (ex-VAT)</span><span>£220.00</span></div>
+          <div class="flex justify-between text-on-surface-secondary"><span>UK VAT @ 20%</span><span>£44.00</span></div>
+          <div class="flex justify-between text-headline-sm font-medium pt-2 border-t border-border"><span>Gross Total</span><span>£264.00</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Send Email Panel -->
+    <aside class="xl:col-span-4 bg-surface/95 border border-border rounded-card p-6 space-y-4 backdrop-blur-md">
+      <h2 class="text-headline-sm font-medium">Email VAT Invoice</h2>
+      <div class="space-y-3 text-body-sm">
+        <div>
+          <label class="block text-label-sm font-medium mb-1">Recipient Email</label>
+          <input class="w-full h-11 px-3 rounded-control border border-border bg-surface" type="email" value="m.hughes@apexelectrical.co.uk">
+        </div>
+        <div>
+          <label class="block text-label-sm font-medium mb-1">Subject</label>
+          <input class="w-full h-11 px-3 rounded-control border border-border bg-surface" type="text" value="BBEW VAT Invoice INV-2026-0842 (Order #BBEW-10482)">
+        </div>
+        <div>
+          <label class="block text-label-sm font-medium mb-1">Message</label>
+          <textarea class="w-full p-3 rounded-control border border-border bg-surface" rows="4">Dear Martin, please find attached your official UK VAT Invoice INV-2026-0842 for Order #BBEW-10482 (£264.00 Paid).</textarea>
+        </div>
+      </div>
+      <p class="text-caption text-on-surface-secondary" id="sendStatus">Ready to send · PDF attachment included (142 KB)</p>
+      <button class="w-full h-11 rounded-control bg-primary hover:bg-primary-hover text-on-primary font-medium text-label-sm" onclick="document.getElementById(&#39;sendStatus&#39;).textContent=&#39;Dispatched to m.hughes@apexelectrical.co.uk at 23:12&#39;" type="button">Send Invoice PDF</button>
+    </aside>
+  </main>
+</div>
+</div>
+<script>function toggleSidebar(open){document.getElementById('sidebar').classList.toggle('-translate-x-full',!open);document.getElementById('mobileBackdrop').classList.toggle('hidden',!open);}</script>
+
+
+</body></html>
