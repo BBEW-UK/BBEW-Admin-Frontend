@@ -35,6 +35,8 @@ import { EmptyState, ErrorState, Skeleton } from './States';
  *   empty?: { title: string, description?: string, action?: React.ReactNode },
  *   selectable?: boolean, selected?: Set<string>, onSelectedChange?: (next: Set<string>) => void,
  *   minWidth?: string, className?: string,
+ *   cardColumns?: 2 | 3,   // labelled details to a row on phone cards (3 for short figures)
+ *   bare?: boolean,   // no card of its own: inside a flush Panel
  * }} props
  */
 export function DataTable({
@@ -52,12 +54,14 @@ export function DataTable({
   selected,
   onSelectedChange,
   minWidth = '64rem',
+  bare = false,
+  cardColumns = 2,
   className,
 }) {
   const router = useRouter();
 
   if (error) return <ErrorState error={error} onRetry={onRetry} className={className} />;
-  if (!rows || loading) return <TableSkeleton className={className} />;
+  if (!rows || loading) return <TableSkeleton className={cn(bare && 'border-0', className)} />;
   if (rows.length === 0) return <EmptyState {...empty} className={className} />;
 
   const keys = rows.map(rowKey);
@@ -69,7 +73,15 @@ export function DataTable({
     else next.add(key);
     onSelectedChange?.(next);
   };
-  const toggleAll = () => onSelectedChange?.(allSelected ? new Set() : new Set(keys));
+  /** The header checkbox covers the rows shown; a selection on other pages is kept. */
+  const toggleAll = () => {
+    const next = new Set(selected);
+    for (const key of keys) {
+      if (allSelected) next.delete(key);
+      else next.add(key);
+    }
+    onSelectedChange?.(next);
+  };
 
   const primary = columns.find((c) => c.primary) ?? columns[0];
   const subtitle = columns.filter((c) => c.mobile === 'subtitle');
@@ -87,18 +99,18 @@ export function DataTable({
   return (
     <div className={className}>
       {/* Phones and tablets: cards */}
-      <ul aria-label={caption} className="flex flex-col gap-2 lg:hidden">
+      <ul aria-label={caption} className={cn('lg:hidden', bare ? 'divide-y divide-border' : 'flex flex-col gap-2')}>
         {rows.map((row) => {
           const key = rowKey(row);
           const title = primary.cell(row);
           return (
-            <li key={key} className="relative rounded-lg border border-border bg-surface p-4 shadow-card">
+            <li key={key} className={cn('relative p-4', bare ? 'sm:px-5' : 'rounded-lg border border-border bg-surface shadow-card')}>
               <div className="flex items-start gap-3">
                 {selectable && (
-                  <Checkbox aria-label="Select row" checked={Boolean(selected?.has(key))} onChange={() => toggle(key)} className="-my-2.5 -ml-2.5" />
+                  <Checkbox aria-label="Select row" checked={Boolean(selected?.has(key))} onChange={() => toggle(key)} className="relative z-10 -my-2.5 -ml-2.5" />
                 )}
                 <div className="min-w-0 flex-1">
-                  <div className="text-body font-medium text-fg">
+                  <div className="text-body font-semibold text-fg">
                     {onRowOpen ? (
                       <button type="button" onClick={() => onRowOpen(row)} className="text-left after:absolute after:inset-0 after:rounded-lg">
                         {title}
@@ -127,7 +139,7 @@ export function DataTable({
                 {clickable && <ChevronRight aria-hidden className="mt-0.5 size-4 shrink-0 text-subtle" />}
               </div>
               {meta.length > 0 && (
-                <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-border pt-3 text-body sm:grid-cols-3">
+                <dl className={cn('mt-3 grid gap-x-4 gap-y-2 border-t border-border pt-3 text-body sm:grid-cols-3', cardColumns === 3 ? 'grid-cols-3' : 'grid-cols-2')}>
                   {meta.map((c) => (
                     <div key={c.key} className="relative min-w-0">
                       <dt className="text-meta text-muted">{c.header}</dt>
@@ -142,21 +154,22 @@ export function DataTable({
       </ul>
 
       {/* Desktop: table */}
-      <div className="relative hidden overflow-x-auto rounded-lg border border-border bg-surface shadow-card lg:block">
+      <div className={cn('relative hidden overflow-x-auto lg:block', !bare && 'rounded-lg border border-border bg-surface shadow-card')}>
         <table className="w-full text-body" style={{ minWidth }}>
           <caption className="sr-only">{caption}</caption>
           <thead>
-            <tr className="border-b border-border bg-surface-2/60 text-left text-meta text-muted">
+            <tr className="border-b border-border text-left text-meta text-muted">
               {selectable && (
                 <th scope="col" className="w-12 px-3 py-2">
                   <Checkbox aria-label="Select all rows" checked={allSelected} indeterminate={someSelected && !allSelected} onChange={toggleAll} />
                 </th>
               )}
               {columns.map((c) => (
-                <th key={c.key} scope="col" className={cn('whitespace-nowrap px-3 py-3 font-medium', c.align === 'right' && 'text-right', c.className)}>
+                <th key={c.key} scope="col" className={cn('whitespace-nowrap px-3 py-3.5 font-semibold first:pl-5 last:pr-5', c.align === 'right' && 'text-right', c.className)}>
                   {c.header}
                 </th>
               ))}
+              {clickable && <td className="w-10" />}
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -175,13 +188,13 @@ export function DataTable({
                     </td>
                   )}
                   {columns.map((c) => (
-                    <td key={c.key} className={cn('px-3 py-3 align-middle', c.align === 'right' && 'text-right tabular-nums', c.className)}>
+                    <td key={c.key} className={cn('px-3 py-3.5 align-middle first:pl-5 last:pr-5', c.align === 'right' && 'text-right tabular-nums', c.className)}>
                       {c === primary && onRowOpen ? (
-                        <button type="button" onClick={() => onRowOpen(row)} className="min-h-11 text-left font-medium text-fg hover:underline">
+                        <button type="button" onClick={() => onRowOpen(row)} className="min-h-11 text-left font-semibold text-fg hover:underline">
                           {c.cell(row)}
                         </button>
                       ) : c === primary && rowHref ? (
-                        <Link href={rowHref(row)} className="font-medium text-fg hover:underline">
+                        <Link href={rowHref(row)} className="font-semibold text-fg hover:underline">
                           {c.cell(row)}
                         </Link>
                       ) : (
@@ -189,6 +202,11 @@ export function DataTable({
                       )}
                     </td>
                   ))}
+                  {clickable && (
+                    <td aria-hidden className="w-10 pr-4">
+                      <ChevronRight className="ml-auto size-4 text-subtle" />
+                    </td>
+                  )}
                 </tr>
               );
             })}

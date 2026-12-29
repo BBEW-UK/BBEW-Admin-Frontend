@@ -1,6 +1,6 @@
 'use client';
 
-import { Ban, Eye, FileMinus, Pencil, PoundSterling, Send } from 'lucide-react';
+import { Ban, Download, Eye, FileMinus, Pencil, PoundSterling, RotateCcw, Send } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 
@@ -14,25 +14,123 @@ import { SelectField, TextArea, TextField } from '@/components/ui/Field';
 import { KpiGrid } from '@/components/ui/KpiCards';
 import { DefinitionList, MetaLine, Panel, Timeline } from '@/components/ui/Panel';
 import { errorMessage } from '@/lib/api/errors';
+import { useAuth } from '@/lib/auth/AuthProvider';
+import { PERMISSIONS } from '@/lib/auth/permissions';
+import { saveBlob } from '@/lib/download';
 import { formatDate, formatDateTime, formatMoney } from '@/lib/format';
-import { invoicesService, VOID_REASONS } from '@/lib/services/invoices';
+import { INVOICE_FEATURES, invoicesService, VOID_REASONS } from '@/lib/services/invoices';
 
 import { InvoiceDocument } from './InvoiceDocument';
 import { INVOICE_LABELS } from './InvoicesView';
 
 const CARDS = [
-  { id: 'total', label: 'Invoice total', tone: 'accent', value: (d) => d.totalIncVat, format: formatMoney, caption: () => 'Inc VAT' },
-  { id: 'vat', label: 'VAT', value: (d) => d.vatAmount, format: formatMoney, caption: () => 'UK standard rate 20%' },
+  { id: 'total', label: 'Invoice total', value: (d) => d.totalIncVat, format: formatMoney, caption: () => 'Inc VAT' },
+  { id: 'vat', label: 'VAT', value: (d) => d.vatAmount, format: formatMoney, caption: (d) => (d.vatRows ? d.vatRows.map((v) => `${v.percent}%`).join(', ') : 'UK standard rate 20%') },
   { id: 'paid', label: 'Paid', value: (d) => d.amountPaid, format: formatMoney },
-  { id: 'balance', label: 'Balance due', tone: 'signature', value: (d) => d.balance, format: formatMoney, caption: (d) => `Due ${formatDate(d.dueAt)}` },
+  { id: 'balance', label: 'Balance due', value: (d) => d.balance, format: formatMoney, caption: (d) => (d.dueAt ? `Due ${formatDate(d.dueAt)}` : d.terms) },
 ];
 
 /** Invoice details and record payment (design 155), PDF preview and send (156), void (174). */
 export function InvoiceDetail() {
   return (
     <RecordLoader get={invoicesService.get} backHref="/invoices" backLabel="Back to invoices" noun="Invoice">
-      {(i, resource) => <InvoiceRecord invoice={i} reload={resource.reload} />}
+      {(i, resource) => (INVOICE_FEATURES.manual ? <InvoiceRecord invoice={i} reload={resource.reload} /> : <IssuedInvoice invoice={i} reload={resource.reload} />)}
     </RecordLoader>
+  );
+}
+
+/** A live invoice: issued by the API and never changed, so it can only be read, downloaded and sent again. */
+function IssuedInvoice({ invoice: i, reload }) {
+  const dialogs = useDialogs();
+  const { toast } = useToast();
+  const { can } = useAuth();
+  const [downloading, setDownloading] = useState(false);
+
+  const download = async () => {
+    setDownloading(true);
+    try {
+      saveBlob(await invoicesService.pdf(i.id), `${i.number}.pdf`);
+    } catch (error) {
+      toast({ title: 'Could not download the PDF', description: errorMessage(error), tone: 'danger' });
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  return (
+    <>
+      <RecordHeader
+        backHref="/invoices"
+        backLabel="Back to invoices"
+        eyebrow="UK VAT invoice"
+        title={i.number}
+        badges={<StatusBadge status={i.status} label={INVOICE_LABELS[i.status]} />}
+        meta={<MetaLine items={[i.customer.name, `Issued ${formatDate(i.issuedAt)}`, i.terms]} />}
+        actions={
+          <>
+            {can(PERMISSIONS.REFUNDS_CREATE) && (
+              <Button variant="secondary" icon={RotateCcw} href={`/refunds/new?order=${i.orderId}`}>
+                Refund
+              </Button>
+            )}
+            {can(PERMISSIONS.INVOICES_EDIT) && (
+              <Button variant="secondary" icon={Send} onClick={() => dialogs.open('send')}>
+                Email again
+              </Button>
+            )}
+            <Button icon={Download} loading={downloading} onClick={download}>
+              Download PDF
+            </Button>
+          </>
+        }
+      />
+      <KpiGrid label="Invoice figures" cards={CARDS} data={i} className="mb-5" />
+      <RecordColumns
+        main={<InvoiceDocument invoice={i} />}
+        side={
+          <>
+            <Panel title="Links">
+              <DefinitionList
+                columns={1}
+                items={[
+                  { label: 'Order', value: <Link className="underline" href={`/orders/view?id=${i.orderId}`}>#{i.orderNumber}</Link> },
+                  { label: 'Customer', value: i.customer.name },
+                  { label: 'Emailed', value: i.sentAt ? formatDateTime(i.sentAt) : 'Not yet' },
+                ]}
+              />
+            </Panel>
+            <Panel title="Credit notes" description="Issued by refunds">
+              {i.creditNotes.length === 0 ? (
+                <p className="text-caption text-muted">None.</p>
+              ) : (
+                <ul className="flex flex-col divide-y divide-border text-body">
+                  {i.creditNotes.map((c) => (
+                    <li key={c.id}>
+                      <Link className="flex min-h-11 items-center justify-between gap-3 py-2 hover:underline" href={`/credit-notes/view?id=${c.id}`}>
+                        <span className="font-mono text-meta">{c.number}</span>
+                        <span className="tabular-nums">−{formatMoney(c.totalIncVat)}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Panel>
+          </>
+        }
+      />
+      <ActionDialog
+        open={dialogs.is('send')}
+        onClose={dialogs.close}
+        title={`Email ${i.number} again`}
+        description="Sends the invoice to the account's owners and the person who placed the order."
+        confirmLabel="Send invoice"
+        onConfirm={async () => {
+          await invoicesService.send(i.id);
+          reload();
+        }}
+        successMessage="Invoice sent"
+      />
+    </>
   );
 }
 
@@ -213,7 +311,7 @@ function PaymentDialog({ open, onClose, invoice: i, onDone }) {
       }}
       successMessage="Payment recorded"
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <TextField label="Amount (£)" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))} />
         <SelectField
           label="Method"

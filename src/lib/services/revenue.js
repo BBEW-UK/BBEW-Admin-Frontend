@@ -1,10 +1,11 @@
 import { delay } from '@/lib/mock/delay';
-import { creditNotes, dailySeries, orders, revenueEntries } from '@/lib/mock/revenue';
-import { fromPennies, pennies } from '@/lib/mock/seed';
+import { creditNotes, dailySeries, orders } from '@/lib/mock/revenue';
+import { fromPennies, MOCK_NOW, pennies } from '@/lib/mock/seed';
+import { mockStore } from '@/lib/mock/store';
 
 import { defineService } from './service';
 
-const KEYS = ['orderRevenue', 'manualRevenue', 'refunds', 'netRevenue', 'vat', 'cogs', 'discounts', 'trade', 'regular', 'guest'];
+const KEYS = ['orderRevenue', 'refunds', 'netRevenue', 'vat', 'cogs', 'discounts', 'trade', 'regular', 'guest'];
 
 /** Sum a set of daily rows into one row (pennies inside, decimal strings out). */
 function total(rows) {
@@ -19,28 +20,70 @@ function total(rows) {
   return {
     orders: count,
     ...Object.fromEntries(KEYS.map((k) => [k, fromPennies(out[k])])),
-    grossSales: fromPennies(out.orderRevenue + out.manualRevenue + out.discounts),
+    grossSales: fromPennies(out.orderRevenue + out.discounts),
     grossProfit: fromPennies(profit),
     marginPercent: net ? Math.round((profit / net) * 1000) / 10 : 0,
     netIncVat: fromPennies(net + out.vat),
     averageOrder: count ? fromPennies(Math.round(out.orderRevenue / count)) : '0.00',
   };
 }
-const change = (now, before) => (pennies(before) ? Math.round(((pennies(now) - pennies(before)) / pennies(before)) * 1000) / 10 : null);
+
+/** Splits pennies by weight; the largest share takes the rounding, so the parts add up. */
+function allocate(amount, rows) {
+  const whole = rows.reduce((n, r) => n + r.weight, 0);
+  if (!whole) return [];
+  const parts = rows.map((r) => ({ ...r, pennies: Math.round((amount * r.weight) / whole) })).sort((a, b) => b.pennies - a.pennies);
+  parts[0].pennies += amount - parts.reduce((n, r) => n + r.pennies, 0);
+  return parts.map(({ weight: _weight, pennies: p, ...r }) => ({ ...r, netRevenue: fromPennies(p) }));
+}
+
+/** The sample orders reach back 60 days; longer periods use the same product mix. */
+const MIX_DAYS = 60;
 
 const mock = {
-  /** Period summary with the previous period for comparison (design 136). */
+  /**
+   * Net revenue of the period by main category, subcategory and product. The split follows
+   * the products in the orders, and each list adds up to the period's net revenue.
+   */
+  async breakdown({ days = 30, products: limit = 8 } = {}) {
+    await delay(300);
+    const net = pennies(total(dailySeries.slice(-days)).netRevenue);
+    const since = MOCK_NOW - Math.min(days, MIX_DAYS) * 86400000;
+    const { products, categories } = mockStore.catalogue;
+    const [byProduct, byCategory, byMain] = [new Map(), new Map(), new Map()];
+    const count = (map, key, row, weight) => map.set(key, { ...row, weight: (map.get(key)?.weight ?? 0) + weight });
+    for (const o of orders) {
+      if (o.status === 'CANCELLED' || o.paymentStatus === 'AWAITING_PAYMENT' || Date.parse(o.placedAt) < since) continue;
+      for (const l of o.lines) {
+        const product = products.find((p) => p.id === l.productId);
+        if (!product) continue;
+        const weight = pennies(l.lineTotalExVat);
+        const category = categories.find((c) => c.id === product.primaryCategoryId);
+        let main = category;
+        while (main?.parentId) main = categories.find((c) => c.id === main.parentId);
+        count(byProduct, product.id, { id: product.id, name: product.name, sku: product.sku }, weight);
+        if (category) count(byCategory, category.id, { id: category.id, name: category.name }, weight);
+        if (main) count(byMain, main.id, { id: main.id, name: main.name }, weight);
+      }
+    }
+    const ranked = [...byProduct.values()].sort((a, b) => b.weight - a.weight);
+    const rest = ranked.slice(limit);
+    const top = ranked.slice(0, limit);
+    const allProducts = allocate(net, rest.length ? [...top, { id: null, name: `${rest.length} other products`, weight: rest.reduce((n, r) => n + r.weight, 0) }] : top);
+    return {
+      mainCategories: allocate(net, [...byMain.values()]),
+      categories: allocate(net, [...byCategory.values()]),
+      // "Other products" is not a product, so it goes last whatever its size.
+      products: [...allProducts.filter((r) => r.id), ...allProducts.filter((r) => !r.id)],
+    };
+  },
+  /** Period summary (design 136). */
   async overview({ days = 30 } = {}) {
     await delay(300);
     const current = dailySeries.slice(-days);
-    const prior = dailySeries.slice(-days * 2, -days);
     const c = total(current);
-    const p = total(prior);
     return {
       ...c,
-      changePercent: change(c.netRevenue, p.netRevenue),
-      grossChangePercent: change(c.grossSales, p.grossSales),
-      prior: p,
       trend: current.map((r) => ({ label: r.date.slice(5).split('-').reverse().join('/'), value: Number(r.netRevenue) })),
     };
   },
@@ -73,34 +116,32 @@ const mock = {
     }
     return Object.entries(groups).map(([fy, rows]) => ({ id: fy, year: `FY ${fy}`, days: rows.length, ...total(rows) })).reverse();
   },
-  /** Revenue per customer from orders and posted manual entries (designs 140, 141). */
+  /** Revenue per customer from orders (designs 140, 141). */
   async customers(type) {
     await delay(300);
     const map = new Map();
     const row = (c) => {
-      if (!map.has(c.id)) map.set(c.id, { id: c.id, customer: c, orders: 0, order: 0, manual: 0, refunds: 0 });
+      if (!map.has(c.id)) map.set(c.id, { id: c.id, customer: c, orders: 0, order: 0, refunds: 0 });
       return map.get(c.id);
     };
     for (const o of orders.filter((x) => x.customer.type === type && x.status !== 'CANCELLED')) {
       const r = row(o.customer);
       r.orders += 1;
       r.order += pennies(o.netExVat);
-      if (['REFUNDED', 'PARTIALLY_REFUNDED'].includes(o.paymentStatus)) r.refunds += Math.round(pennies(o.netExVat) * (o.paymentStatus === 'REFUNDED' ? 1 : 0.3));
+      if (o.refundStatus !== 'NONE') r.refunds += Math.round(pennies(o.netExVat) * (o.refundStatus === 'REFUNDED' ? 1 : 0.3));
     }
-    for (const e of revenueEntries.filter((x) => x.customerType === type && x.status === 'POSTED')) row(e.customer).manual += pennies(e.net);
     return [...map.values()]
       .map((r) => {
-        const net = r.order + r.manual - r.refunds;
-        return { id: r.id, customer: r.customer, orders: r.orders, orderRevenue: fromPennies(r.order), manualRevenue: fromPennies(r.manual), refunds: fromPennies(r.refunds), netRevenue: fromPennies(net), grossProfit: fromPennies(Math.round(net * 0.31)) };
+        const net = r.order - r.refunds;
+        return { id: r.id, customer: r.customer, orders: r.orders, orderRevenue: fromPennies(r.order), refunds: fromPennies(r.refunds), netRevenue: fromPennies(net), grossProfit: fromPennies(Math.round(net * 0.31)) };
       })
       .sort((a, b) => pennies(b.netRevenue) - pennies(a.netRevenue));
   },
-  /** Ledger rows for the report builder (design 142): orders, manual entries, credit notes. */
+  /** Ledger rows for the report builder (design 142): orders and credit notes. */
   async ledger({ scope = 'ALL' } = {}) {
     await delay(300);
     const rows = [
-      ...orders.filter((o) => o.paymentStatus === 'PAID').map((o) => ({ id: o.id, kind: 'ORDER', reference: `#${o.orderNumber}`, href: `/orders/view?id=${o.id}`, customer: o.customer, date: o.placedAt, net: o.netExVat, vat: o.vatAmount, gross: o.totalIncVat })),
-      ...revenueEntries.filter((e) => e.status === 'POSTED').map((e) => ({ id: e.id, kind: 'ENTRY', reference: e.reference, href: `/revenue-entries/view?id=${e.id}`, customer: e.customer, date: e.recognitionDate, net: e.net, vat: e.vat, gross: e.gross })),
+      ...orders.filter((o) => o.paymentStatus === 'PAID').map((o) => ({ id: o.id, kind: 'ORDER', reference: o.orderNumber, href: `/orders/view?id=${o.id}`, customer: o.customer, date: o.placedAt, net: o.netExVat, vat: o.vatAmount, gross: o.totalIncVat })),
       ...creditNotes.filter((c) => ['ISSUED', 'APPLIED'].includes(c.status)).map((c) => ({ id: c.id, kind: 'CREDIT_NOTE', reference: c.number, href: `/credit-notes/view?id=${c.id}`, customer: c.customer, date: c.issuedAt, net: fromPennies(-pennies(c.subtotalExVat)), vat: fromPennies(-pennies(c.vatAmount)), gross: fromPennies(-pennies(c.totalIncVat)) })),
     ];
     return rows.filter((r) => scope === 'ALL' || r.kind === scope || r.customer.type === scope).sort((a, b) => b.date.localeCompare(a.date));

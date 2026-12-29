@@ -69,7 +69,7 @@ export function ResetPasswordView() {
           <LinkIcon aria-hidden className="size-7" />
         </span>
         <div>
-          <h1 className="font-display text-title font-medium tracking-tight text-fg">This link does not work</h1>
+          <h1 className="font-display text-title tracking-tight text-fg">This link does not work</h1>
           <p className="mt-2 text-caption text-muted">
             {errors.form ?? 'The reset link is missing its token.'} Reset links work once and expire after 30
             minutes.
@@ -95,7 +95,7 @@ export function ResetPasswordView() {
             <CircleCheck aria-hidden className="size-7" />
           </motion.span>
           <div>
-            <h1 className="font-display text-title font-medium tracking-tight text-fg">Password updated</h1>
+            <h1 className="font-display text-title tracking-tight text-fg">Password updated</h1>
             <p className="mt-2 text-caption text-muted">You have been signed out everywhere. Sign in with your new password.</p>
           </div>
           <Button href="/login" fullWidth>
@@ -105,7 +105,7 @@ export function ResetPasswordView() {
       ) : (
         <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
           <div className="mb-1">
-            <h1 className="font-display text-title font-medium tracking-tight text-fg">Choose a new password</h1>
+            <h1 className="font-display text-title tracking-tight text-fg">Choose a new password</h1>
             <p className="mt-1 text-caption text-muted">
               At least {PASSWORD_MIN} characters. A few unrelated words work well.
             </p>

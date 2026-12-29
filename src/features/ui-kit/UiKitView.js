@@ -7,10 +7,13 @@ import {
   Download,
   Heart,
   Moon,
+  PackageMinus,
   Pause,
   Pencil,
   Play,
   Plus,
+  ShoppingBasket,
+  ShoppingCart,
   Shuffle,
   Sun,
   Trash2,
@@ -22,6 +25,7 @@ import { useToast } from '@/components/feedback/ToastProvider';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { SeriesChart } from '@/components/ui/Charts';
 import { Dialog } from '@/components/ui/Dialog';
 import { ExpandableCard } from '@/components/ui/ExpandableCard';
 import { ExpandingButton } from '@/components/ui/ExpandingButton';
@@ -29,9 +33,11 @@ import { MagneticButton } from '@/components/ui/MagneticButton';
 import { KpiGrid } from '@/components/ui/KpiCards';
 import { IconSwap, MenuMorphIcon, SortArrowIcon } from '@/components/ui/MorphIcon';
 import { NumberCounter } from '@/components/ui/NumberCounter';
+import { Pagination } from '@/components/ui/Pagination';
 import { SlidePanels } from '@/components/ui/SlidePanels';
 import { Tabs } from '@/components/ui/Tabs';
 import { formatMoney } from '@/lib/format';
+import { usePages } from '@/lib/hooks/usePages';
 import { spring } from '@/lib/motion';
 
 /**
@@ -45,7 +51,7 @@ export function UiKitView() {
         title="UI kit"
         description="Every interaction pattern in one place. Colours and fonts are placeholders until the theme is final."
       />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <ButtonsDemo />
         <MagneticDemo />
         <TabsDemo />
@@ -56,6 +62,8 @@ export function UiKitView() {
         <UndoDemo />
         <OverlayDemo />
         <KpiDemo />
+        <ChartDemo />
+        <PaginationDemo />
       </div>
     </>
   );
@@ -64,7 +72,7 @@ export function UiKitView() {
 function Demo({ title, note, children, wide = false }) {
   return (
     <section className={`rounded-lg border border-border bg-surface p-4 shadow-card sm:p-5 ${wide ? 'lg:col-span-2' : ''}`}>
-      <h2 className="font-medium text-fg">{title}</h2>
+      <h2 className="text-section text-fg">{title}</h2>
       {note && <p className="mt-0.5 mb-4 text-meta text-muted">{note}</p>}
       {children}
     </section>
@@ -83,7 +91,7 @@ function ButtonsDemo() {
         <Button variant="ghost">Ghost</Button>
         <Button loading>Saving</Button>
       </div>
-      <h3 className="mt-5 mb-2 text-meta font-medium text-muted">Expanding on hover (labels show on focus too)</h3>
+      <h3 className="mt-5 mb-2 text-h6 text-muted">Expanding on hover (labels show on focus too)</h3>
       <div className="flex flex-wrap gap-2">
         <ExpandingButton icon={Pencil} label="Edit" />
         <ExpandingButton icon={Download} label="Export CSV" />
@@ -113,15 +121,24 @@ const DEMO_TABS = [
   { value: 'three', label: 'Notes' },
 ];
 
+const DEMO_STATUSES = [
+  { value: 'ALL', label: 'All statuses', count: 30 },
+  { value: 'ACTIVE', label: 'Active', count: 22, tone: 'success' },
+  { value: 'PENDING', label: 'Pending', count: 5, tone: 'warning' },
+  { value: 'SUSPENDED', label: 'Suspended', count: 3, tone: 'danger' },
+];
+
 function TabsDemo() {
   const [pill, setPill] = useState('one');
   const [line, setLine] = useState('one');
+  const [status, setStatus] = useState('ALL');
   const index = DEMO_TABS.findIndex((t) => t.value === line);
   return (
     <Demo title="Tab indicator slider + directional slide" note="Content enters from the side you are moving towards.">
       <div className="flex flex-col gap-4">
         <Tabs tabs={DEMO_TABS} value={pill} onChange={setPill} ariaLabel="Pill tabs demo" />
         <Tabs tabs={DEMO_TABS} value={line} onChange={setLine} variant="underline" ariaLabel="Underline tabs demo" fullWidth />
+        <Tabs tabs={DEMO_STATUSES} value={status} onChange={setStatus} variant="underline" ariaLabel="Status tabs demo" fullWidth />
         <SlidePanels index={index} panelKey={line}>
           <div className="rounded-md bg-surface-2 p-4 text-body text-fg">
             Panel {index + 1}: {DEMO_TABS[index].label}
@@ -133,16 +150,16 @@ function TabsDemo() {
 }
 
 const KPI_DEMO_CARDS = [
-  { id: 'accent', label: 'Accent', tone: 'accent', value: (d) => d.total, caption: () => 'Lead figure, yellow tint' },
+  { id: 'highlight', label: 'Highlight', tone: 'highlight', value: (d) => d.total, caption: () => 'Last 30 days', href: '/ui-kit' },
+  { id: 'spark', label: 'With a trend', value: (d) => d.active, caption: () => 'Last 30 days', spark: () => [2, 4, 3, 6, 5, 8, 7, 11] },
   { id: 'filter', label: 'Toggle filter', value: (d) => d.active, caption: () => 'Press to select', captionTone: 'success' },
   { id: 'missing', label: 'No data yet', value: () => null },
   {
-    id: 'signature',
-    label: 'Signature',
-    tone: 'signature',
+    id: 'money',
+    label: 'Money',
     value: (d) => d.value,
     format: formatMoney,
-    badge: () => ({ text: 'Black card', tone: 'primary' }),
+    badge: () => ({ text: 'Badge', tone: 'info' }),
     caption: () => 'Money arrives as a decimal string',
   },
   { id: 'extra-1', label: 'Hidden at first', value: (d) => d.active, caption: () => 'Behind the toggle' },
@@ -165,19 +182,50 @@ function KpiDemo() {
   );
 }
 
+const DEMO_POINTS = [12, 18, 9, 22, 27, 14, 0, 19, 31, 24, 28, 16].map((value, i) => ({ label: `${i + 1} Dec`, value }));
+const COMPACT_DEMO_CARDS = [
+  { id: 'a', label: 'Orders', icon: ShoppingCart, value: () => 22, caption: () => '12 awaiting dispatch' },
+  { id: 'b', label: 'Baskets', icon: ShoppingBasket, iconTone: 'info', value: () => 12, caption: () => '£4,219.40 live value' },
+  { id: 'c', label: 'Low stock', icon: PackageMinus, iconTone: 'warning', value: () => 4, caption: () => '1 out of stock', captionTone: 'danger' },
+];
+
+function ChartDemo() {
+  return (
+    <Demo wide title="Charts" note="Select a point to keep its figure; arrow keys move between points.">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <SeriesChart points={DEMO_POINTS} caption="Column chart demo" />
+        <SeriesChart type="line" points={[...DEMO_POINTS, { label: '13 Dec', value: -6 }]} caption="Line chart demo, with a negative day" />
+      </div>
+    </Demo>
+  );
+}
+
+function PaginationDemo() {
+  const { rows, pagination } = usePages(DEMO_ROWS);
+  return (
+    <Demo wide title="Compact cards and page numbers" note="Phones show the arrows and “Page 2 of 12”.">
+      <KpiGrid compact label="Compact KPI demo" cards={COMPACT_DEMO_CARDS} data={{}} />
+      <p className="text-body text-fg">Rows {rows[0]} to {rows.at(-1)}</p>
+      <Pagination {...pagination} label="Demo" />
+    </Demo>
+  );
+}
+
+const DEMO_ROWS = Array.from({ length: 118 }, (_, i) => i + 1);
+
 function CounterDemo() {
   const [value, setValue] = useState(1284);
   const [money, setMoney] = useState('48210.50');
   return (
     <Demo title="Number counter" note="Counts from the previous value. Screen readers get the final value only.">
-      <div className="mb-4 grid grid-cols-2 gap-3">
+      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="rounded-md bg-surface-2 p-3">
           <p className="text-meta text-muted">Orders</p>
-          <NumberCounter value={value} className="font-numeric text-h3 font-medium tabular-nums" />
+          <NumberCounter value={value} className="font-display text-figure tabular-nums" />
         </div>
         <div className="rounded-md bg-surface-2 p-3">
           <p className="text-meta text-muted">Revenue</p>
-          <NumberCounter value={money} format={formatMoney} className="font-numeric text-h3 font-medium tabular-nums" />
+          <NumberCounter value={money} format={formatMoney} className="font-display text-figure tabular-nums" />
         </div>
       </div>
       <Button
@@ -248,7 +296,7 @@ function ExpandingCardDemo() {
             key={title}
             summary={
               <div className="flex items-center justify-between gap-2">
-                <span className="text-body font-medium">{title}</span>
+                <span className="text-body font-semibold">{title}</span>
                 <Badge tone="primary">Processing</Badge>
               </div>
             }

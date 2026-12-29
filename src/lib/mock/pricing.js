@@ -18,6 +18,7 @@ export const priceLists = [
   { id: mockId('0801', 3), name: 'Contractor gold', kind: 'CUSTOM', description: 'High-volume electrical contractors.', isActive: true },
   { id: mockId('0801', 4), name: 'Housing association framework', kind: 'CUSTOM', description: 'Framework agreement prices.', isActive: true },
   { id: mockId('0801', 5), name: 'Legacy 2025 cable list', kind: 'CUSTOM', description: 'Kept for reference.', isActive: false },
+  { id: mockId('0801', 6), name: 'Autumn trade counter offers', kind: 'CUSTOM', description: 'Counter prices for the autumn; no group uses it now.', isActive: true },
 ];
 
 /** Prices per list: { listId, productId, minQuantity, unitPrice }. */
@@ -75,7 +76,7 @@ export const promotions = [
   groupIds: audience === 'GROUPS' ? [customerGroups[0].id] : [],
   appliesToAllProducts: i % 2 === 0,
   // API shape { kind, id, exclude }; `name` is mock-only so the preview can match a category.
-  targets: i % 2 === 0 ? [] : [{ kind: 'CATEGORY', id: mockId('0806', i + 1), name: s.pick(['Cable', 'Lighting', 'Circuit protection']), exclude: false }],
+  targets: i % 2 === 0 ? [] : [{ kind: 'CATEGORY', id: mockId('0806', i + 1), name: s.pick(['Cables & Wiring', 'Lighting', 'Circuit Protection']), exclude: false }],
   minQuantity: scope === 'LINE' ? 1 : null,
   minSubtotal: scope === 'BASKET' ? '300.00' : null,
   maxDiscountAmount: null,

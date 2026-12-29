@@ -213,7 +213,15 @@ function ImportReview({ importId }) {
     });
   }
 
+  const skipping = data.invalidCount ? `${formatInteger(data.invalidCount)} ${data.invalidCount === 1 ? 'row' : 'rows'} with problems` : null;
+
   const CONFIRMS = {
+    ALL_VALID: {
+      title: `Upload ${formatInteger(progress.pending)} products?`,
+      description: `${formatInteger(progress.pendingCreates)} new products are created and ${formatInteger(progress.pendingUpdates)} are updated with the values in the file.${skipping ? ` The ${skipping} are left out; fix them in the file and upload it again.` : ''}`,
+      button: 'Upload products',
+      run: () => decideAll('APPROVE'),
+    },
     CREATE: {
       title: `Create ${formatInteger(progress.pendingCreates)} products?`,
       description: 'Each new row becomes a product with the values in the file. Rows that fail (for example a SKU that now exists) are listed afterwards.',
@@ -248,7 +256,7 @@ function ImportReview({ importId }) {
       <BackLink />
       <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1 basis-64">
-          <h1 className="flex flex-wrap items-center gap-2 font-display text-title font-medium tracking-[-0.3px] text-fg">
+          <h1 className="flex flex-wrap items-center gap-2 font-display text-title tracking-[-0.3px] text-fg">
             <span className="min-w-0 break-all">{data.fileName}</span>
             <StatusBadge status={data.status} />
           </h1>
@@ -269,7 +277,7 @@ function ImportReview({ importId }) {
         <Stat label="New products" value={data.createCount} hint={`${formatInteger(progress.pendingCreates)} waiting`} />
         <Stat label="Updates" value={data.updateCount} hint={`${formatInteger(progress.pendingUpdates)} waiting`} />
         <Stat label="Unchanged" value={data.unchangedCount} hint="Nothing to apply" />
-        <Stat label="With problems" value={data.invalidCount} hint="Fix and upload again" tone={data.invalidCount ? 'danger' : undefined} />
+        <Stat label="With problems" value={data.invalidCount} hint={data.invalidCount ? 'Left out of the upload' : 'None'} tone={data.invalidCount ? 'danger' : undefined} />
       </dl>
 
       <Progress progress={progress} />
@@ -278,24 +286,30 @@ function ImportReview({ importId }) {
         <p className="mb-4 flex gap-2 rounded-md border border-warning/40 bg-warning-soft px-3 py-2.5 text-body text-fg">
           <AlertTriangle aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" />
           <span>
-            These columns were not recognised and were ignored: <span className="font-medium">{data.ignoredColumns.join(', ')}</span>.
+            These columns were not recognised and were ignored: <span className="font-semibold">{data.ignoredColumns.join(', ')}</span>.
           </span>
         </p>
       )}
 
       {open && canApprove && progress.pending > 0 && (
         <section aria-label="Decide waiting rows" className="mb-5 rounded-lg border border-border bg-surface p-4 shadow-card">
-          <h2 className="text-h5 font-medium text-fg">Decide the waiting rows</h2>
-          <p className="mt-1 text-caption text-muted">Check the rows below first. Approving writes the values to the catalogue straight away.</p>
+          <h2 className="text-section text-fg">Upload the products</h2>
+          <p className="mt-1 text-caption text-muted">
+            Check the rows below first. Uploading writes the values to the catalogue straight away.
+            {skipping && ` The ${skipping} are left out, so they do not hold up the rest.`}
+          </p>
           <div className="mt-3 flex flex-wrap gap-2">
-            {progress.pendingCreates > 0 && (
-              <Button size="sm" icon={Check} loading={busy === 'CREATE'} disabled={Boolean(busy)} onClick={() => setConfirm('CREATE')}>
-                Approve all new ({formatInteger(progress.pendingCreates)})
+            <Button size="sm" icon={Check} loading={busy === 'APPROVE'} disabled={Boolean(busy)} onClick={() => setConfirm('ALL_VALID')}>
+              {skipping ? 'Upload all except problems' : 'Upload all'} ({formatInteger(progress.pending)})
+            </Button>
+            {progress.pendingCreates > 0 && progress.pendingUpdates > 0 && (
+              <Button size="sm" variant="secondary" icon={Check} loading={busy === 'CREATE'} disabled={Boolean(busy)} onClick={() => setConfirm('CREATE')}>
+                Only new ({formatInteger(progress.pendingCreates)})
               </Button>
             )}
-            {progress.pendingUpdates > 0 && (
-              <Button size="sm" icon={Check} loading={busy === 'UPDATE'} disabled={Boolean(busy)} onClick={() => setConfirm('UPDATE')}>
-                Approve all updates ({formatInteger(progress.pendingUpdates)})
+            {progress.pendingCreates > 0 && progress.pendingUpdates > 0 && (
+              <Button size="sm" variant="secondary" icon={Check} loading={busy === 'UPDATE'} disabled={Boolean(busy)} onClick={() => setConfirm('UPDATE')}>
+                Only updates ({formatInteger(progress.pendingUpdates)})
               </Button>
             )}
             <Button size="sm" variant="secondary" icon={X} loading={busy === 'REJECT'} disabled={Boolean(busy)} onClick={() => setConfirm('REJECT_REST')}>
@@ -308,7 +322,7 @@ function ImportReview({ importId }) {
       {failures.length > 0 && (
         <section aria-label="Rows that could not be applied" className="mb-5 rounded-lg border border-danger/40 bg-danger-soft p-4">
           <div className="flex items-start justify-between gap-2">
-            <h2 className="text-body font-medium text-fg">
+            <h2 className="text-section text-fg">
               {formatInteger(failures.length)} {failures.length === 1 ? 'row' : 'rows'} could not be applied
             </h2>
             <button
@@ -403,7 +417,7 @@ function Stat({ label, value, hint, tone }) {
   return (
     <div className="rounded-lg border border-border bg-surface p-3 shadow-card">
       <dt className="text-meta text-muted">{label}</dt>
-      <dd className={cn('mt-0.5 text-h3 font-medium tabular-nums', tone === 'danger' ? 'text-danger' : 'text-fg')}>{formatInteger(value)}</dd>
+      <dd className={cn('mt-0.5 font-display text-figure tabular-nums', tone === 'danger' ? 'text-danger' : 'text-fg')}>{formatInteger(value)}</dd>
       <dd className="text-meta text-subtle">{hint}</dd>
     </div>
   );
@@ -470,8 +484,8 @@ function ImportRow({ row, selectable, selected, onToggle }) {
           {row.state !== 'NOT_APPLICABLE' && <StatusBadge status={row.state} label={STATE_LABELS[row.state]} />}
           {row.productId && (row.state === 'APPROVED' || row.action === 'UPDATE' || row.action === 'UNCHANGED') && (
             <Link
-              href={`/products/edit?id=${row.productId}`}
-              className="-my-3 ml-auto inline-flex h-11 items-center gap-1 rounded-md px-2 text-meta text-primary-ink hover:underline"
+              href={`/products/view?id=${row.productId}`}
+              className="-my-3 ml-auto inline-flex h-11 items-center gap-1 rounded-md px-2 text-meta text-link hover:underline"
             >
               Product
               <ExternalLink aria-hidden className="size-3.5" />
@@ -480,7 +494,7 @@ function ImportRow({ row, selectable, selected, onToggle }) {
         </div>
 
         {row.changes.length > 0 && (
-          <dl className="mt-2 grid gap-x-4 gap-y-1.5 text-body sm:grid-cols-[minmax(8rem,max-content)_1fr]">
+          <dl className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1.5 text-body sm:grid-cols-[minmax(8rem,max-content)_1fr]">
             {row.changes.map((c) => (
               <div key={c.field} className="contents">
                 <dt className="text-muted">{c.label}</dt>
@@ -502,7 +516,7 @@ function ImportRow({ row, selectable, selected, onToggle }) {
           <ul className="mt-2 flex flex-col gap-1 text-body text-danger">
             {row.errors.map((e, i) => (
               <li key={`${e.column}-${i}`}>
-                <span className="font-medium">{e.column}:</span> {e.message}
+                <span className="font-semibold">{e.column}:</span> {e.message}
               </li>
             ))}
           </ul>
@@ -535,7 +549,7 @@ function SelectionBar({ count, busy, onApprove, onReject, onClear }) {
           aria-label="Selected rows"
         >
           <div className="flex items-center gap-2">
-            <p className="shrink-0 pl-2 text-body font-medium text-fg">{count} selected</p>
+            <p className="shrink-0 pl-2 text-body font-semibold text-fg">{count} selected</p>
             <div className="flex flex-1 justify-end gap-1.5">
               <Button size="sm" icon={Check} loading={busy === 'selected-APPROVE'} disabled={Boolean(busy)} onClick={onApprove}>
                 Approve

@@ -6,12 +6,13 @@ drop. It talks to [BBEW-Backend](../BBEW-Backend) over its versioned REST API.
 
 Mobile first: every screen is designed for a phone, then scales up to tablet and desktop.
 
-> **Status (17 Dec 2026).** Wired to the real API: sign-in and sessions, password
+> **Status (25 Dec 2026).** Wired to the real API: sign-in and sessions, password
 > change/reset, staff invitations, permission-based menus, **Customers**, **Trade
 > applications**, **Staff**, **Roles & permissions** and the **catalogue** (Products,
-> Categories, Catalogue setup, Imports). Orders, the approval queue and the dashboard
-> still run on mock data until their backend modules exist (Phases 5–7). The layout follows the Stitch designs in `docs/designs/`; colours and
-> fonts follow the client's style guide (see [docs/design-system.md](docs/design-system.md)).
+> Categories, Catalogue setup, Imports), **Orders**, **Quotations**, **Inventory**, **Pricing**,
+> **Payments**, **Refunds**, **Invoices** and **Credit notes**. The approval queue, the dashboard,
+> content, support and reports still run on mock data. The layout follows the Stitch designs in `docs/designs/`; colours and
+> fonts follow the client's admin review (see [docs/design-system.md](docs/design-system.md)).
 
 ## Quick start
 
@@ -72,17 +73,19 @@ forgotten variable can never ship mock sign-in.
 | `/accept-invitation`  | Invited staff set their first password (`?token=`)      | **Live now**       |
 | `/settings`           | Profile and your access, password, sign out everywhere, API info | **Live now** |
 | `/dashboard`          | KPIs, orders trend, work queues, recent orders          | Phase 7 reporting  |
-| `/orders`             | Orders by status, expandable details                    | Phase 5            |
+| `/orders`             | Orders by status, expandable details                    | Live (ADR 0011)    |
+| `/payments`, `/refunds` | Payments, reconciliation, refunds                     | Live (ADR 0015)    |
+| `/invoices`, `/credit-notes` | VAT documents, PDF, email, export                | Live (ADR 0015)    |
 | `/products`           | Products: search, filters, bulk edits, CSV export, delete drafts | **Live now** |
 | `/products/new`, `/products/edit?id=` | Product editor: details, specifications, visibility, images, documents, links, publish | **Live now** |
 | `/categories`         | Category tree (3 levels) and each category's specifications | **Live now** |
-| `/catalogue-setup`    | Brands, tags, specifications and restricted ranges      | **Live now**       |
+| `/catalogue-setup`    | Brands, tags (with colours) and specifications           | **Live now**       |
 | `/imports`, `/imports/review?id=` | CSV product imports with row review, and searches with no results | **Live now** |
 | `/customers`          | Accounts: search, filters, members, addresses, status and Trade access changes | **Live now** |
 | `/trade-applications` | Review board: decisions, documents, internal notes     | **Live now**       |
-| `/staff`              | Staff list, invitations, granting and removing roles    | **Live now**       |
+| `/staff`              | Staff list, adding staff, passwords, roles               | **Live now**       |
 | `/roles`              | Roles and their permissions                             | **Live now**       |
-| `/approvals`          | Approval queue, drag to prioritise, approve/reject      | Phase 7            |
+| `/approvals`          | Sub-admins' changes: approve or reject, also in bulk     | Phase 7            |
 | `/ui-kit`             | Living reference of every interaction pattern           | none               |
 
 ## Documentation

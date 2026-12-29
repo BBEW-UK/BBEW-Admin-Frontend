@@ -13,7 +13,7 @@ export function Panel({ title, description, actions, flush = false, className, b
       {(title || actions) && (
         <header className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 border-b border-border px-4 py-3 sm:px-5">
           <div className="min-w-0 flex-1">
-            {title && <h2 className="font-sans text-h5 font-medium text-fg">{title}</h2>}
+            {title && <h2 className="text-section text-fg">{title}</h2>}
             {description && <p className="mt-0.5 text-caption text-muted">{description}</p>}
           </div>
           {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
@@ -44,7 +44,10 @@ export function DefinitionList({ items, columns = 2, className }) {
 
 /**
  * Vertical timeline (order lifecycle, activity history, refund progress).
- * state: 'done' (tick), 'current' (filled dot), 'upcoming' (hollow dot).
+ * state: 'done' (tick), 'current' (large yellow marker with a pulsing, expanding ring and a
+ * "Current" tag; client review 24/12/2026), 'upcoming' (hollow dot). Markers sit in a
+ * 32px column so the connecting line stays centred whatever their size. The animation is
+ * motion-safe only, so reduced-motion users see the static marker.
  * @param {{ items: Array<{ id?: string, label: React.ReactNode, detail?: React.ReactNode,
  *   meta?: React.ReactNode, state?: 'done' | 'current' | 'upcoming' }>, label: string }} props
  */
@@ -53,26 +56,37 @@ export function Timeline({ items, label, className }) {
     <ol aria-label={label} className={cn('flex flex-col', className)}>
       {items.map((item, i) => {
         const state = item.state ?? 'done';
+        const current = state === 'current';
         const last = i === items.length - 1;
         return (
-          <li key={item.id ?? i} className="relative flex gap-3 pb-4 last:pb-0">
-            {!last && <span aria-hidden className="absolute top-6 bottom-0 left-[11px] w-px bg-border" />}
-            <span
-              aria-hidden
-              className={cn(
-                'relative mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border',
-                state === 'done' && 'border-success bg-success-soft text-success',
-                state === 'current' && 'border-primary-ink bg-primary-soft',
-                state === 'upcoming' && 'border-border-strong bg-surface',
+          <li key={item.id ?? i} className={cn('relative flex gap-3', last ? 'pb-0' : current ? 'pb-5' : 'pb-4')}>
+            {!last && <span aria-hidden className="absolute top-8 bottom-0 left-[15.5px] w-px bg-border" />}
+            <span aria-hidden className="relative grid w-8 shrink-0 justify-items-center">
+              {current ? (
+                <span className="relative grid size-8 place-items-center">
+                  <span className="absolute inset-0 rounded-full bg-primary motion-safe:animate-stage-ring" />
+                  <span className="relative grid size-8 place-items-center rounded-full border-2 border-primary-fg/10 bg-primary motion-safe:animate-stage-pulse">
+                    <span className="size-2.5 rounded-full bg-primary-fg" />
+                  </span>
+                </span>
+              ) : (
+                <span
+                  className={cn(
+                    'mt-0.5 grid size-6 place-items-center rounded-full border',
+                    state === 'done' && 'border-success bg-success-soft text-success',
+                    state === 'upcoming' && 'border-border-strong bg-surface',
+                  )}
+                >
+                  {state === 'done' && <Check className="size-3.5" strokeWidth={2.6} />}
+                </span>
               )}
-            >
-              {state === 'done' && <Check className="size-3.5" strokeWidth={2.6} />}
-              {state === 'current' && <span className="size-2 rounded-full bg-primary-ink" />}
             </span>
-            <div className="min-w-0 flex-1">
-              <p className={cn('text-caption', state === 'upcoming' ? 'text-muted' : 'text-fg')}>
+            <div className={cn('min-w-0 flex-1', current && 'pt-1')}>
+              <p className={cn(current ? 'flex flex-wrap items-center gap-2 text-h5 text-fg' : 'text-caption', state === 'upcoming' ? 'text-muted' : 'text-fg')}>
                 {item.label}
-                {state === 'current' && <span className="sr-only"> (current)</span>}
+                {current && (
+                  <span className="rounded-full bg-primary px-2 text-meta font-semibold text-primary-fg">Current</span>
+                )}
               </p>
               {item.detail && <p className="mt-0.5 text-caption text-muted">{item.detail}</p>}
               {item.meta && <p className="mt-0.5 text-meta text-subtle">{item.meta}</p>}
@@ -92,9 +106,9 @@ export function TotalsList({ rows, className }) {
   return (
     <dl className={cn('grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 text-body', className)}>
       {rows.map((row, i) => (
-        <div key={i} className={cn('contents', row.emphasis && '[&>*]:border-t [&>*]:border-border [&>*]:pt-2 [&>*]:text-body [&>*]:font-medium')}>
-          <dt className={cn(row.emphasis ? 'text-fg' : 'text-muted')}>{row.label}</dt>
-          <dd className={cn('text-right tabular-nums text-fg', row.tone === 'danger' && 'text-danger', row.tone === 'success' && 'text-success')}>{row.value}</dd>
+        <div key={i} className={cn('contents', row.emphasis && 'items-baseline [&>*]:border-t [&>*]:border-border [&>*]:pt-2')}>
+          <dt className={cn(row.emphasis ? 'text-h5 text-fg' : 'text-muted')}>{row.label}</dt>
+          <dd className={cn('text-right tabular-nums text-fg', row.emphasis ? 'font-display text-section' : 'font-semibold', row.tone === 'danger' && 'text-danger', row.tone === 'success' && 'text-success')}>{row.value}</dd>
         </div>
       ))}
     </dl>
@@ -114,7 +128,7 @@ export function Stepper({ steps, current, label, onStep, className }) {
           <>
             <span
               className={cn(
-                'grid size-7 shrink-0 place-items-center rounded-full border text-meta font-medium',
+                'grid size-7 shrink-0 place-items-center rounded-full border text-meta font-semibold',
                 state === 'done' && 'border-success bg-success-soft text-success',
                 state === 'current' && 'border-fg bg-fg text-bg',
                 state === 'upcoming' && 'border-border-strong text-muted',

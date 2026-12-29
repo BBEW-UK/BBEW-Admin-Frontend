@@ -1,4 +1,4 @@
-import { ApiNotAvailableError } from '@/lib/api/errors';
+import { ApiNotAvailableError, errorMessage } from '@/lib/api/errors';
 import { IS_MOCK } from '@/lib/config';
 
 /**
@@ -23,6 +23,26 @@ export function defineService({ module, phase, mock, live }) {
       },
     },
   );
+}
+
+/**
+ * Runs one change per id, one after another, so a refusal never stops the rest. Used for
+ * bulk actions the API has no single request for.
+ * @param {string[]} ids @param {(id: string) => Promise<unknown>} change
+ * @returns {Promise<{ updated: string[], failed: Array<{ id: string, message: string }> }>}
+ */
+export async function eachOf(ids, change) {
+  const updated = [];
+  const failed = [];
+  for (const id of ids) {
+    try {
+      await change(id);
+      updated.push(id);
+    } catch (error) {
+      failed.push({ id, message: errorMessage(error) });
+    }
+  }
+  return { updated, failed };
 }
 
 /** Deep copy so callers cannot mutate the mock store by accident. */

@@ -72,9 +72,9 @@ function GuestForm({ guest: g }) {
         meta={<p className="text-caption text-muted">Update permitted contact information without changing historical orders or issued invoices.</p>}
         actions={<ExportButton noun="guests" fileName="bbew-guests.csv" load={() => guestsService.list()} groups={guestExportGroups} label="Export guests" />}
       />
-      <div className="grid items-start gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
         <Panel title={`${g.name} · ${g.code}`} actions={<Badge tone="neutral">Unregistered</Badge>} className="lg:col-span-2">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {FIELDS.map((f) => (
               <TextField key={f.key} label={f.label} type={f.type} value={form[f.key]} onChange={(e) => setForm((v) => ({ ...v, [f.key]: e.target.value }))} className={f.key === 'line1' ? 'sm:col-span-2' : undefined} />
             ))}

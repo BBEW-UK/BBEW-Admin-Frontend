@@ -5,7 +5,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { cn } from '@/lib/cn';
 
 /**
- * Native checkbox with a 44px tap area. Without `label` it needs an `aria-label`.
+ * Native checkbox, drawn by the `checkbox` class in globals.css (6px corners), with a 44px tap area. Without `label` it needs an `aria-label`.
  * `indeterminate` shows the mixed state (e.g. "some rows selected").
  *
  * @param {{ label?: React.ReactNode, description?: React.ReactNode, indeterminate?: boolean,
@@ -28,7 +28,7 @@ export const Checkbox = forwardRef(function Checkbox(
       type="checkbox"
       checked={checked}
       disabled={disabled}
-      className={cn('size-4 shrink-0 cursor-pointer accent-fg disabled:cursor-not-allowed', label && 'mt-0.5')}
+      className={cn('checkbox', label && 'mt-px')}
       {...props}
     />
   );
@@ -49,7 +49,7 @@ export const Checkbox = forwardRef(function Checkbox(
     >
       {input}
       <span className="min-w-0">
-        <span className="block font-medium text-fg">{label}</span>
+        <span className="block font-semibold text-fg">{label}</span>
         {description && <span className="mt-0.5 block text-meta text-muted">{description}</span>}
       </span>
     </label>

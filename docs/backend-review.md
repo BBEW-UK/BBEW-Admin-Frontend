@@ -113,12 +113,12 @@ with an `Origin` header, so the admin web app never uses them.
 | Staff profile and disabling | The API has no endpoints to edit a staff user's name or disable them; the Staff screen offers roles only |
 | Admin MFA method | Login flow needs an MFA step once chosen |
 | Email provider | Password reset emails are only logged in dev |
-| List pagination format | Settled for live modules: `meta: { limit, nextCursor }`, `limit` 1–100 (default 25). No totals, so columns and lists show what is loaded and offer **Load more** |
-| **Summary endpoints (requested)** | Every screen has a KPI row (ADR 0010). Products, customer accounts, Trade applications and imports are paged without totals, so in live mode their cards show "—". Requested: `GET /admin/catalogue/products/summary` (counts by status and visibility, uncategorised), `GET /admin/customer-accounts/summary` (total, by status, new in 30 days, suspended in 30 days), `GET /admin/trade-applications/summary` (by status, submitted in 7 days) and `GET /admin/catalogue/imports/summary` (jobs, approved creates and updates, failed rows, in review, last upload). Counts only; money totals belong to the reporting phase |
+| List pagination format | Settled for live modules: `meta: { limit, nextCursor }`, `limit` 1–100 (default 25). No totals, so columns and lists show what is loaded and fetch the rest as later pages are opened |
+| **Summary endpoints** | Every screen has a KPI row (ADR 0010). Built for all but 15 cards: see [KPI summary endpoints](#kpi-summary-endpoints) |
 | Module contracts | Mock shapes must be reconciled with real OpenAPI schemas as modules ship |
 | Download file names | CORS exposes no response headers, so the panel can't read `Content-Disposition` and names CSV downloads itself. Exposing it (`Access-Control-Expose-Headers`) would let the server's names through |
 | Media URLs are relative | Catalogue responses give `/api/v1/media/…` paths (default `MEDIA_PUBLIC_BASE_URL`); the panel prefixes the API host. With S3 or a CDN they become absolute and pass through unchanged |
-| Catalogue has no prices, stock or variants | Product screens leave them out until the pricing and inventory phases (open question 17) |
+| Catalogue has no prices, stock or variants | The client review (ADR 0016) shows stock and price on the product list. Requested on each `GET /admin/catalogue/products` row: `stock: { onHand, status }` and the retail `priceIncVat`. The details page would also use VAT-inclusive prices and the pack size on `GET /admin/pricing/products/:id`. Today they would take one stock and one pricing call per product, so live mode hides the two columns; mock mode shows samples |
 | Image sizes | Images are stored as uploaded (no thumbnails yet), so list thumbnails load full images |
 
 ## Found while building the mock screens (Dec 2026)
@@ -131,17 +131,65 @@ shapes the screens expect; reconcile them with Swagger when each API lands.
 | ------ | ----------------------- |
 | Customers (28, 38) | Admin create and edit for Retail and Trade accounts (owner name, phone, company details, internal notes; the owner sets a password from an email), and a CSV export of the filtered list. Live mode currently says "not available". |
 | Customer 360 (26, 36) | Live mode reads order and quote counts and recent orders. Still needed: spend, average order, outstanding and overdue balance (invoices), open returns and tickets — ideally one summary per account. |
+| Customers list (client admin review, 26 Dec 2026) | On each `GET /admin/customer-accounts` row: an account number (searchable with `q`), the number of orders and total spend inc VAT, both without cancelled orders. Also counts by account type and status for the tabs. |
 | Pricing (27, 37) | Live (ADR 0011). Needed: a list of accounts with personal pricing (own list, group or agreed prices) for design 27, which says "not available" live; summary counts (accounts with pricing, agreed prices, quantity breaks, coupons); VAT-inclusive list prices, or the VAT rate, on price list rows; names on promotion targets. |
 | Support (175–224) | Whole module: tickets, SLA, agents, categories, templates, settings, feedback, notifications. SLA should be counted in UK business hours; the mock counts wall-clock minutes. |
 | Blogs and news (115–119) | Whole module, including revisions, approval (no self-approval), scheduling, featured slots, 301 redirects on slug changes and publication failures. |
 | CMS (108–114) | Whole module: homepage sections, banners, static pages, contact details, header and footer menus, policies with versions. |
 | Governance (86, 88–93) | Access requests, temporary grants (the admin API's role grants already accept `expiresAt`), approval rules, the audit log, sessions and security alerts. MFA status per staff user is not in the API. |
 | Settings (143–152) | Store, business, product, category, VAT and delivery, and notification settings. Document headers (invoices, credit notes) should read company details from here rather than from frontend constants. Delivery zones must agree with the delivery charges orders use. |
-| Inventory (125–131) | Live (ADR 0011). Needed: stock alert records with acknowledgement (alerts are derived from stock status now), category and brand on stock rows (the category chart is empty live), an expected date for incoming stock, adjustment counts for the overview, reserved and quarantine buckets, and whether adjustments above a threshold need approval. |
+| Inventory (125–131) | Live (ADR 0011). Needed: stock alert records with acknowledgement (alerts are derived from stock status now), category, brand and main image on stock rows (the category chart is empty live), an expected date for incoming stock, adjustment counts for the overview, reserved and quarantine buckets, and whether adjustments above a threshold need approval. |
 | Revenue (136–142) | Reporting endpoints; the mock series are samples. |
-| Invoices and documents | BBEW's bank details for invoice footers. |
-| Orders (39–50, 172–173) | Live (ADR 0011). Needed: order value totals and a summary (value, average, by customer type), carrier, tracking number and parcel fields for dispatch (they go into the note now), staff order create and line edits (47, 48), guest checkout and guest orders, payments on orders (Phase 6). |
+| Dashboard "Trading overview" (client admin review, 26 Dec 2026) | A reporting endpoint for today (by hour), 7 days and 30 days (by day), oldest first. Per point: revenue inc VAT (decimal string), orders, new customer accounts and total customer accounts. Per period: total revenue, orders, average order value and new customers. Also the headline totals, orders this week and orders awaiting dispatch. The dashboard reads `dashboardService.trading()`, `overview()` and `queues()`; all are still mock. **Update, 26 Dec 2026:** the backend now documents `GET /admin/dashboard` and `/admin/reports/:name` (its `docs/api/reports.md`). They cover sales per day (ex VAT) and most queue counts, and the panel is not wired to them yet. Still missing: figures inc VAT, today by hour, and customers per day. |
+| Payments, refunds (120–124, 165–166, 170–174) | Live (ADR 0015). Needed: customer name and invoice reference on payment and refund rows (the panel looks them up from orders and invoices); search on payments and a "refunded" filter; a grand total beside the per-provider reconciliation totals; a refund reference number; the exact amount of a partial refund before it is sent; approval and custom amounts if BBEW wants them (open questions 34, 35); staff verification of payments. |
+| Invoices and credit notes (153–156, 167–169) | Live (ADR 0015). Needed: BBEW's company details in the backend settings (they print "[not set]" now) and bank details for footers; value totals for the KPI cards; a chosen recipient and message when emailing again; manual invoices and credit notes if BBEW wants them (open question 36). |
+| Orders (39–50, 172–173) | Live (ADR 0011). Value totals, carrier and tracking number were added on 28 Dec 2026. Needed: a parcel count (it goes into the note now), staff order create and line edits (47, 48), guest checkout and guest orders, the invoice number on list rows. |
 | Quotes (94–101, 157–160) | Live (ADR 0011). Needed: drafts, line discounts as a percentage, discount approval, resending the quote email, staff conversion to an order, an endpoint to extend validity without a new version, and quote value totals. |
 | Baskets (102–107) | Live list of abandoned baskets (ADR 0011). Needed: basket value and lines in the report, a basket detail for staff, recovery emails, active and converted baskets, guest baskets. |
 | Product data (workbook, 20 Dec 2026) | Gap list against the client's product workbook: heading aliases for the wide template, GTIN, packaging and dimensions, multi-value and range specifications, unknown / not-applicable states, value provenance, variant and customer-visible flags, supplier sources, compliance evidence, backorders, hide price, video and URL images. Details in [product-data-dictionary.md](product-data-dictionary.md) and `BBEW-Backend/docs/product-data-dictionary.md`. |
 | Dynamic specifications (ADR 0012) | (1) `DELETE /admin/catalogue/attributes/:id?force=true` that removes the category rules and product values in one transaction (the admin can only remove category rules today, so in-use specifications are blocked). (2) Accept bare specification codes as import headings, and `N/A` as a clear keyword, so files don't need the admin's rewrite. (3) Reject or report two headings that map to the same field per column, not the whole file. (4) Optional: read .xlsx on the server. (5) Optional: column order for the template (a `sortOrder` on attributes). |
+| Change list (ADR 0017): customers and orders | Dormant flag from each account's own order rhythm (average gap + 15%); one status change for several accounts; line edits for staff-created orders. The dormant count was added on 28 Dec 2026; the dormant filter on the list was not. |
+| Change list: catalogue | Tag colour, sponsored flag, product discount, VAT on/off, sub-products limited to one category, and sales figures per product and category (revenue, units, Trade / Retail amounts, returns). |
+| Change list: staff and approvals | Create a staff account with a password, set another person's password, and refuse both to anyone but the Owner. Stop staff resetting their own password by email if only the Owner may change it. Permissions `approvals:VIEW` and `approvals:APPROVE`; refuse sub-admins who set roles, approvals or staff permissions; approve or reject several requests at once. |
+| Change list: marketing | `/admin/marketing` has subscribers and campaigns, but a campaign can't target chosen accounts, and publishing news doesn't email subscribers. |
+| Change list: other | Issue several draft invoices at once, revenue by category and product, delete a custom price list, and collection store address and opening hours. |
+
+## KPI summary endpoints
+
+Built in BBEW-Backend on 28 Dec 2026 with the owner's approval (its ADR 0012,
+`docs/decisions/0012-admin-summaries.md`). Of the 69 cards that had no data, 53 are now filled,
+15 are waiting for a decision and one was removed (Click & Collect: Awaiting customer).
+
+`GET /api/v1/admin/summaries/:name` returns the figures of one screen. The names are
+`customers`, `trade-applications`, `products`, `categories`, `tags`, `imports`, `orders`,
+`quotes`, `baskets`, `invoices`, `credit-notes`, `inventory`, `pricing` and `my-sessions`. Each
+needs only that screen's own `VIEW` permission. Counts are integers and money is a decimal
+string. The panel reads them with `summaryOf(name)` in `src/lib/services/reports.js`; without
+permission the card shows "—".
+
+Basket values go through the price engine, so they are cached for five minutes.
+
+**Features added for eight of the cards**
+
+| Cards | Feature |
+| --- | --- |
+| Catalogue capacity | `CATALOGUE_LISTING_LIMIT` (default 10,000). Shown, not enforced. |
+| Categories: Draft, Archived, Featured | `hiddenReason` (`DRAFT` or `ARCHIVED`) on a hidden category, and `isFeatured`. |
+| Tracking missing | `carrier` and `trackingNumber` on dispatch, or later with `PUT /admin/orders/:id/tracking`. |
+| Baskets: Recovered, Recovered value | The first basket order by the same customer within 7 days of a basket reminder. |
+| Overdue incoming | `expectedOn` for each product on `PUT /admin/inventory/incoming`. |
+
+### Waiting for a decision (15 cards)
+
+These show "—" with "Not available yet" in live mode. See open question 45.
+
+| Cards | Missing in the backend |
+| --- | --- |
+| Guest orders, Guest baskets | Guest checkout. |
+| Quotations: Drafts saved, Awaiting approval | Quote drafts and quote approval (question 25). |
+| Invoices: Outstanding, Overdue | Invoices before payment, on credit terms (question 36). |
+| Credit notes: Applied to balance | An account balance. |
+| Payments: UK BACS settled, Pending verification | Bank transfer payments and staff verification (question 36). |
+| Refunds: To approve, Approved, Rejected | A refund approval step (question 34). |
+| Staff and My account: MFA | Multi-factor sign-in. |
+| Roles: Pending access requests | Access requests. |

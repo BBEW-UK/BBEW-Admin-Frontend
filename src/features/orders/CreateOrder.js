@@ -130,7 +130,7 @@ export function CreateOrder() {
       />
       <Stepper steps={STEPS} current={step} label="Create order steps" onStep={(i) => i < step && setStep(i)} className="mb-5" />
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="flex flex-col gap-4 lg:col-span-2">
           {step === 0 && (
             <Panel title="Step 1 · Select customer">
@@ -154,10 +154,10 @@ export function CreateOrder() {
               )}
               {party && (
                 <div className="mt-4 rounded-md border border-border bg-surface-2 p-4">
-                  <p className="text-body font-medium text-fg">{party.company ?? party.name}</p>
+                  <p className="text-body font-semibold text-fg">{party.company ?? party.name}</p>
                   {party.type === 'TRADE' && <p className="text-meta text-primary-ink">Custom trade pricing active</p>}
                   <p className="mt-1 text-caption text-muted">
-                    {[party.name, accountDiscount ? `${accountDiscount}% account discount` : null, `${party.address.city} ${party.address.postcode}`].filter(Boolean).join(' · ')}
+                    {[party.name, accountDiscount ? `${accountDiscount}% account discount` : null, `${party.address.town} ${party.address.postcode}`].filter(Boolean).join(' · ')}
                   </p>
                 </div>
               )}
@@ -181,7 +181,7 @@ export function CreateOrder() {
               <p className="mb-4 text-caption text-muted">
                 {form.type === 'TRADE' ? `Standard trade price${accountDiscount ? ` + ${accountDiscount}% account discount` : ''} applied automatically.` : 'List prices apply. Regular customers and guests have no account discount.'}
               </p>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <TextField label="Manual order discount (%)" type="number" min={0} max={20} inputMode="decimal" value={form.manualDiscount} onChange={(e) => set({ manualDiscount: e.target.value })} hint="Up to 20%; needs a reason." />
                 <TextField label="Discount reason" value={form.discountReason} onChange={(e) => set({ discountReason: e.target.value })} placeholder="Manual order-level discount reason (if authorised)…" />
               </div>
@@ -190,7 +190,7 @@ export function CreateOrder() {
 
           {step === 3 && (
             <Panel title="Step 4 · Delivery and payment">
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <SelectField label="Delivery" value={form.delivery} onChange={(e) => set({ delivery: e.target.value })} options={DELIVERY_OPTIONS} />
                 <SelectField label="Payment" value={form.paymentMethod} onChange={(e) => set({ paymentMethod: e.target.value })} options={PAYMENT_OPTIONS[form.type]} />
                 <TextField label="Purchase order reference" value={form.poReference} onChange={(e) => set({ poReference: e.target.value })} placeholder="Optional" />
@@ -209,7 +209,7 @@ export function CreateOrder() {
                   { label: 'Delivery', value: delivery.label },
                   { label: 'Payment', value: PAYMENT_OPTIONS[form.type].find((p) => p.value === form.paymentMethod)?.label },
                   { label: 'PO reference', value: form.poReference || '—' },
-                  { label: 'Delivery address', value: [party.address.line1, party.address.city, party.address.postcode].filter(Boolean).join(', '), wide: true },
+                  { label: 'Delivery address', value: [party.address.line1, party.address.town, party.address.postcode].filter(Boolean).join(', '), wide: true },
                 ]}
               />
             </Panel>

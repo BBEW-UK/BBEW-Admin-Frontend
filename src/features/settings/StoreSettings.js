@@ -34,6 +34,7 @@ const LINKS = [
   { href: '/settings/products', label: 'Products' },
   { href: '/settings/categories', label: 'Categories' },
   { href: '/settings/vat-delivery', label: 'VAT and delivery' },
+  { href: '/settings/collection-stores', label: 'Collection stores' },
   { href: '/settings/notifications', label: 'Notifications' },
 ];
 
@@ -108,7 +109,7 @@ export function GeneralSettings() {
       {f.loading ? (
         <ListSkeleton rows={5} />
       ) : (
-        <div className="grid items-start gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
           <Panel title="Website identity" description={`Updated ${formatDateTime(f.form.updatedAt)} by ${f.form.updatedBy}`}>
             <div className="grid gap-4">
               <TextField label="Website name" value={f.form.websiteName} onChange={(e) => f.set({ websiteName: e.target.value })} />
@@ -118,25 +119,13 @@ export function GeneralSettings() {
             </div>
           </Panel>
           <Panel title="Language and region">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <SelectField label="Storefront language" value={f.form.storefrontLanguage} onChange={(e) => f.set({ storefrontLanguage: e.target.value })} options={LANGUAGES} />
               <SelectField label="Admin language" value={f.form.adminLanguage} onChange={(e) => f.set({ adminLanguage: e.target.value })} options={LANGUAGES} />
               <TextField label="Time zone" value={f.form.timeZone} readOnly hint="All dates use UK time" />
               <TextField label="Currency" value="Pound sterling (GBP)" readOnly />
               <TextField label="Date format" value="DD/MM/YYYY" readOnly />
             </div>
-          </Panel>
-          <Panel title="Logos and favicon" className="lg:col-span-2">
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {f.form.assets.map((a) => (
-                <li key={a.id} className="rounded-md border border-dashed border-border-strong p-4">
-                  <p className="text-body text-fg">{a.label}</p>
-                  <p className="text-meta text-muted">{a.size}</p>
-                  <Badge tone={a.file ? 'success' : 'warning'}>{a.file ? 'Uploaded' : 'Not uploaded yet'}</Badge>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-3 text-caption text-muted">Uploads arrive with the media API. BBEW has not supplied the logo files yet.</p>
           </Panel>
         </div>
       )}
@@ -167,9 +156,9 @@ export function BusinessSettings() {
       {f.loading ? (
         <ListSkeleton rows={5} />
       ) : (
-        <div className="grid items-start gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
           <Panel title="Legal identity">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <TextField label="Legal company name" value={f.form.legalName} onChange={(e) => f.set({ legalName: e.target.value })} className="sm:col-span-2" />
               <TextField label="Trading name" value={f.form.tradingName} onChange={(e) => f.set({ tradingName: e.target.value })} />
               <SelectField label="Business type" value={f.form.businessType} onChange={(e) => f.set({ businessType: e.target.value })} options={BUSINESS_TYPES} />
@@ -182,7 +171,7 @@ export function BusinessSettings() {
           </Panel>
           <div className="flex flex-col gap-4">
             <Panel title="VAT registration">
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <SelectField label="VAT status" value={f.form.vatStatus} onChange={(e) => f.set({ vatStatus: e.target.value })} options={VAT_STATUSES} />
                 <TextField label="UK VAT number" value={f.form.vatNumber} onChange={(e) => f.set({ vatNumber: e.target.value })} disabled={f.form.vatStatus !== 'REGISTERED'} />
               </div>
@@ -197,7 +186,7 @@ export function BusinessSettings() {
             </Panel>
             <Panel title="Document header preview" description="Future invoices, quotations and credit notes">
               <div className="rounded-md border border-border bg-surface-2 p-4 font-document text-body text-fg">
-                <p className="text-body font-medium">{f.form.legalName}</p>
+                <p className="text-body font-semibold">{f.form.legalName}</p>
                 <p className="text-muted">
                   {f.form.registeredAddress}, {f.form.postcode}, {f.form.country}
                 </p>
@@ -232,9 +221,9 @@ export function ContactSettings() {
 
 const SUB_ADMIN_CARDS = [
   { id: 'total', label: 'Staff users', value: (d) => d.length },
-  { id: 'active', label: 'Active', tone: 'accent', value: (d) => d.filter((p) => !p.suspended && !p.invitationPending).length },
-  { id: 'invited', label: 'Invitation pending', value: (d) => d.filter((p) => p.invitationPending).length },
-  { id: 'mfa', label: 'Two-step sign-in set up', tone: 'signature', value: (d) => d.filter((p) => p.mfa === 'ENABLED').length, caption: (d) => `${d.filter((p) => p.mfa !== 'ENABLED').length} still to set up` },
+  { id: 'active', label: 'Active', value: (d) => d.filter((p) => !p.suspended).length },
+  { id: 'suspended', label: 'Suspended', value: (d) => d.filter((p) => p.suspended).length },
+  { id: 'mfa', label: 'Two-step sign-in set up', value: (d) => d.filter((p) => p.mfa === 'ENABLED').length, caption: (d) => `${d.filter((p) => p.mfa !== 'ENABLED').length} still to set up` },
 ];
 
 /** Sub-admin settings, design 147: a summary of staff access with links to manage it. */
@@ -249,14 +238,9 @@ export function SubAdminSettings() {
         title="Sub-admins"
         description="Everyone with admin access. The last active owner can never be suspended or lose the owner role."
         actions={
-          <>
-            <Button variant="secondary" href="/roles">
-              Roles
-            </Button>
-            <Button icon={Plus} href="/staff">
-              Invite or assign
-            </Button>
-          </>
+          <Button variant="secondary" href="/roles">
+            Roles
+          </Button>
         }
       />
       <KpiGrid label="Sub-admin summary" cards={SUB_ADMIN_CARDS} data={list.data} className="mb-5" />
@@ -269,7 +253,7 @@ export function SubAdminSettings() {
         columns={[
           { key: 'name', header: 'Administrator', primary: true, cell: (p) => <Stacked main={p.name} detail={p.email} /> },
           { key: 'roles', header: 'Roles', mobile: 'subtitle', cell: (p) => p.roles.filter((r) => r.active).map((r) => r.name).join(', ') || 'No role' },
-          { key: 'status', header: 'Account', mobile: 'end', cell: (p) => (p.invitationPending ? <Badge tone="info">Invitation pending</Badge> : p.suspended ? <Badge tone="danger">Suspended</Badge> : <Badge tone="success">{p.isOwner ? 'Active (protected)' : 'Active'}</Badge>) },
+          { key: 'status', header: 'Account', mobile: 'end', cell: (p) => (p.suspended ? <Badge tone="danger">Suspended</Badge> : <Badge tone="success">{p.isOwner ? 'Active (protected)' : 'Active'}</Badge>) },
           { key: 'mfa', header: 'Two-step sign-in', cell: (p) => <Badge tone={p.mfa === 'ENABLED' ? 'success' : 'warning'}>{p.mfa === 'ENABLED' ? 'Enabled' : 'Set-up needed'}</Badge> },
           { key: 'login', header: 'Last sign-in', cell: (p) => (p.lastLoginAt ? formatDateTime(p.lastLoginAt) : 'Never') },
         ]}
@@ -290,26 +274,26 @@ export function ProductSettings() {
   return (
     <>
       <SettingsNav />
-      <PageHeader back={{ href: '/settings', label: 'Back to settings' }} eyebrow="Settings" title="Product settings" description="SKU rules and catalogue defaults. Specifications are managed in Catalogue setup." actions={<SaveButton busy={f.busy} onClick={f.submit}>Save product settings</SaveButton>} />
+      <PageHeader back={{ href: '/settings', label: 'Back to settings' }} eyebrow="Settings" title="Product settings" description="SKU rules. Specifications are managed in Catalogue setup." actions={<SaveButton busy={f.busy} onClick={f.submit}>Save product settings</SaveButton>} />
       <KpiGrid
         label="Catalogue figures"
         data={summary.data}
         error={summary.error}
         className="mb-5"
         cards={[
-          { id: 'total', label: 'Products', tone: 'accent', value: (d) => d.total, caption: (d) => `Capacity ${formatInteger(d.capacity)}` },
+          { id: 'total', label: 'Products', value: (d) => d.total, caption: (d) => `Capacity ${formatInteger(d.capacity)}` },
           { id: 'published', label: 'Published', value: (d) => d.published },
           { id: 'draft', label: 'Drafts', value: (d) => d.draft },
-          { id: 'attributes', label: 'Specifications', tone: 'signature', value: () => attributes.data?.length ?? null, href: '/catalogue-setup' },
+          { id: 'attributes', label: 'Specifications', value: () => attributes.data?.length ?? null, href: '/catalogue-setup' },
         ]}
       />
       <FormError error={f.error} />
       {f.loading ? (
         <ListSkeleton rows={4} />
       ) : (
-        <div className="grid items-start gap-4 lg:grid-cols-2">
-          <Panel title="SKU rules" description="Existing SKUs are never changed when these rules change.">
-            <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+          <Panel title="SKU rules" description="Existing SKUs are never changed when these rules change." className="lg:col-span-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <TextField label="Prefix" value={f.form.skuPrefix} onChange={(e) => f.set({ skuPrefix: e.target.value.toUpperCase() })} />
               <SelectField label="Separator" value={f.form.skuSeparator} onChange={(e) => f.set({ skuSeparator: e.target.value })} options={[{ value: '-', label: 'Hyphen (-)' }, { value: '_', label: 'Underscore (_)' }, { value: '', label: 'None' }]} />
               <SelectField label="Number digits" value={String(f.form.skuDigits)} onChange={(e) => f.set({ skuDigits: Number(e.target.value) })} options={['3', '4', '5', '6'].map((v) => ({ value: v, label: v }))} />
@@ -322,13 +306,6 @@ export function ProductSettings() {
             <p className="mt-4 rounded-md border border-border bg-surface-2 p-3 font-mono text-body text-fg" aria-live="polite">
               {preview.data ? `${preview.data.example} · ${preview.data.variantExample}` : '…'}
             </p>
-          </Panel>
-          <Panel title="Defaults">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <TextField label="Low stock alert at" type="number" min={0} value={f.form.lowStockDefault} onChange={(e) => f.set({ lowStockDefault: Number(e.target.value) })} hint="Units, unless a product sets its own" />
-              <TextField label="Images per product" type="number" min={1} max={20} value={f.form.maxImages} onChange={(e) => f.set({ maxImages: Number(e.target.value) })} />
-              <TextField label="Product image size" value={f.form.imageSize} onChange={(e) => f.set({ imageSize: e.target.value })} />
-            </div>
           </Panel>
           <Panel
             title="Specifications"
@@ -385,19 +362,19 @@ export function CategorySettings() {
         error={tree.error}
         className="mb-5"
         cards={[
-          { id: 'total', label: 'Categories', tone: 'accent', value: (d) => d.main + d.sub + d.nested, href: '/categories' },
+          { id: 'total', label: 'Categories', value: (d) => d.main + d.sub + d.nested, href: '/categories' },
           { id: 'main', label: 'Main categories', value: (d) => d.main },
           { id: 'sub', label: 'Subcategories', value: (d) => d.sub },
-          { id: 'nested', label: 'Nested categories', tone: 'signature', value: (d) => d.nested },
+          { id: 'nested', label: 'Nested categories', value: (d) => d.nested },
         ]}
       />
       <FormError error={f.error} />
       {f.loading ? (
         <ListSkeleton rows={4} />
       ) : (
-        <div className="grid items-start gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
           <Panel title="Hierarchy and images">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <SelectField label="Levels" value={String(f.form.maxDepth)} onChange={(e) => f.set({ maxDepth: Number(e.target.value) })} options={[{ value: '2', label: 'Main and subcategory' }, { value: '3', label: 'Main, sub and nested' }]} />
               <TextField label="Category image size" value={f.form.imageSize} onChange={(e) => f.set({ imageSize: e.target.value })} />
               <TextField label="Category banner size" value={f.form.bannerSize} onChange={(e) => f.set({ bannerSize: e.target.value })} />
@@ -474,7 +451,7 @@ export function VatDeliverySettings() {
       {f.loading ? (
         <ListSkeleton rows={4} />
       ) : view === 'vat' ? (
-        <div className="grid items-start gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
           <Panel title="VAT treatments" description="Rates are set by HMRC; products choose a treatment.">
             <DataTable
               caption="VAT treatments"
@@ -488,7 +465,7 @@ export function VatDeliverySettings() {
             />
           </Panel>
           <Panel title="VAT example" description="Discounts come off before VAT">
-            <div className="mb-4 grid gap-3 sm:grid-cols-3">
+            <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
               <TextField label="Price ex VAT (£)" inputMode="decimal" value={example.price} onChange={(e) => setExample((x) => ({ ...x, price: e.target.value }))} />
               <TextField label="Discount (%)" inputMode="decimal" value={example.discountPercent} onChange={(e) => setExample((x) => ({ ...x, discountPercent: e.target.value }))} />
               <SelectField label="Treatment" value={example.rateId} onChange={(e) => setExample((x) => ({ ...x, rateId: e.target.value }))} options={f.form.vat.map((v) => ({ value: v.id, label: v.label }))} />
@@ -525,12 +502,12 @@ export function VatDeliverySettings() {
                 <caption className="sr-only">Delivery zones</caption>
                 <thead className="text-left text-muted">
                   <tr className="border-b border-border">
-                    <th scope="col" className="px-4 py-3 font-medium">Zone</th>
-                    <th scope="col" className="px-4 py-3 font-medium">Charge (£)</th>
-                    <th scope="col" className="px-4 py-3 font-medium">Free over (£)</th>
-                    <th scope="col" className="px-4 py-3 font-medium">Lead time</th>
-                    <th scope="col" className="px-4 py-3 font-medium">Active</th>
-                    <th scope="col" className="px-4 py-3 font-medium"><span className="sr-only">Remove</span></th>
+                    <th scope="col" className="px-4 py-3 font-semibold">Zone</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">Charge (£)</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">Free over (£)</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">Lead time</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">Active</th>
+                    <th scope="col" className="px-4 py-3 font-semibold"><span className="sr-only">Remove</span></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -561,10 +538,14 @@ export function VatDeliverySettings() {
             </div>
           </Panel>
           <Panel title="Collection and cut-off">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Checkbox checked={f.form.delivery.collectionEnabled} onChange={(e) => f.set((cur) => ({ delivery: { ...cur.delivery, collectionEnabled: e.target.checked } }))} label="Offer trade counter collection" />
               <TextField label="Next-day cut-off (UK time)" type="time" value={f.form.delivery.nextDayCutOff} onChange={(e) => f.set((cur) => ({ delivery: { ...cur.delivery, nextDayCutOff: e.target.value } }))} />
-              <TextField label="Collection point" value={f.form.delivery.collectionPoint} onChange={(e) => f.set((cur) => ({ delivery: { ...cur.delivery, collectionPoint: e.target.value } }))} className="sm:col-span-2" />
+              <div className="sm:col-span-2">
+                <Button variant="secondary" size="sm" href="/settings/collection-stores">
+                  Manage collection stores
+                </Button>
+              </div>
             </div>
           </Panel>
         </div>
@@ -594,7 +575,7 @@ function AddZoneDialog({ open, onClose, onAdd }) {
       }}
     >
       <TextField label="Zone name" value={zone.name} onChange={(e) => setZone((z) => ({ ...z, name: e.target.value }))} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <TextField label="Charge ex VAT (£)" inputMode="decimal" value={zone.charge} onChange={(e) => setZone((z) => ({ ...z, charge: e.target.value }))} />
         <TextField label="Free over (£, optional)" inputMode="decimal" value={zone.freeOver} onChange={(e) => setZone((z) => ({ ...z, freeOver: e.target.value }))} />
       </div>
@@ -642,12 +623,12 @@ export function NotificationSettings() {
         className="mb-5"
         columns={6}
         cards={[
-          { id: 'enabled', label: 'Events switched on', tone: 'accent', value: (d) => d.enabled },
+          { id: 'enabled', label: 'Events switched on', value: (d) => d.enabled },
           { id: 'templates', label: 'Customer emails', value: (d) => d.templates },
           { id: 'channels', label: 'Channels', value: () => 'Email, in-app' },
           { id: 'sent', label: 'Sent (30 days)', value: (d) => d.sent30d, caption: () => 'Sample figure' },
           { id: 'failed', label: 'Failed (30 days)', value: (d) => d.failed30d, captionTone: 'danger', caption: () => 'Sample figure' },
-          { id: 'pending', label: 'Queued', tone: 'signature', value: (d) => d.pending },
+          { id: 'pending', label: 'Queued', value: (d) => d.pending },
         ]}
       />
       <FormError error={f.error} />
@@ -660,11 +641,11 @@ export function NotificationSettings() {
               <caption className="sr-only">Notification events</caption>
               <thead className="text-left text-muted">
                 <tr className="border-b border-border">
-                  <th scope="col" className="px-4 py-3 font-medium">Event</th>
-                  <th scope="col" className="px-4 py-3 font-medium">Module</th>
-                  <th scope="col" className="px-4 py-3 font-medium">Customer email</th>
-                  <th scope="col" className="px-4 py-3 font-medium">Staff email</th>
-                  <th scope="col" className="px-4 py-3 font-medium">In-app</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Event</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Module</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Customer email</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Staff email</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">In-app</th>
                 </tr>
               </thead>
               <tbody>

@@ -83,7 +83,7 @@ function Body({ app }) {
       </div>
 
       <section aria-labelledby="application-company">
-        <h3 id="application-company" className="mb-2 font-sans text-body font-medium text-fg">
+        <h3 id="application-company" className="mb-2 font-sans text-h5 text-fg">
           Business
         </h3>
         <dl className="grid grid-cols-1 gap-x-4 gap-y-3 text-body sm:grid-cols-2">
@@ -112,7 +112,7 @@ function Body({ app }) {
 
       {app.account && (
         <section aria-labelledby="application-account" className="rounded-md border border-border bg-surface-2 p-3">
-          <h3 id="application-account" className="font-sans text-body font-medium text-fg">
+          <h3 id="application-account" className="font-sans text-h5 text-fg">
             Account: {app.account.name}
           </h3>
           <div className="mt-2 flex flex-wrap gap-1.5">
@@ -126,7 +126,7 @@ function Body({ app }) {
       <Documents app={app} />
 
       <section aria-labelledby="application-decisions">
-        <h3 id="application-decisions" className="mb-2 font-sans text-body font-medium text-fg">
+        <h3 id="application-decisions" className="mb-2 font-sans text-h5 text-fg">
           Decisions
         </h3>
         {app.decisions.length === 0 ? (
@@ -181,7 +181,7 @@ function Documents({ app }) {
 
   return (
     <section aria-labelledby="application-documents">
-      <h3 id="application-documents" className="mb-2 font-sans text-body font-medium text-fg">
+      <h3 id="application-documents" className="mb-2 font-sans text-h5 text-fg">
         Documents ({app.documents.length})
       </h3>
       {app.documents.length === 0 ? (

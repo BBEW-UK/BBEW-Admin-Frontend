@@ -17,12 +17,6 @@ export const generalSettings = {
   currency: 'GBP',
   dateFormat: 'DD/MM/YYYY',
   maintenanceMode: false,
-  assets: [
-    { id: 'logo', label: 'Primary logo', file: null, size: '600 × 200 SVG' },
-    { id: 'logo-dark', label: 'Logo on dark backgrounds', file: null, size: '600 × 200 SVG' },
-    { id: 'favicon', label: 'Favicon', file: null, size: '48 × 48 PNG' },
-    { id: 'email', label: 'Email header logo', file: null, size: '300 × 100 PNG' },
-  ],
   updatedAt: s.isoAgo(150),
   updatedBy: 'Eleanor Wright',
 };
@@ -86,7 +80,6 @@ export const deliveryZones = [
 
 export const deliveryOptions = {
   collectionEnabled: true,
-  collectionPoint: 'Unit 14, Meridian Business Park, Birmingham',
   nextDayCutOff: '15:00',
   internationalEnabled: false,
 };
@@ -103,7 +96,6 @@ const EVENTS = [
   ['Quotation approval needed', 'Quotations', null, true, true, false],
   ['Trade application received', 'Trade accounts', true, true, true, false],
   ['Trade application decided', 'Trade accounts', true, false, false, false],
-  ['Manual revenue entry approval', 'Revenue entries', null, true, true, false],
   ['Low stock alert', 'Inventory', null, true, true, false],
   ['New support ticket', 'Support', true, true, true, false],
   ['Support ticket resolved', 'Support', true, false, false, false],

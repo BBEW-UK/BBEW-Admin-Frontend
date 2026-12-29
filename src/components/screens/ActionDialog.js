@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 import { useToast } from '@/components/feedback/ToastProvider';
 import { Button } from '@/components/ui/Button';
@@ -47,6 +47,8 @@ export function ActionDialog({
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  // A second click can land before `busy` disables the button.
+  const running = useRef(false);
 
   // Start clean each time it opens, and when the route is hidden.
   const reset = () => {
@@ -65,6 +67,8 @@ export function ActionDialog({
       setError(missingReason ? `Choose a ${reasonLabel.toLowerCase()}.` : `Fill in ${noteLabel?.toLowerCase() ?? 'the note'}.`);
       return;
     }
+    if (running.current) return;
+    running.current = true;
     setBusy(true);
     setError(null);
     try {
@@ -75,6 +79,8 @@ export function ActionDialog({
     } catch (e) {
       setError(e instanceof ApiError || !e?.message ? errorMessage(e) : e.message);
       setBusy(false);
+    } finally {
+      running.current = false;
     }
   }
 

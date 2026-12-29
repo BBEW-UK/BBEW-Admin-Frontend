@@ -7,6 +7,7 @@ import { addMoney, fromPennies, MOCK_NOW, mockId, mulMoney, pennies, sumMoney, v
 
 import { actorName, collectPages, staffNameLookup } from './live';
 import { ordersService } from './orders';
+import { summaryOf } from './reports';
 import { defineService } from './service';
 
 /**
@@ -71,7 +72,7 @@ function priceLines(lines, customerType) {
     const gross = mulMoney(unit, l.quantity);
     const discountExVat = fromPennies(Math.round((pennies(gross) * discountPercent) / 100));
     return {
-      productId: p.id, sku: p.sku, name: p.name, brand: p.brand, unit: p.unit,
+      productId: p.id, sku: p.sku, name: p.name, imageUrl: p.imageUrl, brand: p.brand, unit: p.unit,
       quantity: l.quantity, requestedQuantity: l.requestedQuantity ?? l.quantity,
       regularUnitExVat: customerType === 'TRADE' ? p.tradePriceExVat : p.priceExVat, unitPriceExVat: unit, discountPercent, discountExVat,
       lineTotalExVat: fromPennies(pennies(gross) - pennies(discountExVat)),
@@ -424,9 +425,10 @@ const live = {
   },
   get: (id) => detail(apiRequest(`/admin/quotes/${id}`)),
 
-  /** Counts only (money is never added up here; the API has no quote totals). */
+  /** Counts from the list; values from the summary (money is never added up here). */
   async summary() {
-    const rows = (await collectPages('/admin/quotes')).map(fromSummary);
+    const [list, values] = await Promise.all([collectPages('/admin/quotes'), summaryOf('quotes')]);
+    const rows = list.map(fromSummary);
     const count = (s) => rows.filter((r) => r.effectiveStatus === s).length;
     const sent = rows.filter((r) => r.version > 0).length;
     return {
@@ -434,8 +436,8 @@ const live = {
       ...Object.fromEntries(QUOTATION_STATUSES.map((s) => [s.toLowerCase(), count(s)])),
       drafts: null,
       pendingApproval: null,
-      totalValue: null,
-      averageValue: null,
+      totalValue: values?.totalValue ?? null,
+      averageValue: values?.averageValue ?? null,
       expiringSoon: rows.filter((r) => r.effectiveStatus === 'SENT' && r.validUntil && Date.parse(r.validUntil) <= Date.now() + 7 * 86_400_000).length,
       funnel: { requests: rows.length, sent, accepted: count('ACCEPTED') + count('CONVERTED'), converted: count('CONVERTED') },
     };

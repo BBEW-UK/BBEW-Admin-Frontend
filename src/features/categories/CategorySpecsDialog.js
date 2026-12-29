@@ -124,7 +124,7 @@ export function CategorySpecsDialog({ category, canEdit, onClose }) {
           )}
 
           <section>
-            <h3 className="mb-2 text-body font-medium text-fg">This category</h3>
+            <h3 className="mb-2 text-h5 text-fg">This category</h3>
             {rules.length === 0 ? (
               <p className="text-caption text-muted">None of its own yet.</p>
             ) : (
@@ -132,7 +132,7 @@ export function CategorySpecsDialog({ category, canEdit, onClose }) {
                 {rules.map((rule, index) => (
                   <li key={rule.attributeId} className="flex flex-col gap-1 rounded-md border border-border p-2 pl-3 sm:flex-row sm:items-center">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-body font-medium text-fg">
+                      <p className="truncate text-body font-semibold text-fg">
                         {rule.name}
                         {rule.unit && <span className="font-normal text-muted"> ({rule.unit})</span>}
                       </p>
@@ -188,7 +188,7 @@ export function CategorySpecsDialog({ category, canEdit, onClose }) {
 
           {detail.data.inheritedAttributes.length > 0 && (
             <section>
-              <h3 className="mb-2 text-body font-medium text-fg">Inherited from parents</h3>
+              <h3 className="mb-2 text-h5 text-fg">Inherited from parents</h3>
               <ul className="flex flex-col divide-y divide-border rounded-md border border-border">
                 {detail.data.inheritedAttributes.map((rule) => (
                   <li key={`${rule.fromCategory.id}-${rule.attributeId}`} className="flex flex-wrap items-center gap-2 px-3 py-2.5">

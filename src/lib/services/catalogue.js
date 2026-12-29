@@ -1,8 +1,10 @@
 import { apiDownload, apiRequest, fileBody, mediaUrl, toQuery } from '@/lib/api/http';
 import { ApiError } from '@/lib/api/errors';
+import { IS_MOCK } from '@/lib/config';
 
 import { catalogueMock } from './catalogue.mock';
-import { defineService, toPage } from './service';
+import { stockFigures, summaryOf } from './reports';
+import { defineService, eachOf, toPage } from './service';
 
 /**
  * Catalogue (backend Phase 2: BBEW-Backend docs/api/catalogue.md, ADR 0006). Everything
@@ -10,7 +12,11 @@ import { defineService, toPage } from './service';
  *
  * productsService
  *   list(query)                         → { items: ProductSummary[], nextCursor }
+ *                                         (mock rows add sample `priceIncVat` and `stock`; see PRODUCT_LIST_FEATURES)
  *   get(id)                             → Product (with specifications, media, links, publishProblems)
+ *   pricing(id)                         → { retail, trade: { net, gross } | null, packSize, retailPerItem }
+ *   preview(id)                         → { product, pricing, stock, family[], related[] } (the customer's page)
+ *   stock(id)                           → { available, reserved, onHand, incoming, lowStockLevel, status }
  *   create(body) / update(id, body)     → Product   (update: only changed fields + expectedVersion)
  *   changeStatus(id, { status, expectedVersion }) → Product
  *   remove(id)                          → null      (never-published drafts only)
@@ -19,7 +25,7 @@ import { defineService, toPage } from './service';
  *   uploadDocument(id, file) / updateDocument(id, documentId, body) / deleteDocument(id, documentId)
  *   bulkEdit({ productIds, action }) / bulkStatus({ productIds, status }) → { updated, failed }
  *   exportCsv({ status })               → Blob
- *   summary()                           → KPI counts (null in live mode: no totals in the API)
+ *   summary()                           → KPI counts
  *
  * taxonomyService: categories (tree), brands, tags, specifications ("attributes") and
  * restricted ranges. categoryExtras() and tagExtras() give the KPI figures the API has no
@@ -58,6 +64,20 @@ const liveProducts = {
     return { ...page, items: page.items.map(withMedia.summary) };
   },
   get: (id) => product(apiRequest(`${base}/products/${id}`)),
+  /** Base prices from the Retail and Trade lists. The API stores them ex VAT and gives no gross or pack size here. */
+  async pricing(id) {
+    const { priceLists } = await apiRequest(`/admin/pricing/products/${id}`);
+    const basePrice = (kind) => {
+      const row = priceLists.find((l) => l.priceList.kind === kind)?.prices.find((p) => p.minQuantity === 1);
+      return row ? { net: row.unitPrice, gross: null } : null;
+    };
+    return { retail: basePrice('RETAIL'), trade: basePrice('TRADE'), packSize: null, retailPerItem: null };
+  },
+  /** Orders take stock when placed and nothing is reserved, so available = on hand. */
+  async stock(id) {
+    const { onHand, incoming, lowStockLevel, status } = await apiRequest(`/admin/inventory/stock/${id}`);
+    return { available: onHand, reserved: null, onHand, incoming, lowStockLevel, status };
+  },
   create: (body) => product(apiRequest(`${base}/products`, json('POST', body))),
   update: (id, body) => product(apiRequest(`${base}/products/${id}`, json('PATCH', body))),
   changeStatus: (id, { status, expectedVersion }) =>
@@ -79,12 +99,33 @@ const liveProducts = {
   deleteDocument: (id, documentId) =>
     apiRequest(`${base}/products/${id}/documents/${documentId}`, { method: 'DELETE' }),
 
-  bulkEdit: ({ productIds, action }) => apiRequest(`${base}/products/bulk`, json('POST', { productIds, action })),
+  /** The bulk API has no VAT action, so that one updates the products one by one. */
+  async bulkEdit({ productIds, action }) {
+    if (action.type !== 'SET_VAT') return apiRequest(`${base}/products/bulk`, json('POST', { productIds, action }));
+    const { updated, failed } = await eachOf(productIds, async (id) => {
+      const { version } = await apiRequest(`${base}/products/${id}`);
+      await apiRequest(`${base}/products/${id}`, json('PATCH', { vatRate: action.vatRate, expectedVersion: version }));
+    });
+    return { updated, failed: failed.map(({ id, message }) => ({ productId: id, message })) };
+  },
+  /** What the storefront shows, from the calls the API has: linked products carry no picture or price yet. */
+  async preview(id) {
+    const [current, pricing, stock] = await Promise.all([
+      liveProducts.get(id),
+      liveProducts.pricing(id).catch(() => null),
+      liveProducts.stock(id).catch(() => null),
+    ]);
+    const linked = (type) => current.relations.filter((r) => (r.type === 'SUB_PRODUCT') === type && r.product.status === 'PUBLISHED').map((r) => ({ ...r.product, pricing: null, stock: null }));
+    const subs = linked(true);
+    return { product: current, pricing, stock, family: subs.length ? [{ ...current, mainImageUrl: current.images[0]?.url ?? null, pricing, stock }, ...subs] : [], related: linked(false) };
+  },
   bulkStatus: ({ productIds, status }) =>
     apiRequest(`${base}/products/bulk/status`, json('POST', { productIds, status })),
   exportCsv: ({ status } = {}) => apiDownload(`${base}/products/export${toQuery({ status })}`),
-  /** The API pages products without totals and has no summary endpoint yet (docs/backend-review.md). */
-  summary: async () => null,
+  async summary() {
+    const [products, stock] = await Promise.all([summaryOf('products'), stockFigures()]);
+    return products && { ...products, lowStock: stock?.lowStock ?? null, outOfStock: stock?.outOfStock ?? null };
+  },
 };
 
 /** Every category id in the tree (GET /categories returns nested `children`). */
@@ -109,8 +150,8 @@ async function removeAttributeFromCategories(attributeId) {
 const liveTaxonomy = {
   // KPI figures with no data in the API yet (category drafts, featured categories,
   // products without a category, tag coverage).
-  categoryExtras: async () => null,
-  tagExtras: async () => null,
+  categoryExtras: () => summaryOf('categories'),
+  tagExtras: () => summaryOf('tags'),
   // Categories: GET returns the whole tree (three levels).
   listCategories: () => apiRequest(`${base}/categories`),
   getCategory: (id) => apiRequest(`${base}/categories/${id}`),
@@ -190,11 +231,16 @@ const liveImports = {
   cancel: (id) => apiRequest(`${base}/imports/${id}/cancel`, { method: 'POST' }),
   /** @param {{ sort?: 'count' | 'recent', days?: number, limit?: number }} [query] */
   failedSearches: (query = {}) => apiRequest(`${base}/search/failed${toQuery(query)}`),
-  /** No totals in the API yet (see productsService.summary). */
-  summary: async () => null,
+  summary: () => summaryOf('imports'),
 };
 
 const info = { module: 'Catalogue', phase: 'Phase 2' };
+
+/** The live product list has no price or stock yet (docs/backend-review.md), so its columns stay hidden. */
+export const PRODUCT_LIST_FEATURES = { priceAndStock: IS_MOCK };
+
+/** Sponsoring, a product's own discount and tag colours are mock only: the API has no fields for them. */
+export const MERCHANDISING_FEATURES = { sponsored: IS_MOCK, discount: IS_MOCK, tagColour: IS_MOCK };
 
 /** Live since backend Phase 2. */
 export const productsService = defineService({ ...info, mock: catalogueMock.products, live: liveProducts });

@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { ActionDialog, useDialogs } from '@/components/screens/ActionDialog';
 import { date, dateTime, money } from '@/components/screens/cells';
 import { RecordColumns, RecordHeader, RecordLoader } from '@/components/screens/RecordScreen';
+import { ProductCell } from '@/components/screens/ProductCell';
 import { Badge, StatusBadge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { DataTable, Stacked } from '@/components/ui/DataTable';
@@ -18,14 +19,14 @@ import { guestsService } from '@/lib/services/guests';
 import { orderColumns } from '../orders/OrdersView';
 
 const CARDS = [
-  { id: 'orders', label: 'Total orders', tone: 'accent', value: (d) => d.orderCount },
+  { id: 'orders', label: 'Total orders', value: (d) => d.orderCount },
   { id: 'active', label: 'Active orders', value: (d) => d.activeOrders },
   { id: 'delivered', label: 'Completed', value: (d) => d.delivered },
   { id: 'cancelled', label: 'Cancelled', value: (d) => d.cancelled },
   { id: 'returned', label: 'With a return', value: (d) => d.returned },
   { id: 'collected', label: 'Collected', value: (d) => d.collected, format: formatMoney },
   { id: 'refunded', label: 'Refunded', value: (d) => d.refunded, format: formatMoney },
-  { id: 'net', label: 'Net spending', tone: 'signature', value: (d) => d.netSpending, format: formatMoney },
+  { id: 'net', label: 'Net spending', value: (d) => d.netSpending, format: formatMoney },
 ];
 
 const TABS = [
@@ -49,7 +50,7 @@ function GuestRecord({ guest: g, reload }) {
   const latest = g.orders[0];
   const products = Object.values(
     g.orders.flatMap((o) => o.lines).reduce((acc, l) => {
-      acc[l.sku] = acc[l.sku] ? { ...acc[l.sku], orders: acc[l.sku].orders + 1, quantity: acc[l.sku].quantity + l.quantity } : { sku: l.sku, name: l.name, orders: 1, quantity: l.quantity };
+      acc[l.sku] = acc[l.sku] ? { ...acc[l.sku], orders: acc[l.sku].orders + 1, quantity: acc[l.sku].quantity + l.quantity } : { sku: l.sku, name: l.name, imageUrl: l.imageUrl, orders: 1, quantity: l.quantity };
       return acc;
     }, {}),
   )
@@ -172,10 +173,7 @@ function GuestRecord({ guest: g, reload }) {
                 <ul className="flex flex-col gap-3">
                   {products.map((p) => (
                     <li key={p.sku}>
-                      <p className="text-body text-fg">{p.name}</p>
-                      <p className="text-meta text-muted">
-                        <span className="font-mono">{p.sku}</span> · {p.orders} order{p.orders === 1 ? '' : 's'} · {formatInteger(p.quantity)} units
-                      </p>
+                      <ProductCell name={p.name} sku={p.sku} src={p.imageUrl} detail={`${p.orders} order${p.orders === 1 ? '' : 's'} · ${formatInteger(p.quantity)} units`} className="text-body" />
                     </li>
                   ))}
                 </ul>

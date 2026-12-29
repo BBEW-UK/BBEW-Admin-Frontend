@@ -181,7 +181,6 @@ const mock = {
       escalated: all.filter((t) => t.status === 'ESCALATED').length,
       resolved: done.length,
       reopened: all.filter((t) => t.status === 'REOPENED' || t.events.some((e) => e.label.startsWith('Reopened'))).length,
-      resolutionRate: all.length ? Math.round((done.length / all.length) * 1000) / 10 : 0,
       avgFirstResponse: avg(all.filter((t) => t.firstResponseMinutes != null).map((t) => t.firstResponseMinutes)),
       avgResolution: avg(done.map((t) => t.resolutionMinutes)),
       overdue: open.filter(overdue).length,
@@ -210,7 +209,7 @@ const mock = {
       return { ...a, active: active.length, urgent: active.filter((t) => ['CRITICAL', 'URGENT'].includes(t.priority)).length };
     });
   },
-  /** Daily volume for the last 14 days and SLA by category. */
+  /** Daily volume for the last 14 days, and tickets by category and priority. */
   async analytics() {
     await delay(300);
     const days = Array.from({ length: 14 }, (_, i) => {
@@ -218,13 +217,10 @@ const mock = {
       const key = d.toISOString().slice(0, 10);
       return { label: d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }), value: tickets.items.filter((t) => t.createdAt.startsWith(key)).length };
     });
-    const total = tickets.items.length;
     const byCategory = categories
       .map((c) => {
         const list = tickets.items.filter((t) => t.categoryId === c.id);
-        const done = list.filter((t) => ['RESOLVED', 'CLOSED'].includes(t.status));
-        const met = done.filter((t) => slaFor(t).state === 'MET').length;
-        return { id: c.id, name: c.name, count: list.length, share: total ? Math.round((list.length / total) * 100) : 0, slaRate: done.length ? Math.round((met / done.length) * 100) : null };
+        return { id: c.id, name: c.name, count: list.length };
       })
       .filter((c) => c.count)
       .sort((a, b) => b.count - a.count);
@@ -404,7 +400,6 @@ const mock = {
       active: mine.filter((t) => OPEN.includes(t.status)).length,
       urgent: mine.filter((t) => OPEN.includes(t.status) && ['CRITICAL', 'URGENT'].includes(t.priority)).length,
       resolved: done.length,
-      slaRate: done.length ? Math.round((done.filter((t) => slaFor(t).state === 'MET').length / done.length) * 100) : null,
       avgResponse: avg(mine.filter((t) => t.firstResponseMinutes != null).map((t) => t.firstResponseMinutes)),
       satisfaction: ratings.length ? (ratings.reduce((x, y) => x + y, 0) / ratings.length).toFixed(1) : null,
       ratings: ratings.length,
@@ -502,7 +497,7 @@ const mock = {
       Category: t.category.name,
       Priority: t.priority,
       Status: t.status,
-      Agent: t.agent ?? '',
+      'Resolve By': t.agent ?? '',
       Created: t.createdAt,
       'SLA state': t.sla.state,
     }));

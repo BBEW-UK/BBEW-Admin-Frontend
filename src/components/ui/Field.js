@@ -26,7 +26,7 @@ export const TextField = forwardRef(function TextField(
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
       {label && (
-        <label htmlFor={id} className={hideLabel ? 'sr-only' : 'text-label font-medium text-fg'}>
+        <label htmlFor={id} className={hideLabel ? 'sr-only' : 'text-label text-fg'}>
           {label}
         </label>
       )}
@@ -41,7 +41,7 @@ export const TextField = forwardRef(function TextField(
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           className={cn(
-            'h-11 w-full rounded-md border bg-surface px-3 text-body text-fg outline-none transition-colors placeholder:text-subtle',
+            'h-11 w-full rounded-md border bg-field px-3 text-body text-fg outline-none transition-colors placeholder:text-subtle',
             'focus:border-focus focus:ring-3 focus:ring-focus/25 focus-visible:outline-none',
             error ? 'border-danger' : 'border-border-strong',
             Icon && 'pl-10',
@@ -75,7 +75,7 @@ export const TextField = forwardRef(function TextField(
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: duration.fast }}
-            className="text-body font-medium text-danger"
+            className="text-body font-semibold text-danger"
           >
             {error}
           </motion.p>
@@ -90,7 +90,7 @@ export const TextArea = forwardRef(function TextArea({ label, hint, error, class
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
       {label && (
-        <label htmlFor={id} className="text-label font-medium text-fg">
+        <label htmlFor={id} className="text-label text-fg">
           {label}
         </label>
       )}
@@ -101,7 +101,7 @@ export const TextArea = forwardRef(function TextArea({ label, hint, error, class
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
         className={cn(
-          'w-full resize-y rounded-md border bg-surface px-3 py-2.5 text-body text-fg outline-none transition-colors focus:border-focus focus:ring-3 focus:ring-focus/25',
+          'w-full resize-y rounded-md border bg-field px-3 py-2.5 text-body text-fg outline-none transition-colors focus:border-focus focus:ring-3 focus:ring-focus/25',
           error ? 'border-danger' : 'border-border-strong',
         )}
         {...props}
@@ -112,7 +112,7 @@ export const TextArea = forwardRef(function TextArea({ label, hint, error, class
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="text-body font-medium text-danger">
+        <p id={`${id}-error`} className="text-body font-semibold text-danger">
           {error}
         </p>
       )}
@@ -138,7 +138,7 @@ export const SelectField = forwardRef(function SelectField(
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
-      <label htmlFor={id} className={hideLabel ? 'sr-only' : 'text-label font-medium text-fg'}>
+      <label htmlFor={id} className={hideLabel ? 'sr-only' : 'text-label text-fg'}>
         {label}
       </label>
       <Select
@@ -157,7 +157,7 @@ export const SelectField = forwardRef(function SelectField(
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="text-body font-medium text-danger">
+        <p id={`${id}-error`} className="text-body font-semibold text-danger">
           {error}
         </p>
       )}

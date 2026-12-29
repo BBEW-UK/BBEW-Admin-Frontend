@@ -30,10 +30,10 @@ const exportGroups = [
 ];
 
 const CARDS = [
-  { id: 'open', label: 'Open returns', tone: 'accent', value: (d) => d.open, caption: () => 'Awaiting courier or inspection', href: '/returns?tab=OPEN' },
+  { id: 'open', label: 'Open returns', value: (d) => d.open, caption: () => 'Awaiting courier or inspection', href: '/returns?tab=OPEN' },
   { id: 'inspection', label: 'Pending inspection', value: (d) => d.pendingInspection, caption: () => 'Arrived at Trafford Park', href: '/returns?tab=RECEIVED' },
   { id: 'value', label: 'Return value', value: (d) => d.value, format: formatMoney, caption: () => 'Inc VAT · manual restock only' },
-  { id: 'completed', label: 'Completed RMAs', tone: 'signature', value: (d) => d.completed, caption: () => 'Linked to refunds or credit notes', href: '/returns?tab=COMPLETED' },
+  { id: 'completed', label: 'Completed RMAs', value: (d) => d.completed, caption: () => 'Linked to refunds or credit notes', href: '/returns?tab=COMPLETED' },
 ];
 
 /** All return requests (RMA), design 161. */

@@ -5,7 +5,7 @@ export const metadata = { title: 'Approval queue' };
 
 export default function Page() {
   return (
-    <AdminPage>
+    <AdminPage permission="approvals:VIEW">
       <ApprovalsView />
     </AdminPage>
   );

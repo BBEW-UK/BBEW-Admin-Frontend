@@ -53,7 +53,7 @@ export function AdjustStockDialog({ open, onClose, product, onDone }) {
           options={[{ value: '', label: products.data ? 'Choose a product…' : 'Loading…', disabled: true }, ...(products.data ?? []).map((p) => ({ value: p.productId, label: `${p.name} · ${p.sku}` }))]}
         />
       )}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <SelectField label="Warehouse" value={wh} onChange={(e) => setWarehouseId(e.target.value)} options={(warehouses.data ?? []).map((w) => ({ value: w.id, label: `${w.code} · ${w.name}` }))} />
         <SelectField label="Reason" value={reason} onChange={(e) => setReason(e.target.value)} options={ADJUSTMENT_REASONS.map((r) => ({ value: r, label: humanize(r) }))} />
       </div>

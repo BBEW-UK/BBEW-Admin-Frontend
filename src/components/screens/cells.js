@@ -1,6 +1,6 @@
 import { Badge, StatusBadge } from '@/components/ui/Badge';
 import { Stacked } from '@/components/ui/DataTable';
-import { formatDate, formatDateTime, formatMoney } from '@/lib/format';
+import { formatDate, formatDateTime, formatMoney, formatMoneyShort } from '@/lib/format';
 
 /** Customer types the designs use: Regular customer, Trade account, Guest. */
 export const CUSTOMER_TYPE_LABELS = { REGULAR: 'Regular customer', TRADE: 'Trade account', GUEST: 'Guest' };
@@ -13,15 +13,22 @@ export const customerTypeOptions = [
 ];
 
 export function CustomerTypeBadge({ type }) {
+  if (!type) return '—';
   return <StatusBadge status={type} label={CUSTOMER_TYPE_LABELS[type] ?? type} />;
 }
 
-/** Name over company (or customer code). */
+/** Name over company (or customer code). "—" when the API gave no customer. */
 export function CustomerCell({ customer }) {
+  if (!customer) return '—';
   return <Stacked main={customer.name} detail={customer.company ?? customer.code} />;
 }
 
-export const money = (value) => <span className="tabular-nums">{formatMoney(value)}</span>;
+/** An amount in a table: large ones are shortened ("£12.3K") with the exact amount as a tooltip. */
+export const money = (value) => (
+  <span title={formatMoney(value)} className="font-display text-amount whitespace-nowrap tabular-nums">
+    {formatMoneyShort(value)}
+  </span>
+);
 export const date = (iso) => <span className="whitespace-nowrap">{formatDate(iso)}</span>;
 export const dateTime = (iso) => <span className="whitespace-nowrap">{formatDateTime(iso)}</span>;
 export const mono = (text) => <span className="font-mono text-meta">{text ?? '—'}</span>;

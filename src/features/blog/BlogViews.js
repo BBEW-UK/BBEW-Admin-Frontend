@@ -1,6 +1,6 @@
 'use client';
 
-import { Archive, CalendarClock, Check, FolderTree, Pencil, Plus, RotateCcw, Send, Star, StarOff, Trash2, Undo2 } from 'lucide-react';
+import { Archive, CalendarClock, Check, FolderTree, Mail, Pencil, Plus, RotateCcw, Send, Star, StarOff, Trash2, Undo2 } from 'lucide-react';
 import { useLayoutEffect, useState } from 'react';
 
 import { useToast } from '@/components/feedback/ToastProvider';
@@ -10,7 +10,7 @@ import { mono } from '@/components/screens/cells';
 import { ListScreen } from '@/components/screens/ListScreen';
 import { Badge, StatusBadge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { ColumnChart } from '@/components/ui/Charts';
+import { SeriesChart } from '@/components/ui/Charts';
 import { Stacked } from '@/components/ui/DataTable';
 import { Dialog } from '@/components/ui/Dialog';
 import { SelectField, TextArea, TextField } from '@/components/ui/Field';
@@ -21,7 +21,7 @@ import { Tabs } from '@/components/ui/Tabs';
 import { errorMessage } from '@/lib/api/errors';
 import { formatDate, formatDateTime, isoToLondon, londonToIso } from '@/lib/format';
 import { useResource } from '@/lib/hooks/useResource';
-import { BLOG_STATUSES, BLOG_TYPES, blogService, FEATURED_SLOTS } from '@/lib/services/blog';
+import { articlePath, BLOG_STATUSES, BLOG_TYPES, blogService, FEATURED_SLOTS } from '@/lib/services/blog';
 
 export const TYPE_LABELS = { BLOG: 'Blog article', NEWS: 'Industry news', GUIDE: 'Technical guide', ANNOUNCEMENT: 'Announcement' };
 export const STAGE_LABELS = {
@@ -44,23 +44,29 @@ export function ArticleStatus({ article: a }) {
   );
 }
 
-const LIST_CARDS = [
-  { id: 'total', label: 'Total articles', tone: 'accent', value: (d) => d.total, caption: (d) => `${d.categories} categories · ${d.activeCategories} active` },
-  { id: 'published', label: 'Published', value: (d) => d.published, caption: () => 'Live on the storefront', href: '/blog?tab=PUBLISHED' },
-  { id: 'draft', label: 'Drafts', value: (d) => d.draft, caption: () => 'Work in progress', href: '/blog?tab=DRAFT' },
-  { id: 'pending', label: 'Pending approval', value: (d) => d.pending, caption: () => 'Awaiting editorial sign-off', captionTone: 'warning', href: '/blog/publication?tab=PENDING_APPROVAL' },
-  { id: 'scheduled', label: 'Scheduled', value: (d) => d.scheduled, caption: () => 'Queued in Europe/London', href: '/blog?tab=SCHEDULED' },
-  { id: 'archived', label: 'Archived', value: (d) => d.archived, caption: () => 'Hidden from the storefront', href: '/blog?tab=ARCHIVED' },
-  { id: 'featured', label: 'Homepage featured', tone: 'signature', value: (d) => `${d.featured} of ${FEATURED_SLOTS}`, caption: () => 'Synced with the CMS homepage', href: '/blog/publication' },
-  { id: 'failures', label: 'Publication failures', value: (d) => d.failures, caption: (d) => (d.failures ? 'Retry from publication management' : 'None'), captionTone: 'danger', href: '/blog/publication' },
+/** Blogs and News are separate sections built from the same screens. News has no categories. */
+export const SECTIONS = {
+  blog: { kind: 'blog', base: '/blog', label: 'Blogs', title: 'All blogs', back: 'Back to blogs', add: 'Add blog', description: 'Editorial articles, technical guides and product announcements for the BBEW storefront.' },
+  news: { kind: 'news', base: '/news', label: 'News', title: 'All news', back: 'Back to news', add: 'Add news', description: 'Industry and company news. Publishing emails it to everyone subscribed to news.' },
+};
+
+const listCards = ({ kind, base }) => [
+  { id: 'total', label: kind === 'news' ? 'Total news' : 'Total blogs', value: (d) => d.total, caption: (d) => (kind === 'news' ? 'All stages' : `${d.categories} categories · ${d.activeCategories} active`) },
+  { id: 'published', label: 'Published', value: (d) => d.published, caption: () => 'Live on the storefront', href: `${base}?tab=PUBLISHED` },
+  { id: 'draft', label: 'Drafts', value: (d) => d.draft, caption: () => 'Work in progress', href: `${base}?tab=DRAFT` },
+  { id: 'pending', label: 'Pending approval', value: (d) => d.pending, caption: () => 'Awaiting editorial sign-off', captionTone: 'warning', href: `${base}/publication?tab=PENDING_APPROVAL` },
+  { id: 'scheduled', label: 'Scheduled', value: (d) => d.scheduled, caption: () => 'Queued in Europe/London', href: `${base}?tab=SCHEDULED` },
+  { id: 'archived', label: 'Archived', value: (d) => d.archived, caption: () => 'Hidden from the storefront', href: `${base}?tab=ARCHIVED` },
+  { id: 'featured', label: 'Homepage featured', value: (d) => `${d.featured} of ${FEATURED_SLOTS}`, caption: () => 'Synced with the CMS homepage', href: `${base}/publication` },
+  { id: 'failures', label: 'Publication failures', value: (d) => d.failures, caption: (d) => (d.failures ? 'Retry from publication management' : 'None'), captionTone: 'danger', href: `${base}/publication` },
 ];
 
-function BlogInsights() {
-  const data = useResource(() => blogService.summary(), []);
+function BlogInsights({ kind }) {
+  const data = useResource(() => blogService.summary(kind), [kind]);
   return (
-    <div className="mb-5 grid gap-4 lg:grid-cols-3">
+    <div className="mb-5 grid grid-cols-1 gap-4 lg:grid-cols-3">
       <Panel title="Publishing cadence" description="Articles published per month, Europe/London" className="lg:col-span-2">
-        {data.data ? <ColumnChart points={data.data.cadence} caption="Articles published per month" /> : <Skeleton className="h-44" />}
+        {data.data ? <SeriesChart points={data.data.cadence} caption="Articles published per month" /> : <Skeleton className="h-44" />}
       </Panel>
       <Panel title="Storefront engagement">
         <DefinitionList
@@ -77,11 +83,13 @@ function BlogInsights() {
   );
 }
 
-/** All blogs and news, design 115. */
-export function BlogListView() {
+/** All blogs or all news, design 115. @param {{ kind?: 'blog' | 'news' }} props */
+export function BlogListView({ kind = 'blog' }) {
+  const section = SECTIONS[kind];
+  const news = kind === 'news';
   const { toast } = useToast();
   const [reloadKey, setReloadKey] = useState(0);
-  const options = useResource(() => Promise.all([blogService.allCategories(), blogService.authors()]), []);
+  const options = useResource(() => Promise.all([blogService.allCategories(), blogService.authors(kind)]), [kind]);
   const [cats, authors] = options.data ?? [[], []];
   const bulk = async (rows, fn, eligible, message, clear) => {
     const results = await Promise.allSettled(eligible.map((a) => fn(a.id)));
@@ -92,44 +100,52 @@ export function BlogListView() {
   };
   return (
     <ListScreen
-      id="blog"
-      eyebrow="Blogs and news"
-      title="All blogs and news"
-      description="Editorial articles, industry news, technical guides and product announcements for the BBEW storefront."
+      id={kind}
+      eyebrow="Content"
+      title={section.title}
+      description={section.description}
       actions={
         <>
-          <Button variant="secondary" icon={CalendarClock} href="/blog/publication">
+          <Button variant="secondary" icon={CalendarClock} href={`${section.base}/publication`}>
             Publication
           </Button>
-          <Button variant="secondary" icon={FolderTree} href="/blog/categories">
-            Categories
-          </Button>
-          <Button icon={Plus} href="/blog/new">
-            Add article
+          {news ? (
+            <Button variant="secondary" icon={Mail} href="/news/subscribers">
+              Subscribers
+            </Button>
+          ) : (
+            <Button variant="secondary" icon={FolderTree} href="/blog/categories">
+              Categories
+            </Button>
+          )}
+          <Button icon={Plus} href={`${section.base}/new`}>
+            {section.add}
           </Button>
         </>
       }
-      kpis={{ label: 'Article summary', cards: LIST_CARDS, load: blogService.summary, initialCount: 4 }}
-      insights={<BlogInsights />}
+      kpis={{ label: 'Article summary', cards: listCards(section), load: () => blogService.summary(kind), initialCount: 4 }}
+      insights={<BlogInsights kind={kind} />}
       tabs={BLOG_STATUSES.map((s) => ({ value: s, label: STAGE_LABELS[s] }))}
       tabLabel="Article status"
-      load={blogService.list}
-      counts={blogService.counts}
+      load={(q) => blogService.list({ ...q, filters: { ...q.filters, kind } })}
+      counts={(q) => blogService.counts({ ...q, filters: { ...q.filters, kind } })}
       searchPlaceholder="Search title, slug, tag, author or linked SKU…"
       filters={[
+        ...(news ? [] : [
         { key: 'type', label: 'Type', options: [{ value: 'ALL', label: 'All types' }, ...BLOG_TYPES.map((t) => ({ value: t, label: TYPE_LABELS[t] }))] },
         { key: 'categoryId', label: 'Category', options: [{ value: 'ALL', label: 'All categories' }, ...cats.map((c) => ({ value: c.id, label: c.parent ? `${c.parent.name} › ${c.name}` : c.name }))] },
+        ]),
         { key: 'author', label: 'Author', options: [{ value: 'ALL', label: 'All authors' }, ...authors.map((a) => ({ value: a, label: a }))] },
       ]}
       columns={[
-        { key: 'title', header: 'Article', primary: true, cell: (a) => <Stacked main={a.title} detail={`/news/${a.slug}`} /> },
-        { key: 'type', header: 'Type', mobile: 'subtitle', cell: (a) => TYPE_LABELS[a.type] },
+        { key: 'title', header: 'Article', primary: true, cell: (a) => <Stacked main={a.title} detail={articlePath(a)} /> },
+        ...(news ? [] : [{ key: 'type', header: 'Type', mobile: 'subtitle', cell: (a) => TYPE_LABELS[a.type] }]),
         {
           key: 'category',
-          header: 'Category and tags',
+          header: news ? 'Tags' : 'Category and tags',
           cell: (a) => (
             <div className="flex flex-col gap-1">
-              <span className="text-body">{a.category.name}</span>
+              {a.category && <span className="text-body">{a.category.name}</span>}
               <span className="flex flex-wrap gap-1">
                 {a.tags.slice(0, 3).map((t) => (
                   <Badge key={t.id}>{t.name}</Badge>
@@ -138,12 +154,13 @@ export function BlogListView() {
             </div>
           ),
         },
-        { key: 'author', header: 'Author', cell: (a) => a.author },
+        { key: 'author', header: 'Author', mobile: news ? 'subtitle' : undefined, cell: (a) => a.author },
+        ...(news ? [{ key: 'emailed', header: 'Emailed to', cell: (a) => (a.emailedTo == null ? '—' : `${a.emailedTo} subscribers`) }] : []),
         { key: 'status', header: 'Status', mobile: 'end', cell: (a) => <ArticleStatus article={a} /> },
         { key: 'updated', header: 'Updated or scheduled', cell: (a) => <Stacked main={a.scheduledAt ? formatDateTime(a.scheduledAt) : formatDate(a.updatedAt)} detail={a.scheduledAt ? 'Scheduled' : 'Updated'} /> },
       ]}
-      rowHref={(a) => `/blog/edit?id=${a.id}`}
-      caption="Blog and news articles"
+      rowHref={(a) => `${section.base}/edit?id=${a.id}`}
+      caption={section.label}
       reloadKey={reloadKey}
       bulkActions={(rows, clear) => {
         const publishable = rows.filter((a) => ['APPROVED', 'SCHEDULED'].includes(a.revisionStatus ?? a.status));
@@ -170,12 +187,12 @@ export function BlogListView() {
 // ------------------------------------------------------------------- categories (118)
 
 const CATEGORY_CARDS = [
-  { id: 'total', label: 'Blog categories', tone: 'accent', value: (d) => d.total, caption: (d) => `${d.active} active · ${d.archived} archived` },
+  { id: 'total', label: 'Blog categories', value: (d) => d.total, caption: (d) => `${d.active} active · ${d.archived} archived` },
   { id: 'top', label: 'Top-level categories', value: (d) => d.topLevel, caption: (d) => `${d.nested} nested sub-categories` },
   { id: 'categorised', label: 'Categorised articles', value: (d) => d.categorised, caption: (d) => `${d.uncategorised} uncategorised` },
   { id: 'tags', label: 'Article tags', value: (d) => d.tags, caption: () => 'Shared across articles' },
   { id: 'empty', label: 'Empty categories', value: (d) => d.empty, caption: () => 'Safe to delete' },
-  { id: 'dupes', label: 'Duplicate tag candidates', tone: 'signature', value: (d) => d.duplicates, caption: () => 'Ready to merge' },
+  { id: 'dupes', label: 'Duplicate tag candidates', value: (d) => d.duplicates, caption: () => 'Ready to merge' },
 ];
 
 const CATEGORY_VIEWS = [
@@ -200,9 +217,9 @@ export function BlogCategoriesView() {
     <>
       {view === 'list' ? (
         <ListScreen
-          back={{ href: '/blog', label: 'Back to blogs and news' }}
+          back={{ href: '/blog', label: 'Back to blogs' }}
           id="blog-categories"
-          eyebrow="Blogs and news"
+          eyebrow="Blogs"
           title="Blog categories and tags"
           description="Editorial categories (one level of nesting) and article tags. These are separate from the product catalogue."
           actions={
@@ -228,7 +245,7 @@ export function BlogCategoriesView() {
           counts={blogService.categoryCounts}
           searchPlaceholder="Search category name or slug…"
           columns={[
-            { key: 'name', header: 'Category', primary: true, cell: (c) => <Stacked main={c.name} detail={`/news/category/${c.slug}`} /> },
+            { key: 'name', header: 'Category', primary: true, cell: (c) => <Stacked main={c.name} detail={`/blog/category/${c.slug}`} /> },
             { key: 'parent', header: 'Parent', mobile: 'subtitle', cell: (c) => c.parent?.name ?? 'Top level' },
             { key: 'articles', header: 'Articles', align: 'right', cell: (c) => c.articles },
             { key: 'status', header: 'Visibility', mobile: 'end', cell: (c) => <StatusBadge status={c.status} /> },
@@ -239,7 +256,7 @@ export function BlogCategoriesView() {
         />
       ) : (
         <>
-          <PageHeader back={{ href: '/blog', label: 'Back to blogs and news' }} eyebrow="Blogs and news" title="Blog categories and tags" description="Editorial categories (one level of nesting) and article tags. These are separate from the product catalogue." />
+          <PageHeader back={{ href: '/blog', label: 'Back to blogs' }} eyebrow="Blogs" title="Blog categories and tags" description="Editorial categories (one level of nesting) and article tags. These are separate from the product catalogue." />
           <KpiGrid label="Taxonomy summary" cards={CATEGORY_CARDS} data={summary.data} error={summary.error} onRetry={summary.reload} columns={6} className="mb-5" />
           {switcher}
           {view === 'tree' && <CategoryTree reloadKey={reloadKey} />}
@@ -335,7 +352,7 @@ function MergeTags({ reloadKey, onMerged }) {
         {list.data.map(({ from, into }) => (
           <li key={from.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
             <p className="text-body text-fg">
-              Merge <strong className="font-medium">{from.name}</strong> ({from.articles} articles) into <strong className="font-medium">{into.name}</strong> ({into.articles} articles)
+              Merge <strong className="font-semibold">{from.name}</strong> ({from.articles} articles) into <strong className="font-semibold">{into.name}</strong> ({into.articles} articles)
             </p>
             <Button
               size="sm"
@@ -430,14 +447,14 @@ function CategoryDialog({ category, onClose, onSaved }) {
 
 // ------------------------------------------------------------------- publication (119)
 
-const PUBLICATION_CARDS = [
-  { id: 'draft', label: 'Drafts in progress', value: (d) => d.draft, href: '/blog/publication?tab=DRAFT' },
-  { id: 'pending', label: 'Pending approval', tone: 'accent', value: (d) => d.pending, href: '/blog/publication?tab=PENDING_APPROVAL' },
-  { id: 'changes', label: 'Changes requested', value: (d) => d.changesRequested, href: '/blog/publication?tab=CHANGES_REQUESTED' },
-  { id: 'approved', label: 'Approved, ready', value: (d) => d.approved, href: '/blog/publication?tab=APPROVED' },
-  { id: 'scheduled', label: 'Scheduled', value: (d) => d.scheduled, caption: () => 'Europe/London', href: '/blog/publication?tab=SCHEDULED' },
-  { id: 'published', label: 'Published', value: (d) => d.published, href: '/blog/publication?tab=PUBLISHED' },
-  { id: 'featured', label: 'Homepage featured', tone: 'signature', value: (d) => `${d.featured} of ${FEATURED_SLOTS}` },
+const publicationCards = ({ base }) => [
+  { id: 'draft', label: 'Drafts in progress', value: (d) => d.draft, href: `${base}/publication?tab=DRAFT` },
+  { id: 'pending', label: 'Pending approval', value: (d) => d.pending, href: `${base}/publication?tab=PENDING_APPROVAL` },
+  { id: 'changes', label: 'Changes requested', value: (d) => d.changesRequested, href: `${base}/publication?tab=CHANGES_REQUESTED` },
+  { id: 'approved', label: 'Approved, ready', value: (d) => d.approved, href: `${base}/publication?tab=APPROVED` },
+  { id: 'scheduled', label: 'Scheduled', value: (d) => d.scheduled, caption: () => 'Europe/London', href: `${base}/publication?tab=SCHEDULED` },
+  { id: 'published', label: 'Published', value: (d) => d.published, href: `${base}/publication?tab=PUBLISHED` },
+  { id: 'featured', label: 'Homepage featured', value: (d) => `${d.featured} of ${FEATURED_SLOTS}` },
   { id: 'failures', label: 'Publication failures', value: (d) => d.failures, captionTone: 'danger', caption: (d) => (d.failures ? 'Retry below' : 'None') },
 ];
 
@@ -447,7 +464,8 @@ function nextAction(a) {
 }
 
 /** Publication management, design 119: approval, scheduling, featured slots and retries. */
-export function PublicationView() {
+export function PublicationView({ kind = 'blog' }) {
+  const section = SECTIONS[kind];
   const [open, setOpen] = useState(null);
   const [scheduling, setScheduling] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
@@ -462,27 +480,22 @@ export function PublicationView() {
   return (
     <>
       <ListScreen
-        back={{ href: '/blog', label: 'Back to blogs and news' }}
+        back={{ href: section.base, label: section.back }}
         id="publication"
-        eyebrow="Blogs and news"
+        eyebrow={section.label}
         title="Publication management"
         description="Editorial approval, Europe/London scheduling, homepage featured slots and publication retries. Authors cannot approve their own articles."
         actions={
-          <>
-            <Button variant="secondary" href="/approvals">
-              Approval centre
-            </Button>
-            <Button icon={CalendarClock} onClick={() => setScheduling(true)}>
-              Schedule article
-            </Button>
-          </>
+          <Button icon={CalendarClock} onClick={() => setScheduling(true)}>
+            Schedule article
+          </Button>
         }
-        kpis={{ label: 'Workflow summary', cards: PUBLICATION_CARDS, load: blogService.summary }}
-        insights={<PublicationPanels reloadKey={reloadKey} onChanged={reload} onOpen={setOpen} />}
+        kpis={{ label: 'Workflow summary', cards: publicationCards(section), load: () => blogService.summary(kind) }}
+        insights={<PublicationPanels kind={kind} reloadKey={reloadKey} onChanged={reload} onOpen={setOpen} />}
         tabs={BLOG_STATUSES.map((s) => ({ value: s, label: STAGE_LABELS[s] }))}
         tabLabel="Workflow stage"
-        load={blogService.list}
-        counts={blogService.counts}
+        load={(q) => blogService.list({ ...q, filters: { ...q.filters, kind } })}
+        counts={(q) => blogService.counts({ ...q, filters: { ...q.filters, kind } })}
         searchPlaceholder="Search article title or author…"
         columns={[
           { key: 'title', header: 'Article', primary: true, cell: (a) => a.title },
@@ -506,15 +519,15 @@ export function PublicationView() {
           }}
         />
       )}
-      <ScheduleDialog open={scheduling} onClose={() => setScheduling(false)} onDone={reload} />
+      <ScheduleDialog kind={kind} open={scheduling} onClose={() => setScheduling(false)} onDone={reload} />
     </>
   );
 }
 
-function PublicationPanels({ reloadKey, onChanged, onOpen }) {
+function PublicationPanels({ kind, reloadKey, onChanged, onOpen }) {
   const { toast } = useToast();
   const [busy, setBusy] = useState(null);
-  const data = useResource(() => Promise.all([blogService.calendar(), blogService.featured(), blogService.failures()]), [reloadKey]);
+  const data = useResource(() => Promise.all([blogService.calendar(kind), blogService.featured(), blogService.failures(kind)]), [kind, reloadKey]);
   const [calendar, featured, failures] = data.data ?? [];
   const act = async (key, fn, message) => {
     setBusy(key);
@@ -530,13 +543,13 @@ function PublicationPanels({ reloadKey, onChanged, onOpen }) {
   };
   if (!data.data) return <Skeleton className="mb-5 h-48" />;
   return (
-    <div className="mb-5 grid gap-4 lg:grid-cols-3">
+    <div className="mb-5 grid grid-cols-1 gap-4 lg:grid-cols-3">
       <Panel title="Publication calendar" description="Next scheduled, Europe/London">
         {calendar.length ? (
           <ul className="flex flex-col divide-y divide-border">
             {calendar.slice(0, 5).map((a) => (
               <li key={a.id}>
-                <button type="button" onClick={() => onOpen(a)} className="flex min-h-11 w-full flex-col items-start py-2 text-left hover:text-primary-ink">
+                <button type="button" onClick={() => onOpen(a)} className="flex min-h-11 w-full flex-col items-start py-2 text-left hover:text-link">
                   <span className="text-meta text-muted">{formatDateTime(a.scheduledAt)}</span>
                   <span className="text-body">{a.title}</span>
                 </button>
@@ -567,7 +580,7 @@ function PublicationPanels({ reloadKey, onChanged, onOpen }) {
           <ul className="flex flex-col gap-3">
             {failures.map((f) => (
               <li key={f.id} className="rounded-md border border-danger/40 bg-danger-soft p-3 text-fg">
-                <p className="text-body font-medium">{f.reason}</p>
+                <p className="text-body font-semibold">{f.reason}</p>
                 <p className="text-meta text-muted">
                   {f.article.title} · {formatDateTime(f.at)}
                 </p>
@@ -613,8 +626,8 @@ function ReviewDrawer({ article: a, onClose, onChanged }) {
           columns={1}
           items={[
             { label: 'Author', value: a.author },
-            { label: 'Type and category', value: `${TYPE_LABELS[a.type]} · ${a.category.name}` },
-            { label: 'URL', value: mono(`/news/${a.slug}`) },
+            { label: a.category ? 'Type and category' : 'Type', value: [TYPE_LABELS[a.type], a.category?.name].filter(Boolean).join(' · ') },
+            { label: 'URL', value: mono(articlePath(a)) },
             { label: 'Version', value: a.liveVersion ? `v${a.version} (v${a.liveVersion} live)` : `v${a.version}` },
           ]}
         />
@@ -639,8 +652,8 @@ function ReviewDrawer({ article: a, onClose, onChanged }) {
           </>
         )}
         {['APPROVED', 'SCHEDULED'].includes(stage) && (
-          <fieldset className="grid gap-3 rounded-md border border-border p-4 sm:grid-cols-2">
-            <legend className="px-1 text-body font-medium text-fg">{stage === 'SCHEDULED' ? 'Reschedule' : 'Schedule'} (Europe/London)</legend>
+          <fieldset className="grid grid-cols-1 gap-3 rounded-md border border-border p-4 sm:grid-cols-2">
+            <legend className="px-1 text-body font-semibold text-fg">{stage === 'SCHEDULED' ? 'Reschedule' : 'Schedule'} (Europe/London)</legend>
             <TextField label="Publish date" type="date" value={when.date} onChange={(e) => setWhen((w) => ({ ...w, date: e.target.value }))} />
             <TextField label="Time" type="time" value={when.time} onChange={(e) => setWhen((w) => ({ ...w, time: e.target.value }))} />
             <div className="flex flex-wrap gap-2 sm:col-span-2">
@@ -658,7 +671,7 @@ function ReviewDrawer({ article: a, onClose, onChanged }) {
             {a.featured ? 'Remove from homepage' : 'Feature on homepage'}
           </Button>
         )}
-        <Button variant="ghost" icon={Pencil} href={`/blog/edit?id=${a.id}`}>
+        <Button variant="ghost" icon={Pencil} href={`${a.type === 'NEWS' ? '/news' : '/blog'}/edit?id=${a.id}`}>
           Open in editor
         </Button>
         {error && (
@@ -671,8 +684,8 @@ function ReviewDrawer({ article: a, onClose, onChanged }) {
   );
 }
 
-function ScheduleDialog({ open, onClose, onDone }) {
-  const approved = useResource(() => (open ? blogService.list({ tab: 'APPROVED' }) : Promise.resolve([])), [open]);
+function ScheduleDialog({ kind, open, onClose, onDone }) {
+  const approved = useResource(() => (open ? blogService.list({ tab: 'APPROVED', filters: { kind } }) : Promise.resolve([])), [kind, open]);
   const [id, setId] = useState('');
   const [date, setDate] = useState('');
   const [time, setTime] = useState('08:00');
@@ -693,7 +706,7 @@ function ScheduleDialog({ open, onClose, onDone }) {
       }}
     >
       <SelectField label="Article" value={id} onChange={(e) => setId(e.target.value)} options={[{ value: '', label: options.length ? 'Choose an approved article' : 'No approved articles' }, ...options.map((a) => ({ value: a.id, label: a.title }))]} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <TextField label="Publish date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
         <TextField label="Time" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
       </div>

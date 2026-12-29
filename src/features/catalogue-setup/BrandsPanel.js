@@ -17,7 +17,7 @@ import { errorMessage } from '@/lib/api/errors';
 import { useAuth } from '@/lib/auth/AuthProvider';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { SLUG_PATTERN, slugify } from '@/lib/catalogue';
-import { formatInteger, formatPercent } from '@/lib/format';
+import { formatInteger } from '@/lib/format';
 import { useDebouncedValue } from '@/lib/hooks/useDebouncedValue';
 import { useResource } from '@/lib/hooks/useResource';
 import { taxonomyService } from '@/lib/services/catalogue';
@@ -30,7 +30,7 @@ const KPI_CARDS = [
     id: 'active',
     label: 'Active brands',
     value: (d) => d.filter((b) => b.isActive).length,
-    caption: (d) => `${formatPercent(d.filter((b) => b.isActive).length, d.length)} of brands`,
+    caption: () => 'Shown to shoppers',
     captionTone: 'success',
   },
   { id: 'inactive', label: 'Inactive brands', value: (d) => d.filter((b) => !b.isActive).length, caption: () => 'Hidden from shoppers' },
@@ -104,7 +104,7 @@ export function BrandsPanel() {
               <Thumb src={brand.logoUrl} alt="" icon={Factory} fit="contain" />
               <div className="min-w-0 flex-1">
                 <p className="flex flex-wrap items-center gap-1.5">
-                  <span className="truncate text-body font-medium text-fg">{brand.name}</span>
+                  <span className="truncate text-body font-semibold text-fg">{brand.name}</span>
                   {!brand.isActive && <Badge>Inactive</Badge>}
                 </p>
                 <p className="truncate text-meta text-muted">

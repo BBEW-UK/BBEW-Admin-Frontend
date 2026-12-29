@@ -1,49 +1,70 @@
 'use client';
 
-import { CheckCircle2, CreditCard, Plus, Truck } from 'lucide-react';
+import { CheckCircle2, CreditCard, Plus, Store, Truck } from 'lucide-react';
 import { useState } from 'react';
 
 import { useToast } from '@/components/feedback/ToastProvider';
 import { money, CustomerCell, CustomerTypeBadge, customerTypeOptions, dateTime, statusOptions, statusTabs } from '@/components/screens/cells';
+import { ProductThumbs } from '@/components/screens/ProductCell';
 import { ExportButton } from '@/components/screens/ExportDialog';
 import { ListScreen } from '@/components/screens/ListScreen';
-import { StatusBadge } from '@/components/ui/Badge';
+import { PeriodExportButton } from '@/components/screens/PeriodExportButton';
+import { Badge, StatusBadge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { ColumnChart, MeterList } from '@/components/ui/Charts';
+import { SeriesChart, MeterList } from '@/components/ui/Charts';
 import { Stacked } from '@/components/ui/DataTable';
 import { Panel } from '@/components/ui/Panel';
 import { Skeleton } from '@/components/ui/States';
-import { formatInteger, formatMoney, formatPercent } from '@/lib/format';
+import { useAuth } from '@/lib/auth/AuthProvider';
+import { PERMISSIONS } from '@/lib/auth/permissions';
+import { IS_MOCK } from '@/lib/config';
+import { formatInteger, formatMoney } from '@/lib/format';
 import { useResource } from '@/lib/hooks/useResource';
-import { FULFILMENT_METHODS, FULFILMENT_STATUSES, ORDER_STATUSES, orderActions, ordersService, PAYMENT_STATUSES } from '@/lib/services/orders';
+import { FULFILMENT_METHODS, FULFILMENT_STATUSES, isAdminOrder, ORDER_STATUSES, orderActions, ordersService, PAYMENT_STATUSES } from '@/lib/services/orders';
 
 /** Status tabs follow the API's order status; fulfilment is a filter (decision 19 Dec 2026). */
 const TAB_LABELS = { PLACED: 'Placed', CONFIRMED: 'Confirmed', COMPLETED: 'Completed', CANCELLED: 'Cancelled' };
 
 const quantityOf = (o) => (o.lines ? o.lines.reduce((n, l) => n + l.quantity, 0) : null);
 
+/**
+ * The columns people act on come first (order, customer, date, the three statuses, total), so
+ * they show without scrolling on a desktop. Phone cards leave out products, quantity and
+ * invoice: they are one tap away on the order.
+ */
 export const orderColumns = [
-  { key: 'order', header: 'Order', primary: true, cell: (o) => `#${o.orderNumber}` },
+  { key: 'order', header: 'Order', primary: true, cell: (o) => (
+      <span className="flex flex-col items-start gap-1">
+        <span className="text-link min-[360px]:whitespace-nowrap">{o.orderNumber}</span>
+        {isAdminOrder(o) && <Badge tone="info">Created by admin</Badge>}
+      </span>
+    ),
+  },
+  { key: 'customer', header: 'Customer', cell: (o) => <CustomerCell customer={o.customer} />, className: 'max-w-52' },
   { key: 'placed', header: 'Placed', mobile: 'subtitle', cell: (o) => dateTime(o.placedAt) },
-  { key: 'customer', header: 'Customer', cell: (o) => <CustomerCell customer={o.customer} /> },
+  { key: 'status', header: 'Order status', mobile: 'end', cell: (o) => <StatusBadge status={o.status} /> },
+  { key: 'payment', header: 'Payment', cell: (o) => <StatusBadge status={o.paymentStatus} /> },
+  { key: 'fulfilment', header: 'Fulfilment', cell: (o) => <StatusBadge status={o.fulfilmentStatus} label={o.deliveryMethod === 'COLLECTION' && o.fulfilmentStatus === 'PENDING' ? 'Pending (collection)' : undefined} /> },
+  { key: 'total', header: 'Total inc. VAT', align: 'right', mobile: 'end', cell: (o) => money(o.totalIncVat) },
   { key: 'type', header: 'Type', cell: (o) => <CustomerTypeBadge type={o.customer.type} /> },
   {
     key: 'products',
     header: 'Products',
+    mobile: 'hidden',
     cell: (o) =>
       o.lines ? (
-        <Stacked main={o.lines[0]?.name} detail={o.lines.length > 1 ? `+ ${o.lines.length - 1} more` : `Qty ${o.lines[0]?.quantity}`} />
+        <span className="flex items-center gap-3">
+          <ProductThumbs lines={o.lines} max={2} />
+          <Stacked main={o.lines[0]?.name} detail={o.lines.length > 1 ? `+ ${o.lines.length - 1} more` : `Qty ${o.lines[0]?.quantity}`} />
+        </span>
       ) : (
         `${formatInteger(o.lineCount)} ${o.lineCount === 1 ? 'product' : 'products'}`
       ),
-    className: 'max-w-56',
+    className: 'max-w-64',
   },
-  { key: 'qty', header: 'Qty', align: 'right', cell: (o) => (o.lines ? formatInteger(quantityOf(o)) : '—') },
-  { key: 'total', header: 'Total inc. VAT', align: 'right', mobile: 'end', cell: (o) => money(o.totalIncVat) },
-  { key: 'payment', header: 'Payment', cell: (o) => <StatusBadge status={o.paymentStatus} /> },
-  { key: 'status', header: 'Order status', mobile: 'end', cell: (o) => <StatusBadge status={o.status} /> },
-  { key: 'fulfilment', header: 'Fulfilment', cell: (o) => <StatusBadge status={o.fulfilmentStatus} label={o.deliveryMethod === 'COLLECTION' && o.fulfilmentStatus === 'PENDING' ? 'Pending (collection)' : undefined} /> },
-  { key: 'invoice', header: 'Invoice', cell: (o) => (o.invoiceNumber ? <span className="font-mono text-meta">{o.invoiceNumber}</span> : <span className="text-subtle">Not issued</span>) },
+  { key: 'qty', header: 'Qty', align: 'right', mobile: 'hidden', cell: (o) => (o.lines ? formatInteger(quantityOf(o)) : '—') },
+  // Live list rows carry no invoice number (the order's own page shows it).
+  ...(IS_MOCK ? [{ key: 'invoice', header: 'Invoice', mobile: 'hidden', cell: (o) => (o.invoiceNumber ? <span className="font-mono text-meta whitespace-nowrap">{o.invoiceNumber}</span> : <span className="text-subtle">Not issued</span>) }] : []),
 ];
 
 export const orderExportGroups = [
@@ -55,19 +76,19 @@ export const orderExportGroups = [
 ];
 
 const KPI_CARDS = [
-  { id: 'total', label: 'Total orders', tone: 'accent', value: (d) => d.total, caption: (d) => `${formatInteger(d.placed + d.confirmed)} open`, href: '/orders' },
+  { id: 'total', label: 'Total orders', value: (d) => d.total, caption: (d) => `${formatInteger(d.placed + d.confirmed)} open`, href: '/orders' },
   { id: 'placed', label: 'Placed orders', value: (d) => d.placed, caption: () => 'Awaiting confirmation', href: '/orders?tab=PLACED' },
   { id: 'confirmed', label: 'Confirmed orders', value: (d) => d.confirmed, caption: () => 'Being fulfilled', href: '/orders?tab=CONFIRMED' },
   { id: 'processing', label: 'Processing', value: (d) => d.processing, caption: () => 'Picking and packing in warehouse' },
   { id: 'dispatched', label: 'Dispatched or ready', value: (d) => d.dispatched, caption: () => 'With the carrier or at the trade counter' },
   { id: 'delayed', label: 'Delayed', value: (d) => d.delayed, caption: () => 'Customer told of the delay' },
-  { id: 'completed', label: 'Completed orders', value: (d) => d.completed, caption: (d) => `${formatPercent(d.completed, d.total)} of all orders`, href: '/orders?tab=COMPLETED' },
-  { id: 'cancelled', label: 'Cancelled orders', value: (d) => d.cancelled, caption: (d) => `${formatPercent(d.cancelled, d.total)} cancellation rate`, href: '/orders?tab=CANCELLED' },
-  { id: 'retail', label: 'Regular customer orders', value: (d) => d.retail, caption: (d) => `${formatPercent(d.retail, d.total)} of order volume` },
-  { id: 'trade', label: 'Trade account orders', value: (d) => d.trade, caption: (d) => `${formatPercent(d.trade, d.total)} B2B volume` },
-  { id: 'guest', label: 'Guest orders', value: (d) => d.guest, caption: (d) => `${formatPercent(d.guest, d.total)} guest checkout`, href: '/guest-orders' },
-  { id: 'value', label: 'Total order value (inc. VAT)', tone: 'signature', value: (d) => d.totalValueIncVat, format: formatMoney, caption: () => 'Gross booked order value' },
-  { id: 'average', label: 'Average order value', tone: 'accent', value: (d) => d.averageOrderValueIncVat, format: formatMoney, caption: (d) => `Across ${formatInteger(d.total - d.cancelled)} orders` },
+  { id: 'completed', label: 'Completed orders', value: (d) => d.completed, caption: () => 'Delivered or collected', href: '/orders?tab=COMPLETED' },
+  { id: 'cancelled', label: 'Cancelled orders', value: (d) => d.cancelled, caption: () => 'Not fulfilled', href: '/orders?tab=CANCELLED' },
+  { id: 'retail', label: 'Regular customer orders', value: (d) => d.retail, caption: () => 'Retail accounts' },
+  { id: 'trade', label: 'Trade account orders', value: (d) => d.trade, caption: () => 'Approved Trade accounts' },
+  { id: 'guest', label: 'Guest orders', value: (d) => d.guest, caption: () => 'Guest checkout', href: '/guest-orders' },
+  { id: 'value', label: 'Total order value (inc. VAT)', value: (d) => d.totalValueIncVat, format: formatMoney, caption: () => 'Gross booked order value' },
+  { id: 'average', label: 'Average order value', value: (d) => d.averageOrderValueIncVat, format: formatMoney, caption: (d) => `Across ${formatInteger(d.total - d.cancelled)} orders` },
 ];
 
 /**
@@ -77,6 +98,7 @@ const KPI_CARDS = [
  */
 export function OrdersView({ customerType } = {}) {
   const { toast } = useToast();
+  const { can } = useAuth();
   const [reloadKey, setReloadKey] = useState(0);
   const guest = customerType === 'GUEST';
   const scope = (filters) => ({
@@ -84,6 +106,7 @@ export function OrdersView({ customerType } = {}) {
     paymentStatus: filters.paymentStatus,
     fulfilmentStatus: filters.fulfilmentStatus,
     deliveryMethod: filters.deliveryMethod,
+    channel: filters.channel,
   });
   const tabHref = (tab) => `${guest ? '/guest-orders' : '/orders'}${tab ? `?tab=${tab}` : ''}`;
   const kpiCards = (guest ? KPI_CARDS.filter((c) => !['retail', 'trade', 'guest'].includes(c.id)) : KPI_CARDS).map((c) =>
@@ -98,10 +121,11 @@ export function OrdersView({ customerType } = {}) {
       description={
         guest
           ? 'Orders placed through guest checkout. Order, payment and fulfilment status are tracked separately.'
-          : 'Customer orders, Trade purchases, payments, fulfilment and deliveries. Order, payment and fulfilment status are tracked separately.'
+          : 'Track payments, fulfilment and deliveries.'
       }
       actions={
-        <>
+        // Phones: an even two-by-two grid of buttons.
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap">
           <Button variant="secondary" icon={CreditCard} href={guest ? '/guest-payments' : '/orders/payments'}>
             Payments
           </Button>
@@ -110,13 +134,22 @@ export function OrdersView({ customerType } = {}) {
               Delivery
             </Button>
           )}
-          <ExportButton noun="orders" fileName={guest ? 'bbew-guest-orders.csv' : 'bbew-orders.csv'} load={() => ordersService.list({ filters: scope({}) })} groups={orderExportGroups} />
+          {!guest && (
+            <Button variant="secondary" icon={Store} href="/orders/collection">
+              Click & Collect
+            </Button>
+          )}
+          {IS_MOCK ? (
+            <ExportButton noun="orders" fileName={guest ? 'bbew-guest-orders.csv' : 'bbew-orders.csv'} load={() => ordersService.list({ filters: scope({}) })} groups={orderExportGroups} />
+          ) : (
+            !guest && can(PERMISSIONS.ORDERS_EXPORT) && <PeriodExportButton noun="orders" fileName="bbew-orders.csv" download={ordersService.exportCsv} />
+          )}
           {!guest && (
             <Button icon={Plus} href="/orders/new">
               Create order
             </Button>
           )}
-        </>
+        </div>
       }
       kpis={{ label: 'Order summary', cards: kpiCards, load: () => ordersService.summary({ customerType }), initialCount: 4 }}
       insights={<OrderInsights reloadKey={reloadKey} customerType={customerType} />}
@@ -124,12 +157,13 @@ export function OrdersView({ customerType } = {}) {
       tabLabel="Order status"
       load={({ tab, q, filters }) => ordersService.list({ tab, q, filters: scope(filters) })}
       counts={({ q, filters }) => ordersService.counts({ q, filters: scope(filters) })}
-      searchPlaceholder="Search order ID, customer, company, email, SKU or invoice…"
+      searchPlaceholder="Search order, customer or SKU…"
       filters={[
-        ...(guest ? [] : [{ key: 'customerType', label: 'Customer type', options: customerTypeOptions }]),
-        { key: 'paymentStatus', label: 'Payment status', options: statusOptions(PAYMENT_STATUSES, 'Any payment status') },
-        { key: 'fulfilmentStatus', label: 'Fulfilment status', options: statusOptions(FULFILMENT_STATUSES, 'Any fulfilment status') },
-        { key: 'deliveryMethod', label: 'Method', options: statusOptions(FULFILMENT_METHODS, 'Delivery or collection') },
+        ...(guest ? [] : [{ key: 'customerType', label: 'Customer type', options: customerTypeOptions.map((o) => (o.value === 'ALL' ? { ...o, label: 'All customers' } : o)) }]),
+        { key: 'paymentStatus', label: 'Payment status', options: statusOptions(PAYMENT_STATUSES, 'Any payment') },
+        { key: 'fulfilmentStatus', label: 'Fulfilment status', options: statusOptions(FULFILMENT_STATUSES, 'Any fulfilment') },
+        { key: 'deliveryMethod', label: 'Method', options: statusOptions(FULFILMENT_METHODS, 'Any method') },
+        ...(IS_MOCK && !guest ? [{ key: 'channel', label: 'Created by', options: [{ value: 'ALL', label: 'Any source' }, { value: 'MANUAL', label: 'Created by admin' }, { value: 'WEBSITE', label: 'Website' }, { value: 'QUOTATION', label: 'From a quote' }] }] : []),
       ]}
       columns={orderColumns}
       rowHref={(o) => `/orders/view?id=${o.id}`}
@@ -148,14 +182,14 @@ export function OrdersView({ customerType } = {}) {
               const skipped = rows.length - eligible.length;
               toast({
                 title: `${eligible.length - failed} ${eligible.length - failed === 1 ? 'order' : 'orders'} confirmed`,
-                description: [failed && `${failed} could not be confirmed.`, skipped && `${skipped} not placed, so left as they are.`].filter(Boolean).join(' ') || undefined,
+                description: [failed && `${failed} could not be confirmed.`, skipped && `${skipped} not paid or not newly placed, so left as they are.`].filter(Boolean).join(' ') || undefined,
                 tone: failed ? 'warning' : 'success',
               });
               clear();
               setReloadKey((k) => k + 1);
             }}
           >
-            Confirm {eligible.length} placed
+            Confirm {eligible.length} paid
           </Button>
         );
       }}
@@ -170,19 +204,19 @@ function OrderInsights({ reloadKey, customerType }) {
   // Live summaries have no customer-type split yet, so they show progress instead.
   const byStatus = Boolean(customerType) || s?.trade === null;
   return (
-    <div className="mb-5 grid gap-4 lg:mb-6 lg:grid-cols-3">
+    <div className="mb-5 grid grid-cols-1 gap-4 lg:mb-6 lg:grid-cols-3">
       <Panel title="Orders per day" description="Last 30 days" className="lg:col-span-2">
-        {trend.data ? <ColumnChart points={trend.data} caption="Orders per day, last 30 days" /> : <Skeleton className="h-52" />}
+        {trend.data ? <SeriesChart points={trend.data} caption="Orders per day, last 30 days" /> : <Skeleton className="h-52" />}
       </Panel>
-      <Panel title={byStatus ? 'Order progress' : 'Order source'} description={customerType ? 'Share of guest orders' : byStatus ? 'Share of all orders' : 'Customer channel split'}>
+      <Panel title={byStatus ? 'Order progress' : 'Order source'} description={customerType ? 'Guest orders by status' : byStatus ? 'All orders by status' : 'Orders by customer type'}>
         {s && byStatus ? (
           <MeterList
             label={customerType ? 'Guest orders by status' : 'Orders by status'}
             max={s.total}
             items={[
-              { label: 'Completed', value: s.completed, caption: formatPercent(s.completed, s.total) },
-              { label: 'In progress', value: s.placed + s.confirmed, caption: formatPercent(s.placed + s.confirmed, s.total) },
-              { label: 'Cancelled', value: s.cancelled, caption: formatPercent(s.cancelled, s.total) },
+              { label: 'Completed', value: s.completed },
+              { label: 'In progress', value: s.placed + s.confirmed },
+              { label: 'Cancelled', value: s.cancelled },
             ]}
           />
         ) : s ? (
@@ -190,10 +224,9 @@ function OrderInsights({ reloadKey, customerType }) {
             label="Orders by customer type"
             max={s.total}
             items={[
-              { label: 'Trade accounts', value: s.trade, caption: formatPercent(s.trade, s.total) },
-              { label: 'Regular customers', value: s.retail, caption: formatPercent(s.retail, s.total) },
-              { label: 'Guests', value: s.guest, caption: formatPercent(s.guest, s.total) },
-              { label: 'Completion rate', value: s.completed, caption: formatPercent(s.completed, s.total) },
+              { label: 'Trade accounts', value: s.trade },
+              { label: 'Regular customers', value: s.retail },
+              { label: 'Guests', value: s.guest },
             ]}
           />
         ) : (

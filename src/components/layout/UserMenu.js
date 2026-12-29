@@ -67,13 +67,13 @@ export function UserMenu({ placement = 'bottom', compact = false }) {
           compact ? 'p-1' : 'w-full p-2',
         )}
       >
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary font-sans text-meta font-medium text-primary-fg">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary font-sans text-meta font-semibold text-primary-fg">
           {initials(user.firstName, user.lastName)}
         </span>
         {!compact && (
           <>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-body font-medium text-fg">
+              <span className="block truncate text-body font-semibold text-fg">
                 {user.firstName} {user.lastName}
               </span>
               <span className="block truncate text-meta text-muted">{user.email}</span>

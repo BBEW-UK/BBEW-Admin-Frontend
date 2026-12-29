@@ -3,37 +3,30 @@ import { createSeed, mockId } from './seed';
 
 /**
  * Access governance (designs 86, 88–93). Sample data until the backend has access
- * requests, approval rules, an audit log and session lists. Temporary access is a role
- * granted with an expiry, which the staff API already supports (`expiresAt`).
+ * requests, approval rules, an audit log and session lists. Roles never
+ * have an end date: there is no temporary access.
  */
 const s = createSeed(20261225);
 
 const people = staff.map((m) => ({ id: m.user.id, name: `${m.user.firstName} ${m.user.lastName}`, email: m.user.email, isOwner: m.isOwner, invitationPending: m.user.invitationPending, roles: m.roles }));
 const roleByName = (name) => roles.find((r) => r.name === name);
 
-export const REQUEST_STATUSES = ['PENDING', 'UNDER_REVIEW', 'CHANGES_REQUESTED', 'APPROVED', 'REJECTED', 'EXPIRED', 'WITHDRAWN'];
-export const REQUEST_CATEGORIES = ['TEMPORARY_ACCESS', 'ROLE_CHANGE', 'APPROVAL_RULE_CHANGE', 'BULK_CATALOGUE_OPERATION'];
-export const DURATIONS = [
-  { value: 24, label: '24 hours' },
-  { value: 48, label: '48 hours' },
-  { value: 168, label: '7 days' },
-  { value: 720, label: '30 days' },
-];
-
+export const REQUEST_STATUSES = ['PENDING', 'UNDER_REVIEW', 'CHANGES_REQUESTED', 'APPROVED', 'REJECTED', 'WITHDRAWN'];
+export const REQUEST_CATEGORIES = ['ROLE_CHANGE', 'APPROVAL_RULE_CHANGE', 'BULK_CATALOGUE_OPERATION'];
 const REQUESTS = [
-  ['Sarah Jenkins', 'TEMPORARY_ACCESS', 'Sales / Account', 48, 'Covering the sales desk while Priya is on leave.', 'PENDING'],
-  ['James Harrison', 'TEMPORARY_ACCESS', 'Product / Content', 168, 'Publishing the January lighting range.', 'UNDER_REVIEW'],
-  ['Priya Shah', 'ROLE_CHANGE', 'Trade desk', null, 'Now handling trade applications permanently.', 'APPROVED'],
-  ['Tom Gallagher', 'BULK_CATALOGUE_OPERATION', 'Product / Content', 24, 'Bulk price update for 140 cable SKUs from the supplier list.', 'PENDING'],
-  ['Eleanor Wright', 'APPROVAL_RULE_CHANGE', null, null, 'Raise the single-approver refund limit from £250 to £500.', 'PENDING'],
-  ['Sarah Jenkins', 'TEMPORARY_ACCESS', 'Supervisor', 24, 'Approving dispatch batches on Saturday.', 'REJECTED'],
-  ['James Harrison', 'TEMPORARY_ACCESS', 'Sales / Account', 48, 'Quote follow-ups for the hospital project.', 'APPROVED'],
-  ['Eleanor Wright', 'TEMPORARY_ACCESS', 'Trade desk', 168, 'Clearing the application backlog.', 'CHANGES_REQUESTED'],
-  ['Priya Shah', 'TEMPORARY_ACCESS', 'Supervisor', 24, 'Month-end refunds.', 'EXPIRED'],
-  ['Tom Gallagher', 'ROLE_CHANGE', 'Read only', null, 'Contractor access for the catalogue audit.', 'APPROVED'],
+  ['Sarah Jenkins', 'ROLE_CHANGE', 'Sales / Account', 'Taking over part of the sales desk.', 'PENDING'],
+  ['James Harrison', 'ROLE_CHANGE', 'Product / Content', 'Publishing the January lighting range.', 'UNDER_REVIEW'],
+  ['Priya Shah', 'ROLE_CHANGE', 'Trade desk', 'Now handling trade applications permanently.', 'APPROVED'],
+  ['Tom Gallagher', 'BULK_CATALOGUE_OPERATION', 'Product / Content', 'Bulk price update for 140 cable SKUs from the supplier list.', 'PENDING'],
+  ['Eleanor Wright', 'APPROVAL_RULE_CHANGE', null, 'Raise the single-approver refund limit from £250 to £500.', 'PENDING'],
+  ['Sarah Jenkins', 'ROLE_CHANGE', 'Supervisor', 'Approving Saturday dispatch batches.', 'REJECTED'],
+  ['James Harrison', 'ROLE_CHANGE', 'Sales / Account', 'Quote follow-ups for the hospital project.', 'APPROVED'],
+  ['Eleanor Wright', 'ROLE_CHANGE', 'Trade desk', 'Clearing the application backlog.', 'CHANGES_REQUESTED'],
+  ['Priya Shah', 'ROLE_CHANGE', 'Supervisor', 'Month-end refunds.', 'WITHDRAWN'],
+  ['Tom Gallagher', 'ROLE_CHANGE', 'Read only', 'Contractor access for the catalogue audit.', 'APPROVED'],
 ];
 
-export const accessRequests = REQUESTS.map(([requester, category, roleName, hours, justification, status], i) => {
+export const accessRequests = REQUESTS.map(([requester, category, roleName, justification, status], i) => {
   const person = people.find((p) => p.name === requester);
   const submittedAt = s.isoAgo(i * 9 + 3);
   return {
@@ -42,42 +35,13 @@ export const accessRequests = REQUESTS.map(([requester, category, roleName, hour
     requester: { id: person.id, name: person.name },
     category,
     role: roleName ? { id: roleByName(roleName).id, name: roleName } : null,
-    durationHours: hours,
     justification,
     status,
     version: status === 'CHANGES_REQUESTED' ? 1 : s.int(1, 2),
     submittedAt,
     reviewer: ['APPROVED', 'REJECTED', 'CHANGES_REQUESTED', 'UNDER_REVIEW'].includes(status) ? s.pick(people.filter((p) => p.name !== requester && !p.invitationPending)).name : null,
-    decidedAt: ['APPROVED', 'REJECTED', 'CHANGES_REQUESTED', 'EXPIRED'].includes(status) ? s.isoAgo(i * 9) : null,
-    reviewNote: status === 'REJECTED' ? 'Weekend dispatch is covered by the supervisor rota.' : status === 'CHANGES_REQUESTED' ? 'Please narrow this to 48 hours.' : '',
-  };
-});
-
-/** Time-limited role grants (design 90). Auto-renewal is never applied. */
-export const grants = [
-  // [staff, role, expires in hours (negative: already ended), approver, status, extension requested]
-  ['Sarah Jenkins', 'Sales / Account', 40, 'Eleanor Wright', 'ACTIVE'],
-  ['James Harrison', 'Sales / Account', 30, 'Eleanor Wright', 'ACTIVE'],
-  ['Priya Shah', 'Trade desk', 24 * 40, 'Eleanor Wright', 'ACTIVE'],
-  ['Tom Gallagher', 'Read only', 24 * 25, 'James Harrison', 'ACTIVE'],
-  ['James Harrison', 'Product / Content', 20, 'Eleanor Wright', 'ACTIVE', true],
-  ['Hannah Moss', 'Read only', -24 * 19, 'Eleanor Wright', 'EXPIRED'],
-  ['Priya Shah', 'Supervisor', -24 * 4, 'James Harrison', 'EXPIRED'],
-  ['Sarah Jenkins', 'Supervisor', -24 * 9, 'Eleanor Wright', 'REVOKED'],
-].map(([name, roleName, expiresIn, approver, status, extensionRequested], i) => {
-  const person = people.find((p) => p.name === name);
-  const role = roleByName(roleName);
-  return {
-    id: mockId('0702', i + 1),
-    number: `EXT-${210 - i}`,
-    staff: { id: person.id, name },
-    role: { id: role.id, name: roleName, permissions: role.permissions },
-    grantedAt: s.isoAgo(24 * s.int(2, 30)),
-    expiresAt: expiresIn >= 0 ? s.isoAhead(expiresIn) : s.isoAgo(-expiresIn),
-    approver,
-    status,
-    extensionRequested: Boolean(extensionRequested),
-    reason: s.pick(['Holiday cover', 'Project work', 'Month-end close', 'Catalogue audit']),
+    decidedAt: ['APPROVED', 'REJECTED', 'CHANGES_REQUESTED', 'WITHDRAWN'].includes(status) ? s.isoAgo(i * 9) : null,
+    reviewNote: status === 'REJECTED' ? 'Weekend dispatch is covered by the supervisor rota.' : status === 'CHANGES_REQUESTED' ? 'Please say which applications this covers.' : '',
   };
 });
 
@@ -93,7 +57,6 @@ export const approvalRules = [
   ['Inventory', 'Write off stock', 'Value over £500 ex VAT', 'AMOUNT', '500.00', 'SINGLE', 8, 'Supervisor'],
   ['Website content', 'Publish policy', 'Any change', 'ALWAYS', null, 'SINGLE', 48, 'Owner'],
   ['Blogs and news', 'Publish article', 'Any change', 'ALWAYS', null, 'SINGLE', 24, 'Supervisor'],
-  ['Roles and access', 'Grant temporary access', 'Any grant', 'ALWAYS', null, 'SINGLE', 4, 'Owner'],
 ].map(([module, action, trigger, kind, threshold, mode, slaHours, escalateTo], i) => ({
   id: mockId('0703', i + 1),
   number: `RUL-${String(i + 1).padStart(3, '0')}`,
@@ -113,7 +76,7 @@ export const approvalRules = [
 
 const AUDIT_EVENTS = [
   ['Roles and access', 'Role granted', 'ROLE', 'SUCCESS'],
-  ['Roles and access', 'Temporary access revoked', 'GRANT', 'SUCCESS'],
+  ['Roles and access', 'Role removed', 'ROLE', 'SUCCESS'],
   ['Roles and access', 'Self-approval blocked', 'REQUEST', 'FAILED'],
   ['Products', 'Product published', 'PRODUCT', 'SUCCESS'],
   ['Products', 'Product price changed', 'PRODUCT', 'SUCCESS'],

@@ -72,7 +72,7 @@ export function AcceptInvitationView() {
           <LinkIcon aria-hidden className="size-7" />
         </span>
         <div>
-          <h1 className="font-display text-title font-medium tracking-tight text-fg">This invitation link does not work</h1>
+          <h1 className="font-display text-title tracking-tight text-fg">This invitation link does not work</h1>
           <p className="mt-2 text-caption text-muted">
             {errors.tokenProblem ? 'It has been used already or has expired.' : 'The link is missing its token.'}{' '}
             Invitation links work once and expire after 72 hours. Ask the person who invited you to send it again.
@@ -98,7 +98,7 @@ export function AcceptInvitationView() {
             <CircleCheck aria-hidden className="size-7" />
           </motion.span>
           <div>
-            <h1 className="font-display text-title font-medium tracking-tight text-fg">You&rsquo;re all set</h1>
+            <h1 className="font-display text-title tracking-tight text-fg">You&rsquo;re all set</h1>
             <p className="mt-2 text-caption text-muted">Your password is saved. Sign in with your work email to continue.</p>
           </div>
           <Button href="/login" fullWidth>
@@ -108,7 +108,7 @@ export function AcceptInvitationView() {
       ) : (
         <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
           <div className="mb-1">
-            <h1 className="font-display text-title font-medium tracking-tight text-fg">Welcome to BBEW Admin</h1>
+            <h1 className="font-display text-title tracking-tight text-fg">Welcome to BBEW Admin</h1>
             <p className="mt-1 text-caption text-muted">
               Choose a password to finish setting up your account. At least {PASSWORD_MIN} characters; a few unrelated
               words work well.

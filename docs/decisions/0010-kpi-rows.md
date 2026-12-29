@@ -31,6 +31,8 @@ discounts, dormant accounts, staff MFA, stock, variants, quotations, baskets).
   service; in live mode the service throws `ApiNotAvailableError` and the cards show
   "Not available yet".
 - One component, `KpiGrid` / `KpiCard` (`components/ui/KpiCards.js`), renders them all.
+  Its card colours were replaced by `default` and `highlight` in
+  [0016](0016-client-admin-review.md).
   Money totals are worked out in services (standing in for the backend) and arrive as
   decimal strings; the UI only formats them. Percentages of counts are worked out in the
   UI.

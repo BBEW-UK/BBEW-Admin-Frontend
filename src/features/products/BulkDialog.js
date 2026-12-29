@@ -7,9 +7,10 @@ import { useToast } from '@/components/feedback/ToastProvider';
 import { Button } from '@/components/ui/Button';
 import { ChipPicker } from '@/components/ui/ChipPicker';
 import { Dialog } from '@/components/ui/Dialog';
-import { SelectField } from '@/components/ui/Field';
+import { SelectField, TextField } from '@/components/ui/Field';
+import { Switch } from '@/components/ui/Switch';
 import { errorMessage } from '@/lib/api/errors';
-import { MAX_ADDITIONAL_CATEGORIES, MAX_TAGS, VISIBILITIES, VISIBILITY_HINTS, VISIBILITY_LABELS } from '@/lib/catalogue';
+import { MAX_ADDITIONAL_CATEGORIES, MAX_TAGS, VAT_LABELS, VAT_PERCENTS, VAT_RATES, VISIBILITIES, VISIBILITY_HINTS, VISIBILITY_LABELS, discountError } from '@/lib/catalogue';
 import { productsService } from '@/lib/services/catalogue';
 
 /** What each bulk action asks for and how it is sent (POST /products/bulk and /bulk/status). */
@@ -18,6 +19,9 @@ const ACTIONS = {
   DRAFT: { title: 'Unpublish products', button: 'Unpublish', note: 'They go back to draft and leave the storefront.' },
   ARCHIVED: { title: 'Archive products', button: 'Archive', note: 'Archived products leave the storefront. Orders and links can still refer to them.' },
   SET_VISIBILITY: { title: 'Change visibility', button: 'Change visibility' },
+  SET_SPONSORED: { title: 'Sponsor products', button: 'Save', note: 'Sponsored products are promoted on the storefront and marked “Sponsored”.' },
+  SET_DISCOUNT: { title: 'Set a discount', button: 'Save discount', note: 'Taken off both the retail and the Trade price. Customers see the usual price struck through.' },
+  SET_VAT: { title: 'VAT on or off', button: 'Save VAT' },
   SET_BRAND: { title: 'Change brand', button: 'Change brand' },
   ADD_TAGS: { title: 'Add tags', button: 'Add tags' },
   REMOVE_TAGS: { title: 'Remove tags', button: 'Remove tags' },
@@ -26,7 +30,7 @@ const ACTIONS = {
 };
 const STATUS_KINDS = new Set(['PUBLISHED', 'DRAFT', 'ARCHIVED']);
 
-const EMPTY = { visibility: 'PUBLIC', restrictedRangeId: '', brandId: '', tagIds: [], categoryIds: [] };
+const EMPTY = { visibility: 'PUBLIC', brandId: '', tagIds: [], categoryIds: [], sponsored: true, discount: true, percent: '', chargeVat: true, vatRate: 'STANDARD' };
 
 export function BulkDialog({ action, productIds, products, lookups, onClose, onDone }) {
   const { toast } = useToast();
@@ -56,12 +60,15 @@ export function BulkDialog({ action, productIds, products, lookups, onClose, onD
   function body() {
     switch (action) {
       case 'SET_VISIBILITY':
-        if (form.visibility === 'RESTRICTED' && !form.restrictedRangeId) throw new Error('Choose the restricted range.');
-        return {
-          type: action,
-          visibility: form.visibility,
-          restrictedRangeId: form.visibility === 'RESTRICTED' ? form.restrictedRangeId : null,
-        };
+        return { type: action, visibility: form.visibility, restrictedRangeId: null };
+      case 'SET_SPONSORED':
+        return { type: action, sponsored: form.sponsored };
+      case 'SET_DISCOUNT':
+        if (!form.discount) return { type: action, discountPercent: null };
+        if (discountError(form.percent)) throw new Error(discountError(form.percent));
+        return { type: action, discountPercent: Number(form.percent) };
+      case 'SET_VAT':
+        return { type: action, vatRate: form.chargeVat ? form.vatRate : 'EXEMPT' };
       case 'SET_BRAND':
         return { type: action, brandId: form.brandId || null };
       case 'ADD_TAGS':
@@ -138,7 +145,7 @@ export function BulkDialog({ action, productIds, products, lookups, onClose, onD
               <li key={f.productId} className="flex gap-2 rounded-md border border-border bg-surface-2 p-3 text-body">
                 <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-danger" />
                 <span className="min-w-0">
-                  <span className="block truncate font-medium text-fg">{name(f.productId)}</span>
+                  <span className="block truncate font-semibold text-fg">{name(f.productId)}</span>
                   <span className="block text-muted">{f.message}</span>
                 </span>
               </li>
@@ -155,24 +162,31 @@ export function BulkDialog({ action, productIds, products, lookups, onClose, onD
           {config?.note && <p className="text-caption text-muted">{config.note}</p>}
 
           {action === 'SET_VISIBILITY' && (
+            <SelectField
+              label="Visibility"
+              value={form.visibility}
+              onChange={(e) => set({ visibility: e.target.value })}
+              options={VISIBILITIES.filter((v) => v !== 'RESTRICTED').map((v) => ({ value: v, label: VISIBILITY_LABELS[v] }))}
+              hint={VISIBILITY_HINTS[form.visibility]}
+            />
+          )}
+
+          {action === 'SET_SPONSORED' && <Switch label="Sponsored" checked={form.sponsored} onChange={(sponsored) => set({ sponsored })} />}
+
+          {action === 'SET_DISCOUNT' && (
             <>
-              <SelectField
-                label="Visibility"
-                value={form.visibility}
-                onChange={(e) => set({ visibility: e.target.value })}
-                options={VISIBILITIES.map((v) => ({ value: v, label: VISIBILITY_LABELS[v] }))}
-                hint={VISIBILITY_HINTS[form.visibility]}
-              />
-              {form.visibility === 'RESTRICTED' && (
-                <SelectField
-                  label="Restricted range"
-                  value={form.restrictedRangeId}
-                  onChange={(e) => set({ restrictedRangeId: e.target.value })}
-                  options={[
-                    { value: '', label: lookups.ranges.data ? 'Choose a range…' : 'Loading ranges…', disabled: true },
-                    ...(lookups.ranges.data ?? []).map((r) => ({ value: r.id, label: r.name })),
-                  ]}
-                />
+              <Switch label="Discount these products" description="Switch off to remove their discount." checked={form.discount} onChange={(discount) => set({ discount })} />
+              {form.discount && (
+                <TextField label="Discount (%)" inputMode="decimal" value={form.percent} onChange={(e) => set({ percent: e.target.value })} placeholder="e.g. 10" />
+              )}
+            </>
+          )}
+
+          {action === 'SET_VAT' && (
+            <>
+              <Switch label="Charge VAT" description="Switch off for products sold without VAT (exempt)." checked={form.chargeVat} onChange={(chargeVat) => set({ chargeVat })} />
+              {form.chargeVat && (
+                <SelectField label="VAT rate" value={form.vatRate} onChange={(e) => set({ vatRate: e.target.value })} options={VAT_RATES.filter((v) => v !== 'EXEMPT').map((v) => ({ value: v, label: `${VAT_LABELS[v]} (${VAT_PERCENTS[v]})` }))} />
               )}
             </>
           )}
@@ -192,7 +206,7 @@ export function BulkDialog({ action, productIds, products, lookups, onClose, onD
               max={MAX_TAGS}
               value={form.tagIds}
               onChange={(tagIds) => set({ tagIds })}
-              options={(lookups.tags.data ?? []).map((t) => ({ value: t.id, label: t.name }))}
+              options={(lookups.tags.data ?? []).map((t) => ({ value: t.id, label: t.name, colour: t.colour }))}
               placeholder="Choose a tag…"
             />
           )}

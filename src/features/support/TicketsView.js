@@ -35,7 +35,7 @@ const TABS = [
 const exportGroups = [
   { id: 'ticket', label: 'Ticket', required: true, columns: ['Ticket', 'Subject', 'Status', 'Priority', 'Created'].map((k) => ({ label: k, value: (r) => r[k] })) },
   { id: 'customer', label: 'Customer', columns: ['Customer', 'Customer type'].map((k) => ({ label: k, value: (r) => r[k] })) },
-  { id: 'handling', label: 'Handling', columns: ['Category', 'Agent', 'SLA state'].map((k) => ({ label: k, value: (r) => r[k] })) },
+  { id: 'handling', label: 'Handling', columns: ['Category', 'Resolve By', 'SLA state'].map((k) => ({ label: k, value: (r) => r[k] })) },
 ];
 
 /** All support tickets (design 175) and the queue screens (180–190). */
@@ -87,7 +87,7 @@ export function TicketsView() {
           },
           { key: 'category', header: 'Category', cell: (t) => t.category.name },
           { key: 'priority', header: 'Priority', cell: (t) => <PriorityBadge priority={t.priority} /> },
-          { key: 'agent', header: 'Agent', cell: (t) => t.agent ?? <span className="text-muted">Unassigned</span> },
+          { key: 'agent', header: 'Resolve By', cell: (t) => t.agent ?? <span className="text-muted">Unassigned</span> },
           { key: 'status', header: 'Status', mobile: 'end', cell: (t) => <TicketStatus status={t.status} /> },
           { key: 'sla', header: 'SLA', cell: (t) => <SlaCell sla={t.sla} /> },
           { key: 'created', header: 'Created', cell: (t) => formatDateTime(t.createdAt) },

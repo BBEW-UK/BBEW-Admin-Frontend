@@ -7,6 +7,7 @@ import { useLayoutEffect, useState } from 'react';
 import { useToast } from '@/components/feedback/ToastProvider';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { RecordColumns, RecordLoader } from '@/components/screens/RecordScreen';
+import { ProductCell } from '@/components/screens/ProductCell';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { Dialog } from '@/components/ui/Dialog';
@@ -16,9 +17,9 @@ import { errorMessage } from '@/lib/api/errors';
 import { formatDateTime } from '@/lib/format';
 import { useDebouncedValue } from '@/lib/hooks/useDebouncedValue';
 import { useResource } from '@/lib/hooks/useResource';
-import { BLOG_TYPES, blogService } from '@/lib/services/blog';
+import { articlePath, BLOG_TYPES, blogService } from '@/lib/services/blog';
 
-import { ArticleStatus, TYPE_LABELS } from './BlogViews';
+import { ArticleStatus, SECTIONS, TYPE_LABELS } from './BlogViews';
 
 /** Content blocks the editor can insert (design 116). Rendered by the storefront. */
 const BLOCKS = ['BS 7671 callout', 'Technical spec table', 'Related product strip', 'Trade account call to action', 'Two-column image gallery', 'Datasheet card', 'Key takeaways box', 'Contractor quote'];
@@ -30,25 +31,27 @@ const slugify = (text) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
 
-/** Add article (design 116) and edit article with versions (design 117). */
-export function ArticleEditor() {
+/** Add (design 116) and edit (design 117) a blog or a news article. @param {{ kind?: 'blog' | 'news' }} props */
+export function ArticleEditor({ kind = 'blog' }) {
+  const section = SECTIONS[kind];
   const params = useSearchParams();
   const id = params.get('id');
-  if (!id) return <Editor article={null} />;
+  if (!id) return <Editor article={null} section={section} />;
   return (
-    <RecordLoader key={params.get('v') ?? ''} get={blogService.get} backHref="/blog" backLabel="Back to all articles" noun="Article">
-      {(a) => <Editor key={`${a.id}-${a.version}-${a.status}-${a.revisionStatus}`} article={a} />}
+    <RecordLoader key={params.get('v') ?? ''} get={blogService.get} backHref={section.base} backLabel={section.back} noun="Article">
+      {(a) => <Editor key={`${a.id}-${a.version}-${a.status}-${a.revisionStatus}`} article={a} section={section} />}
     </RecordLoader>
   );
 }
 
-function Editor({ article }) {
+function Editor({ article, section }) {
+  const news = section.kind === 'news';
   const router = useRouter();
   const { toast } = useToast();
   const [form, setForm] = useState(() => ({
     title: article?.title ?? '',
     slug: article?.slug ?? '',
-    type: article?.type ?? 'BLOG',
+    type: article?.type ?? (news ? 'NEWS' : 'BLOG'),
     categoryId: article?.categoryId ?? '',
     tagIds: article?.tagIds ?? [],
     excerpt: article?.excerpt ?? '',
@@ -74,10 +77,10 @@ function Editor({ article }) {
     setBusy(submit ? 'submit' : 'draft');
     setError(null);
     try {
-      if (!form.categoryId) throw new Error('Choose a category.');
+      if (!news && !form.categoryId) throw new Error('Choose a category.');
       const saved = await blogService.save({ ...form, id: article?.id, slug, productIds: form.products.map((p) => p.id) }, { submit });
       toast({ title: submit ? `v${saved.version} submitted for approval` : 'Draft saved', description: saved.revisionStatus ? `Visitors still see v${saved.liveVersion} until v${saved.version} is published.` : undefined, tone: 'success' });
-      router.push(submit ? '/blog/publication?tab=PENDING_APPROVAL' : `/blog/edit?id=${saved.id}`);
+      router.push(submit ? `${section.base}/publication?tab=PENDING_APPROVAL` : `${section.base}/edit?id=${saved.id}`);
       if (!submit) setBusy(null);
     } catch (e) {
       setError(e instanceof Error && !e.code ? e.message : errorMessage(e));
@@ -90,7 +93,7 @@ function Editor({ article }) {
     try {
       const copy = await blogService.duplicate(article.id);
       toast({ title: 'Duplicated as a new draft', tone: 'success' });
-      router.push(`/blog/edit?id=${copy.id}`);
+      router.push(`${section.base}/edit?id=${copy.id}`);
     } catch (e) {
       setError(errorMessage(e));
       setBusy(null);
@@ -100,8 +103,8 @@ function Editor({ article }) {
   return (
     <>
       <PageHeader
-        eyebrow="Blogs and news"
-        title={article ? article.title : 'Create article'}
+        eyebrow={section.label}
+        title={article ? article.title : section.add}
         description={article ? undefined : 'Link products by SKU; never type trade prices into articles. The storefront shows each customer their own price.'}
         actions={
           <>
@@ -145,9 +148,10 @@ function Editor({ article }) {
                   value={form.slug}
                   onChange={(e) => set({ slug: slugify(e.target.value) })}
                   placeholder={slugify(form.title)}
-                  hint={slugChanged ? `Changing a published URL adds a 301 redirect from /news/${article.slug}.` : `bbew.co.uk/news/${slug || '…'}`}
+                  hint={slugChanged ? `Changing a published URL adds a 301 redirect from ${articlePath(article)}.` : `bbew.co.uk${section.base}/${slug || '…'}`}
                 />
-                <div className="grid gap-4 sm:grid-cols-2">
+                {!news && (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <SelectField label="Content type" value={form.type} onChange={(e) => set({ type: e.target.value })} options={BLOG_TYPES.map((t) => ({ value: t, label: TYPE_LABELS[t] }))} />
                   <SelectField
                     label="Category"
@@ -156,6 +160,7 @@ function Editor({ article }) {
                     options={[{ value: '', label: 'Choose a category' }, ...cats.map((c) => ({ value: c.id, label: c.parent ? `${c.parent.name} › ${c.name}` : c.name }))]}
                   />
                 </div>
+                )}
                 <TextArea
                   label="Excerpt"
                   rows={2}
@@ -207,7 +212,7 @@ function Editor({ article }) {
                   ]}
                 />
               ) : (
-                <p className="text-caption text-muted">Unsaved draft. Another editor approves it before it can be scheduled or published.</p>
+                <p className="text-caption text-muted">Unsaved draft. Another editor approves it before it can be scheduled or published.{news && ' Publishing emails it to everyone subscribed to news.'}</p>
               )}
             </Panel>
             <Panel title="Tags">
@@ -230,7 +235,7 @@ function Editor({ article }) {
           </>
         }
       />
-      {article && <VersionHistory open={historyOpen} article={article} onClose={() => setHistoryOpen(false)} onRestored={(a) => router.replace(`/blog/edit?id=${a.id}&v=${a.version}`)} />}
+      {article && <VersionHistory open={historyOpen} article={article} onClose={() => setHistoryOpen(false)} onRestored={(a) => router.replace(`${section.base}/edit?id=${a.id}&v=${a.version}`)} />}
     </>
   );
 }
@@ -245,9 +250,7 @@ function RelatedProducts({ value, onChange }) {
         <ul className="mb-3 flex flex-col divide-y divide-border">
           {value.map((p) => (
             <li key={p.id} className="flex items-center justify-between gap-2 py-1">
-              <span className="min-w-0 text-body">
-                {p.name} <span className="font-mono text-meta text-muted">{p.sku}</span>
-              </span>
+              <ProductCell name={p.name} sku={p.sku} src={p.imageUrl} className="text-body" />
               <Button variant="ghost" size="sm" icon={X} aria-label={`Remove ${p.name}`} onClick={() => onChange(value.filter((x) => x.id !== p.id))} />
             </li>
           ))}
@@ -268,8 +271,7 @@ function RelatedProducts({ value, onChange }) {
                     setQ('');
                   }}
                 >
-                  <span>{p.name}</span>
-                  <span className="font-mono text-meta text-muted">{p.sku}</span>
+                  <ProductCell name={p.name} sku={p.sku} src={p.imageUrl} className="py-1.5" />
                 </button>
               </li>
             ))}

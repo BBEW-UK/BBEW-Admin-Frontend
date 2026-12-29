@@ -1,6 +1,8 @@
-import { ApiError } from '@/lib/api/errors';
+import { ApiError, ApiNotAvailableError } from '@/lib/api/errors';
 import { apiRequest, toQuery } from '@/lib/api/http';
-import { readMockSessionUser } from '@/lib/api/auth.mock';
+import { mockSessionIsOwner, readMockSessionUser } from '@/lib/api/auth.mock';
+import { isOwnerOnly } from '@/lib/auth/permissions';
+import { PASSWORD_MIN } from '@/lib/config';
 import { delay } from '@/lib/mock/delay';
 import { MOCK_STAFF_USER, mockStore } from '@/lib/mock/store';
 
@@ -11,10 +13,9 @@ import { clone, defineService, paginate, toPage, withinDays } from './service';
  *
  * staffService:
  *   list({ limit, cursor })                  → { items: StaffMember[], nextCursor }
- *   invite({ email, firstName, lastName, roles: [{ roleId, expiresAt }] })
- *                                            → { member: StaffMember, created: boolean }
- *   resendInvitation(userId)                 → { invitationPending }
- *   grantRole(userId, { roleId, expiresAt }) → StaffMember
+ *   create({ email, firstName, lastName, password, roleIds }) → StaffMember
+ *   setPassword(userId, password)            → null
+ *   grantRole(userId, { roleId })            → StaffMember
  *   removeRole(userId, roleId)               → null
  *   summary()                                → KPI counts (live: reads every page of the list)
  *
@@ -24,6 +25,10 @@ import { clone, defineService, paginate, toPage, withinDays } from './service';
  *   create({ name, description, permissions }) → Role
  *   update(roleId, { name?, description?, permissions? }) → Role
  *   remove(roleId)                           → null
+ *
+ * The main admin (Owner) creates each account with its password and is the only one who
+ * can change it; nobody is invited by email, and roles have no end date. The API can only
+ * invite so far, so creating and changing passwords are mock only (docs/backend-review.md).
  *
  * Rules the API enforces (and the screens explain): nobody changes their own roles; you
  * can't grant permissions you don't hold; the Owner role is read-only; template roles
@@ -41,7 +46,6 @@ function staffSummary(members, extra = {}) {
     total: members.length,
     active: members.filter((m) => !m.user.disabled && !m.user.invitationPending).length,
     suspended: members.filter((m) => m.user.disabled).length,
-    invited: members.filter((m) => m.user.invitationPending).length,
     addedLast30Days: members.filter((m) => withinDays(m.user.createdAt, 30, now)).length,
     withRoles: members.filter((m) => m.roles.some((r) => r.active)).length,
     mfaEnabled: null,
@@ -68,13 +72,13 @@ const liveStaff = {
     }
     return staffSummary(members);
   },
-  async invite(input) {
-    const { data, status } = await apiRequest('/admin/staff', { method: 'POST', body: input, withMeta: true });
-    return { member: data, created: status === 201 };
+  async create() {
+    throw new ApiNotAvailableError({ module: 'Creating staff accounts', phase: 'Phase 1 follow-up' });
   },
-  resendInvitation: (userId) => apiRequest(`/admin/staff/${userId}/invitation`, { method: 'POST' }),
-  grantRole: (userId, { roleId, expiresAt }) =>
-    apiRequest(`/admin/staff/${userId}/roles`, { method: 'POST', body: { roleId, expiresAt: expiresAt ?? null } }),
+  async setPassword() {
+    throw new ApiNotAvailableError({ module: 'Changing staff passwords', phase: 'Phase 1 follow-up' });
+  },
+  grantRole: (userId, { roleId }) => apiRequest(`/admin/staff/${userId}/roles`, { method: 'POST', body: { roleId, expiresAt: null } }),
   removeRole: (userId, roleId) => apiRequest(`/admin/staff/${userId}/roles/${roleId}`, { method: 'DELETE' }),
 };
 
@@ -113,11 +117,12 @@ function assertNotSelf(userId) {
   if (userId === MOCK_STAFF_USER.userId) throw fail('SELF_ROLE_CHANGE_FORBIDDEN', 'You cannot change your own roles.', 403);
 }
 
-function assertExpiry(role, expiresAt) {
-  if (!expiresAt) return;
-  if (role.isOwner || Date.parse(expiresAt) <= Date.now()) {
-    throw fail('INVALID_ROLE_EXPIRY', 'Invalid expiry.', 400);
-  }
+function assertOwner(message) {
+  if (!mockSessionIsOwner()) throw fail('OWNER_ONLY', message, 403);
+}
+
+function assertPassword(password) {
+  if ((password ?? '').length < PASSWORD_MIN) throw fail('PASSWORD_POLICY_VIOLATION', `Use at least ${PASSWORD_MIN} characters.`, 400);
 }
 
 function recountRoles() {
@@ -126,13 +131,13 @@ function recountRoles() {
   }
 }
 
-function assignment(role, expiresAt) {
+function assignment(role) {
   return {
     id: role.id,
     name: role.name,
     templateKey: role.templateKey,
     grantedAt: new Date().toISOString(),
-    expiresAt: expiresAt ?? null,
+    expiresAt: null,
     active: true,
   };
 }
@@ -159,22 +164,13 @@ const mockStaff = {
     });
   },
 
-  async invite({ email, firstName, lastName, roles }) {
+  async create({ email, firstName, lastName, password, roleIds }) {
     await delay(600);
+    assertOwner('Only the main admin can create staff accounts.');
+    assertPassword(password);
     const normalised = email.trim().toLowerCase();
-    const grants = roles.map(({ roleId, expiresAt }) => {
-      const role = findRole(roleId);
-      assertExpiry(role, expiresAt);
-      return assignment(role, expiresAt);
-    });
-    const existing = mockStore.staff.find((s) => s.user.email === normalised);
-    if (existing) {
-      for (const grant of grants) {
-        if (!existing.roles.some((r) => r.id === grant.id)) existing.roles.push(grant);
-      }
-      refreshOwner(existing);
-      recountRoles();
-      return { member: staffView(existing), created: false };
+    if (mockStore.staff.some((s) => s.user.email === normalised)) {
+      throw fail('EMAIL_TAKEN', 'A staff account already uses this email.', 409);
     }
     const member = {
       user: {
@@ -182,32 +178,36 @@ const mockStaff = {
         email: normalised,
         firstName: firstName.trim(),
         lastName: lastName.trim(),
-        emailVerified: false,
-        invitationPending: true,
+        emailVerified: true,
+        invitationPending: false,
         disabled: false,
         createdAt: new Date().toISOString(),
       },
       isOwner: false,
-      roles: grants,
+      roles: roleIds.map((id) => assignment(findRole(id))),
     };
     refreshOwner(member);
     mockStore.staff.push(member);
     recountRoles();
-    return { member: staffView(member), created: true };
+    return staffView(member);
   },
 
-  async resendInvitation(userId) {
+  /** The mock keeps no passwords; it checks the rules and who is asking. */
+  async setPassword(userId, password) {
     await delay(500);
-    return { invitationPending: findStaff(userId).user.invitationPending };
+    assertOwner('Only the main admin can change a staff password.');
+    findStaff(userId);
+    assertPassword(password);
+    return null;
   },
 
-  async grantRole(userId, { roleId, expiresAt }) {
+  async grantRole(userId, { roleId }) {
     await delay(450);
     assertNotSelf(userId);
     const member = findStaff(userId);
     const role = findRole(roleId);
-    assertExpiry(role, expiresAt);
-    member.roles = [...member.roles.filter((r) => r.id !== roleId), assignment(role, expiresAt)].sort((a, b) =>
+    if (role.isOwner) assertOwner('Only the main admin can grant the Owner role.');
+    member.roles = [...member.roles.filter((r) => r.id !== roleId), assignment(role)].sort((a, b) =>
       a.name.localeCompare(b.name),
     );
     refreshOwner(member);
@@ -237,6 +237,12 @@ function assertKnownPermissions(permissions = []) {
   if (unknown.length) throw fail('UNKNOWN_PERMISSION', 'Unknown permission.', 400, unknown.map((key) => ({ key })));
 }
 
+/** A sub-admin can't add or remove the permissions only the main admin hands out. */
+function assertOwnerOnlyUnchanged(before, after) {
+  const changed = [...before, ...after].filter((key) => isOwnerOnly(key) && before.includes(key) !== after.includes(key));
+  if (changed.length) assertOwner('Only the main admin can set permissions for roles, the approval queue and staff.');
+}
+
 function assertUniqueName(name, exceptId) {
   const taken = mockStore.roles.some((r) => r.id !== exceptId && r.name.toLowerCase() === name.trim().toLowerCase());
   if (taken) throw fail('ROLE_NAME_TAKEN', 'Role names must be unique.', 409);
@@ -263,6 +269,7 @@ const mockRoles = {
     await delay(500);
     assertUniqueName(name);
     assertKnownPermissions(permissions);
+    assertOwnerOnlyUnchanged([], permissions);
     const now = new Date().toISOString();
     const role = {
       id: `mock-role-${Date.now()}`,
@@ -294,6 +301,7 @@ const mockRoles = {
     if (description !== undefined) role.description = description?.trim() || null;
     if (permissions !== undefined) {
       assertKnownPermissions(permissions);
+      assertOwnerOnlyUnchanged(role.permissions, permissions);
       role.permissions = [...permissions].sort();
     }
     role.updatedAt = new Date().toISOString();

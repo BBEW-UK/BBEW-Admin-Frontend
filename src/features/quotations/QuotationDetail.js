@@ -7,6 +7,7 @@ import { useLayoutEffect, useState } from 'react';
 import { useToast } from '@/components/feedback/ToastProvider';
 import { ActionDialog, useDialogs } from '@/components/screens/ActionDialog';
 import { RecordColumns, RecordHeader, RecordLoader } from '@/components/screens/RecordScreen';
+import { ProductCell } from '@/components/screens/ProductCell';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { DataTable } from '@/components/ui/DataTable';
@@ -150,7 +151,7 @@ function QuotationRecord({ quotation: q, onChange, reload }) {
       )}
       {q.status === 'REVISION_REQUESTED' && (
         <p className="mb-5 rounded-md bg-warning-soft p-3 text-body text-fg">
-          <span className="font-medium">The customer asked for a revision{q.revisionNote ? ': ' : '.'}</span>
+          <span className="font-semibold">The customer asked for a revision{q.revisionNote ? ': ' : '.'}</span>
           {q.revisionNote}
         </p>
       )}
@@ -185,8 +186,7 @@ function QuotationRecord({ quotation: q, onChange, reload }) {
             {tab === 'products' && (
               <DataTable
                 columns={[
-                  { key: 'product', header: 'Product', primary: true, cell: (l) => l.name },
-                  { key: 'sku', header: 'SKU', mobile: 'subtitle', cell: (l) => <span className="font-mono text-meta">{l.sku}</span> },
+                  { key: 'product', header: 'Product', primary: true, cell: (l) => <ProductCell name={l.name} sku={l.sku} src={l.imageUrl} /> },
                   { key: 'qty', header: 'Qty (requested)', align: 'right', cell: (l) => `${formatInteger(l.quantity)}${l.requestedQuantity !== l.quantity ? ` (${formatInteger(l.requestedQuantity)})` : ''}` },
                   { key: 'list', header: 'List ex VAT', align: 'right', cell: (l) => formatMoney(l.regularUnitExVat) },
                   { key: 'unit', header: 'Quoted ex VAT', align: 'right', cell: (l) => (l.unitPriceExVat ? formatMoney(l.unitPriceExVat) : 'Not priced') },
@@ -467,7 +467,7 @@ function CalculatorDialog({ open, onClose, subtotal }) {
         </Button>
       }
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <TextField label="Catalogue subtotal ex VAT (£)" inputMode="decimal" value={base ?? ''} onChange={(e) => setBase(e.target.value.replace(/[^\d.]/g, ''))} />
         <TextField label="Trade discount (%)" type="number" min={0} max={50} value={discount} onChange={(e) => setDiscount(e.target.value)} />
       </div>

@@ -51,7 +51,7 @@ function fromAccount(account) {
 function Section({ title, children }) {
   return (
     <fieldset className="flex flex-col gap-4">
-      <legend className="mb-3 font-sans text-body font-medium text-fg">{title}</legend>
+      <legend className="mb-3 font-sans text-body font-semibold text-fg">{title}</legend>
       {children}
     </fieldset>
   );
@@ -121,7 +121,7 @@ export function CustomerFormDialog({ account, accountType, onClose, onSaved }) {
         {trade && (
           <Section title="Business">
             <TextField label="Registered company name" value={form.company.legalName} onChange={(e) => setIn('company', { legalName: e.target.value })} error={errors.legalName} autoComplete="organization" />
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <TextField label="Company number" value={form.company.companyNumber} onChange={(e) => setIn('company', { companyNumber: e.target.value })} error={errors.companyNumber} hint="Companies House, 8 characters" />
               <TextField label="UK VAT number" value={form.company.vatNumber} onChange={(e) => setIn('company', { vatNumber: e.target.value })} error={errors.vatNumber} placeholder="GB 123 4567 89" />
             </div>
@@ -129,7 +129,7 @@ export function CustomerFormDialog({ account, accountType, onClose, onSaved }) {
         )}
 
         <Section title={trade ? 'Primary contact' : 'Customer'}>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <TextField label="First name" value={form.firstName} onChange={(e) => set({ firstName: e.target.value })} error={errors.firstName} autoComplete="given-name" placeholder="e.g. Emily" />
             <TextField label="Last name" value={form.lastName} onChange={(e) => set({ lastName: e.target.value })} error={errors.lastName} autoComplete="family-name" placeholder="e.g. Carter" />
           </div>
@@ -145,7 +145,7 @@ export function CustomerFormDialog({ account, accountType, onClose, onSaved }) {
           <Section title={trade ? 'Registered business address' : 'Billing address'}>
             <TextField label="Address line 1" value={form.address.line1} onChange={(e) => setIn('address', { line1: e.target.value })} error={errors.line1} autoComplete="address-line1" />
             <TextField label="Address line 2 (optional)" value={form.address.line2} onChange={(e) => setIn('address', { line2: e.target.value })} autoComplete="address-line2" />
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <TextField label="Town or city" value={form.address.townCity} onChange={(e) => setIn('address', { townCity: e.target.value })} error={errors.townCity} autoComplete="address-level2" />
               <TextField label="Postcode" value={form.address.postcode} onChange={(e) => setIn('address', { postcode: e.target.value })} error={errors.postcode} autoComplete="postal-code" placeholder="e.g. SW1A 1AA" />
             </div>

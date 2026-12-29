@@ -26,7 +26,12 @@ Read `README.md` and `docs/architecture.md` before changing code.
   references: keep the existing animations and behaviour). No gradients. Shadows only
   through the elevation tokens (`shadow-card`, `shadow-pop`, `shadow-modal`), never raw
   `shadow-*` values. Use only the token utilities from `src/app/globals.css` (no raw hex
-  values in components). Weights 400 and 500 only.
+  values in components). Follow the client's review `docs/BBEW_Admin_Review.pdf` (ADR 0016):
+  Fraunces Bold (`font-display`) for page titles, `h2` section headings (`text-section`),
+  figures and money (`text-amount`); Archivo for everything else at 450 (body) and 650
+  (`font-semibold`, labels, buttons), which come from the `text-*` roles. Never `font-medium`
+  or other weights. Oak page (`bg-bg`), white cards and top bar (`bg-surface`), white form
+  fields (`bg-field`), blue links (`text-link`).
 - **Light and dark themes:** every colour token needs a value in both the light and the
   `[data-theme='dark']` block. Style per theme with tokens, `dark:` or `[data-theme]` in
   CSS; never branch on `useTheme()` for anything visible before hydration (see

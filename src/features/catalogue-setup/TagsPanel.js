@@ -9,14 +9,16 @@ import { Dialog } from '@/components/ui/Dialog';
 import { TextField } from '@/components/ui/Field';
 import { KpiGrid } from '@/components/ui/KpiCards';
 import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/States';
+import { TagChip } from '@/components/ui/TagChip';
 import { useAuth } from '@/lib/auth/AuthProvider';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { SLUG_PATTERN } from '@/lib/catalogue';
 import { formatInteger } from '@/lib/format';
 import { useResource } from '@/lib/hooks/useResource';
-import { taxonomyService } from '@/lib/services/catalogue';
+import { MERCHANDISING_FEATURES, taxonomyService } from '@/lib/services/catalogue';
 
 import { FormError, RowActions, saveErrors } from './shared';
+import { TagColourPicker } from './TagColourPicker';
 
 const byName = (a, b) => a.name.localeCompare(b.name);
 
@@ -53,6 +55,7 @@ export function TagsPanel() {
   const extras = useResource(() => taxonomyService.tagExtras(), [stamp]);
   const kpiData = tags.data && (extras.data !== undefined || extras.error) ? { tags: tags.data, extras: extras.data ?? null } : undefined;
   const [name, setName] = useState('');
+  const [colour, setColour] = useState(null);
   const [addError, setAddError] = useState(null);
   const [adding, setAdding] = useState(false);
   const [renaming, setRenaming] = useState(null);
@@ -65,9 +68,10 @@ export function TagsPanel() {
     }
     setAdding(true);
     try {
-      const tag = await taxonomyService.createTag({ name: name.trim(), slug: null });
+      const tag = await taxonomyService.createTag({ name: name.trim(), slug: null, ...(MERCHANDISING_FEATURES.tagColour && { colour }) });
       tags.setData((list) => [...(list ?? []), tag].sort(byName));
       setName('');
+      setColour(null);
       setAddError(null);
     } catch (error) {
       const errors = saveErrors(error);
@@ -92,7 +96,8 @@ export function TagsPanel() {
     <>
       {!tags.error && <KpiGrid label="Tag summary" columns={6} cards={KPI_CARDS} data={kpiData} />}
       {canEdit && (
-        <form onSubmit={add} noValidate className="mb-3 flex items-start gap-2">
+        <form onSubmit={add} noValidate className="mb-4 rounded-lg border border-border bg-surface p-4 shadow-card">
+          <div className="flex items-start gap-2">
           <TextField
             aria-label="New tag name"
             placeholder="New tag, e.g. LSZH"
@@ -108,6 +113,12 @@ export function TagsPanel() {
           <Button type="submit" icon={Plus} loading={adding}>
             Add tag
           </Button>
+          </div>
+          {MERCHANDISING_FEATURES.tagColour && name.trim() && (
+            <div className="mt-4">
+              <TagColourPicker name={name} value={colour} onChange={setColour} />
+            </div>
+          )}
         </form>
       )}
       {tags.error ? (
@@ -121,8 +132,8 @@ export function TagsPanel() {
           {tags.data.map((tag) => (
             <li key={tag.id} className="flex items-center gap-2 rounded-lg border border-border bg-surface py-1 pr-1 pl-3 shadow-card">
               <div className="min-w-0 flex-1 py-1.5">
-                <p className="truncate text-body font-medium text-fg">{tag.name}</p>
-                <p className="truncate text-meta text-muted">
+                <p className="flex">{tag.colour ? <TagChip name={tag.name} colour={tag.colour} /> : <span className="truncate text-body font-semibold text-fg">{tag.name}</span>}</p>
+                <p className="mt-1 truncate text-meta text-muted">
                   {formatInteger(tag.productCount)} {tag.productCount === 1 ? 'product' : 'products'}
                 </p>
               </div>
@@ -132,21 +143,21 @@ export function TagsPanel() {
         </ul>
       )}
 
-      <RenameDialog
+      <TagDialog
         tag={renaming}
         onClose={() => setRenaming(null)}
         onSaved={(saved) => {
           tags.setData((list) => list.map((t) => (t.id === saved.id ? saved : t)).sort(byName));
           setRenaming(null);
-          toast({ title: `Renamed to ${saved.name}`, tone: 'success' });
+          toast({ title: `Saved ${saved.name}`, tone: 'success' });
         }}
       />
     </>
   );
 }
 
-function RenameDialog({ tag, onClose, onSaved }) {
-  const [form, setForm] = useState({ name: '', slug: '' });
+function TagDialog({ tag, onClose, onSaved }) {
+  const [form, setForm] = useState({ name: '', slug: '', colour: null });
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
 
@@ -154,7 +165,7 @@ function RenameDialog({ tag, onClose, onSaved }) {
   if ((tag?.id ?? null) !== lastId) {
     setLastId(tag?.id ?? null);
     if (tag) {
-      setForm({ name: tag.name, slug: tag.slug });
+      setForm({ name: tag.name, slug: tag.slug, colour: tag.colour ?? null });
       setErrors({});
     }
   }
@@ -169,6 +180,7 @@ function RenameDialog({ tag, onClose, onSaved }) {
     const body = {};
     if (form.name.trim() !== tag.name) body.name = form.name.trim();
     if (form.slug.trim() !== tag.slug) body.slug = form.slug.trim();
+    if (form.colour !== (tag.colour ?? null)) body.colour = form.colour;
     if (!Object.keys(body).length) {
       onClose();
       return;
@@ -187,7 +199,7 @@ function RenameDialog({ tag, onClose, onSaved }) {
     <Dialog
       open={Boolean(tag)}
       onClose={() => !saving && onClose()}
-      title="Rename tag"
+      title="Edit tag"
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={saving}>
@@ -203,6 +215,7 @@ function RenameDialog({ tag, onClose, onSaved }) {
         <FormError message={errors.form} />
         <TextField label="Name" value={form.name} maxLength={80} error={errors.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} data-autofocus />
         <TextField label="URL slug" value={form.slug} maxLength={100} error={errors.slug} inputClassName="font-mono" onChange={(e) => setForm((f) => ({ ...f, slug: e.target.value }))} />
+        {MERCHANDISING_FEATURES.tagColour && <TagColourPicker name={form.name} value={form.colour} onChange={(colour) => setForm((f) => ({ ...f, colour }))} />}
       </form>
     </Dialog>
   );

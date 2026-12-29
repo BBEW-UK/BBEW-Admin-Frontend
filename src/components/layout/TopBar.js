@@ -1,6 +1,6 @@
 'use client';
 
-import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { ChevronRight, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 
 import { cn } from '@/lib/cn';
@@ -10,11 +10,13 @@ import { ThemeToggle } from '../ui/ThemeToggle';
 
 import { SearchTrigger } from './CommandPalette';
 import { findNavItem } from './nav';
+import { NotificationBell } from './NotificationBell';
 import { UserMenu } from './UserMenu';
 
 /**
  * Desktop top bar (lg and up), from the Stitch designs (screen 16): sidebar toggle,
- * breadcrumb, the page search, the theme toggle and the account menu. Sticky, 72px, translucent white with a blur.
+ * breadcrumb, the page search, the theme toggle, notifications and the account menu.
+ * Sticky, 80px, white like the cards (client review, ADR 0016).
  * Below lg, MobileChrome's top bar takes its place.
  */
 export function TopBar({ onOpenSearch }) {
@@ -23,20 +25,20 @@ export function TopBar({ onOpenSearch }) {
 
   return (
     <header
-      className="sticky top-0 z-30 hidden items-center gap-6 border-b border-border bg-surface/90 px-8 backdrop-blur-md lg:flex"
+      className="sticky top-0 z-30 hidden items-center gap-6 border-b border-border bg-surface/95 px-8 backdrop-blur-md lg:flex"
       style={{ height: 'var(--desktop-topbar-h)' }}
     >
       <div className="flex min-w-0 flex-1 items-center gap-2">
         <SidebarToggle className="-ml-3" />
         <nav aria-label="Breadcrumb" className="min-w-0">
           <ol className="flex items-center gap-2 text-body">
-            <li className="text-muted">Administration</li>
+            <li className="hidden text-muted 2xl:block">Administration</li>
             {current && (
               <>
-                <li aria-hidden className="text-subtle">
-                  /
+                <li aria-hidden className="hidden text-subtle 2xl:block">
+                  <ChevronRight className="size-4" />
                 </li>
-                <li aria-current="page" className="truncate font-medium text-fg">
+                <li aria-current="page" className="truncate font-semibold text-fg">
                   {current.label}
                 </li>
               </>
@@ -44,9 +46,10 @@ export function TopBar({ onOpenSearch }) {
           </ol>
         </nav>
       </div>
-      <SearchTrigger onOpen={onOpenSearch} className="max-w-sm" />
+      <SearchTrigger onOpen={onOpenSearch} className="max-w-xs xl:max-w-md 2xl:max-w-lg" />
       <div className="flex flex-1 items-center justify-end gap-1">
         <ThemeToggle />
+        <NotificationBell />
         <UserMenu compact />
       </div>
     </header>

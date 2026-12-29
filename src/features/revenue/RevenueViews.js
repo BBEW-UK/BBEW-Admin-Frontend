@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarDays, FileBarChart, ListPlus } from 'lucide-react';
+import { CalendarDays, FileBarChart } from 'lucide-react';
 import { useState } from 'react';
 
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -9,17 +9,15 @@ import { ExportButton } from '@/components/screens/ExportDialog';
 import { ListScreen } from '@/components/screens/ListScreen';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { ColumnChart, MeterList } from '@/components/ui/Charts';
+import { SeriesChart, MeterList } from '@/components/ui/Charts';
 import { DataTable } from '@/components/ui/DataTable';
 import { SelectField, TextField } from '@/components/ui/Field';
 import { KpiGrid } from '@/components/ui/KpiCards';
 import { Panel } from '@/components/ui/Panel';
-import { Skeleton } from '@/components/ui/States';
-import { formatInteger, formatMoney, formatMoneyCompact } from '@/lib/format';
+import { ErrorState, Skeleton } from '@/components/ui/States';
+import { formatInteger, formatMoney, formatMoneyCompact, formatMoneyShort } from '@/lib/format';
 import { useResource } from '@/lib/hooks/useResource';
 import { revenueService } from '@/lib/services/revenue';
-
-const pct = (v) => (v === null || v === undefined ? '—' : `${v > 0 ? '+' : ''}${v}%`);
 
 export const REVENUE_LINKS = [
   { value: '/revenue', label: 'Overview' },
@@ -46,22 +44,19 @@ function RevenueNav({ current }) {
 const periodRows = [
   { key: 'orders', header: 'Orders', align: 'right', cell: (r) => formatInteger(r.orders) },
   { key: 'order', header: 'Order revenue', align: 'right', cell: (r) => money(r.orderRevenue) },
-  { key: 'manual', header: 'Manual revenue', align: 'right', cell: (r) => money(r.manualRevenue) },
   { key: 'refunds', header: 'Refunds', align: 'right', cell: (r) => money(r.refunds) },
   { key: 'net', header: 'Net revenue', align: 'right', mobile: 'end', cell: (r) => money(r.netRevenue) },
   { key: 'vat', header: 'VAT', align: 'right', cell: (r) => money(r.vat) },
   { key: 'profit', header: 'Gross profit', align: 'right', cell: (r) => money(r.grossProfit) },
-  { key: 'margin', header: 'Margin', align: 'right', cell: (r) => `${r.marginPercent}%` },
 ];
 
 const OVERVIEW_CARDS = [
-  { id: 'gross', label: 'Gross sales ex VAT', tone: 'accent', value: (d) => d.grossSales, format: formatMoney, caption: (d) => `${pct(d.grossChangePercent)} vs prior period` },
-  { id: 'net', label: 'Net revenue ex VAT', tone: 'signature', value: (d) => d.netRevenue, format: formatMoney, caption: (d) => `${pct(d.changePercent)} vs prior period` },
-  { id: 'inc', label: 'Net value inc VAT', value: (d) => d.netIncVat, format: formatMoney, caption: (d) => `VAT ${formatMoney(d.vat)}` },
-  { id: 'profit', label: 'Gross profit', value: (d) => d.grossProfit, format: formatMoney, caption: (d) => `${d.marginPercent}% margin` },
+  { id: 'gross', label: 'Gross sales ex VAT', value: (d) => d.grossSales, format: formatMoney, caption: () => 'Before refunds' },
+  { id: 'net', label: 'Net revenue ex VAT', value: (d) => d.netRevenue, format: formatMoney, caption: () => 'After refunds' },
+  { id: 'inc', label: 'Net value inc VAT', value: (d) => d.netIncVat, format: formatMoney, caption: (d) => `VAT ${formatMoneyShort(d.vat)}` },
+  { id: 'profit', label: 'Gross profit', value: (d) => d.grossProfit, format: formatMoney, caption: (d) => (typeof d.marginPercent === 'number' ? `${d.marginPercent}% margin` : 'Ex VAT') },
   { id: 'discounts', label: 'Total discounts', value: (d) => d.discounts, format: formatMoney },
-  { id: 'manual', label: 'Manual revenue', value: (d) => d.manualRevenue, format: formatMoney, href: '/revenue-entries' },
-  { id: 'refunds', label: 'Refund adjustments', value: (d) => d.refunds, format: (v) => `−${formatMoney(v)}`, href: '/refunds' },
+  { id: 'refunds', label: 'Refund adjustments', value: (d) => d.refunds, format: (v) => `−${formatMoneyShort(v)}`, href: '/refunds' },
   { id: 'cogs', label: 'Cost of goods sold', value: (d) => d.cogs, format: formatMoney, caption: () => 'From cost snapshots' },
   { id: 'orders', label: 'Revenue orders', value: (d) => d.orders },
   { id: 'aov', label: 'Average order value', value: (d) => d.averageOrder, format: formatMoney, caption: () => 'Ex VAT' },
@@ -94,9 +89,6 @@ export function RevenueOverview() {
                 { value: '365', label: 'Last 12 months' },
               ]}
             />
-            <Button variant="secondary" icon={ListPlus} href="/revenue-entries">
-              Revenue entries
-            </Button>
             <Button icon={FileBarChart} href="/revenue/reports">
               Generate report
             </Button>
@@ -105,9 +97,9 @@ export function RevenueOverview() {
       />
       <RevenueNav current="/revenue" />
       <KpiGrid label="Revenue summary" cards={OVERVIEW_CARDS} data={d} error={data.error} onRetry={data.reload} initialCount={4} className="mb-5" />
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Panel title="Net revenue per day" description={`Last ${days} days, ex VAT`} className="lg:col-span-2">
-          {d ? <ColumnChart points={d.trend} format={formatMoneyCompact} caption={`Net revenue per day, last ${days} days`} /> : <Skeleton className="h-52" />}
+          {d ? <SeriesChart type="line" points={d.trend} format={formatMoneyCompact} caption={`Net revenue per day, last ${days} days`} /> : <Skeleton className="h-52" />}
         </Panel>
         <Panel title="By customer type" description="Net revenue">
           {d ? (
@@ -116,9 +108,9 @@ export function RevenueOverview() {
               max={Number(d.netRevenue)}
               format={formatMoney}
               items={[
-                { label: 'Trade accounts', value: Number(d.trade), display: formatMoney(d.trade) },
-                { label: 'Regular customers', value: Number(d.regular), display: formatMoney(d.regular) },
-                { label: 'Guests', value: Number(d.guest), display: formatMoney(d.guest) },
+                { label: 'Trade accounts', value: Number(d.trade), display: formatMoneyShort(d.trade) },
+                { label: 'Regular customers', value: Number(d.regular), display: formatMoneyShort(d.regular) },
+                { label: 'Guests', value: Number(d.guest), display: formatMoneyShort(d.guest) },
               ]}
             />
           ) : (
@@ -126,7 +118,40 @@ export function RevenueOverview() {
           )}
         </Panel>
       </div>
+      <RevenueBreakdown days={Number(days)} />
     </>
+  );
+}
+
+const CATEGORY_LEVELS = [
+  { value: 'mainCategories', label: 'Main categories' },
+  { value: 'categories', label: 'Subcategories' },
+];
+
+/** Net revenue by category and by product, for the period chosen above. */
+function RevenueBreakdown({ days }) {
+  const [level, setLevel] = useState('mainCategories');
+  const data = useResource(() => revenueService.breakdown({ days }), [days]);
+  if (data.error) return <ErrorState error={data.error} onRetry={data.reload} className="mt-4" />;
+  const chart = (rows, label) =>
+    rows ? (
+      <MeterList label={label} items={rows.map((r) => ({ label: r.name, value: Number(r.netRevenue), display: formatMoneyShort(r.netRevenue) }))} />
+    ) : (
+      <Skeleton className="h-72" />
+    );
+  return (
+    <div className="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+      <Panel
+        title="Revenue by category"
+        description="Net revenue ex VAT"
+        actions={<SelectField label="Category level" hideLabel size="sm" value={level} onChange={(e) => setLevel(e.target.value)} options={CATEGORY_LEVELS} />}
+      >
+        {chart(data.data?.[level], 'Net revenue by category')}
+      </Panel>
+      <Panel title="Revenue by product" description="Best sellers, net revenue ex VAT">
+        {chart(data.data?.products, 'Net revenue by product')}
+      </Panel>
+    </div>
   );
 }
 
@@ -156,15 +181,15 @@ export function RevenueDaily() {
         data={d ? { ...d.day, previous: d.previous } : null}
         error={data.error}
         cards={[
-          { id: 'net', label: 'Net revenue', tone: 'accent', value: (x) => x.netRevenue, format: formatMoney, caption: (x) => (x.previous ? `Previous day ${formatMoney(x.previous.netRevenue)}` : '') },
-          { id: 'split', label: 'Order / manual revenue', value: (x) => x.orderRevenue, format: (v) => formatMoney(v), caption: (x) => `Manual ${formatMoney(x.manualRevenue)} · ${x.orders} orders` },
-          { id: 'profit', label: 'Gross profit', value: (x) => x.grossProfit, format: formatMoney, caption: (x) => `${x.marginPercent}% margin · VAT ${formatMoney(x.vat)}` },
-          { id: 'refunds', label: 'Refunds', tone: 'signature', value: (x) => x.refunds, format: formatMoney },
+          { id: 'net', label: 'Net revenue', value: (x) => x.netRevenue, format: formatMoney, caption: (x) => (x.previous ? `Previous day ${formatMoneyShort(x.previous.netRevenue)}` : '') },
+          { id: 'split', label: 'Order revenue', value: (x) => x.orderRevenue, format: formatMoney, caption: (x) => `${x.orders} orders` },
+          { id: 'profit', label: 'Gross profit', value: (x) => x.grossProfit, format: formatMoney, caption: (x) => `VAT ${formatMoneyShort(x.vat)}` },
+          { id: 'refunds', label: 'Refunds', value: (x) => x.refunds, format: formatMoney },
         ]}
         className="mb-5"
       />
       <Panel title="Hourly revenue distribution" description="00:00 – 23:59 GMT" className="mb-5">
-        {d ? <ColumnChart points={d.hourly} format={formatMoneyCompact} caption="Net revenue per hour" /> : <Skeleton className="h-52" />}
+        {d ? <SeriesChart points={d.hourly} format={formatMoneyCompact} caption="Net revenue per hour" /> : <Skeleton className="h-52" />}
       </Panel>
       <Panel title="Date-wise breakdown" description="The selected day and the 13 days before it" flush>
         <DataTable columns={[{ key: 'date', header: 'Date', primary: true, cell: (r) => date(r.date) }, ...periodRows]} rows={d?.rows} rowKey={(r) => r.date} loading={!d} caption="Daily revenue" minWidth="60rem" />
@@ -182,7 +207,6 @@ const periodExport = [
       { label: 'Period', value: (r) => r.date ?? r.month ?? r.year },
       { label: 'Orders', value: (r) => r.orders },
       { label: 'Order revenue', value: (r) => r.orderRevenue },
-      { label: 'Manual revenue', value: (r) => r.manualRevenue },
       { label: 'Refunds', value: (r) => r.refunds },
       { label: 'Net revenue', value: (r) => r.netRevenue },
       { label: 'VAT', value: (r) => r.vat },
@@ -200,7 +224,7 @@ function PeriodScreen({ current, title, description, load, periodKey, periodHead
       <PageHeader back={{ href: '/revenue', label: 'Back to revenue overview' }} eyebrow="Revenue management" title={title} description={description} actions={<><SampleBadge /><ExportButton noun="periods" fileName={`bbew-${periodKey}-revenue.csv`} load={load} groups={periodExport} /></>} />
       <RevenueNav current={current} />
       <Panel title="Net revenue" description="Ex VAT" className="mb-5">
-        {chart ? <ColumnChart points={chart} format={formatMoneyCompact} caption={`${title}: net revenue`} /> : <Skeleton className="h-52" />}
+        {chart ? <SeriesChart points={chart} format={formatMoneyCompact} caption={`${title}: net revenue`} /> : <Skeleton className="h-52" />}
       </Panel>
       <Panel title="Breakdown" flush>
         <DataTable columns={[{ key: 'period', header: periodHeader, primary: true, cell: (r) => format(r[periodKey]) }, ...periodRows]} rows={rows} loading={!rows} error={data.error} onRetry={data.reload} caption={title} minWidth="60rem" />
@@ -230,7 +254,7 @@ export function RevenueCustomers() {
         id="revenue-customers"
         eyebrow="Revenue management"
         title="Revenue by customer"
-        description="Net revenue from eligible orders and posted manual entries, less refunds."
+        description="Net revenue from eligible orders, less refunds."
         actions={<RevenueNav current="/revenue/customers" />}
         tabs={[
           { value: 'TRADE', label: 'Trade accounts' },
@@ -250,7 +274,6 @@ export function RevenueCustomers() {
           { key: 'type', header: 'Type', mobile: 'subtitle', cell: (r) => <Badge tone="neutral">{r.customer.type === 'TRADE' ? 'Trade' : r.customer.type === 'GUEST' ? 'Guest' : 'Regular'}</Badge> },
           { key: 'orders', header: 'Eligible orders', align: 'right', cell: (r) => formatInteger(r.orders) },
           { key: 'order', header: 'Order revenue', align: 'right', cell: (r) => money(r.orderRevenue) },
-          { key: 'manual', header: 'Manual revenue', align: 'right', cell: (r) => money(r.manualRevenue) },
           { key: 'refunds', header: 'Refunds', align: 'right', cell: (r) => money(r.refunds) },
           { key: 'net', header: 'Net revenue', align: 'right', mobile: 'end', cell: (r) => money(r.netRevenue) },
           { key: 'profit', header: 'Gross profit', align: 'right', cell: (r) => money(r.grossProfit) },
@@ -265,12 +288,11 @@ export function RevenueCustomers() {
 const SCOPES = [
   { value: 'ALL', label: 'All sources' },
   { value: 'ORDER', label: 'Orders' },
-  { value: 'ENTRY', label: 'Manual entries' },
   { value: 'CREDIT_NOTE', label: 'Credit notes' },
   { value: 'TRADE', label: 'Trade accounts' },
   { value: 'REGULAR', label: 'Regular customers' },
 ];
-const KIND_LABELS = { ORDER: 'Order', ENTRY: 'Manual entry', CREDIT_NOTE: 'Credit note' };
+const KIND_LABELS = { ORDER: 'Order', CREDIT_NOTE: 'Credit note' };
 
 /** Revenue reports and export builder, design 142. Read-only. */
 export function RevenueReports() {
@@ -288,7 +310,7 @@ export function RevenueReports() {
       />
       <RevenueNav current="/revenue/reports" />
       <Panel title="Report configuration" className="mb-5">
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <SelectField label="Report" value={view} onChange={(e) => setView(e.target.value)} options={[{ value: 'ledger', label: 'UK VAT and net revenue ledger' }]} />
           <SelectField label="Scope" value={scope} onChange={(e) => setScope(e.target.value)} options={SCOPES} />
           <div className="flex items-end">

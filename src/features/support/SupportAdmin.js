@@ -57,10 +57,10 @@ export function AgentsView() {
 }
 
 const AGENT_CARDS = [
-  { id: 'active', label: 'Active tickets', tone: 'accent', value: (d) => d.active, caption: (d) => `${d.urgent} urgent` },
-  { id: 'resolved', label: 'Resolved', value: (d) => d.resolved, caption: (d) => (d.slaRate == null ? 'No SLA data' : `${d.slaRate}% within SLA`) },
+  { id: 'active', label: 'Active tickets', value: (d) => d.active, caption: (d) => `${d.urgent} urgent` },
+  { id: 'resolved', label: 'Resolved', value: (d) => d.resolved },
   { id: 'response', label: 'Average first response', value: (d) => duration(d.avgResponse) },
-  { id: 'csat', label: 'Satisfaction', tone: 'signature', value: (d) => (d.satisfaction ? `${d.satisfaction} / 5` : null), caption: (d) => `${d.ratings} ratings` },
+  { id: 'csat', label: 'Satisfaction', value: (d) => (d.satisfaction ? `${d.satisfaction} / 5` : null), caption: (d) => `${d.ratings} ratings` },
 ];
 
 /** Agent details, design 215. */
@@ -215,7 +215,7 @@ export function TemplatesView() {
         }
       />
       {list.data ? (
-        <ul className="grid gap-3 md:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {list.data.map((t) => (
             <li key={t.id}>
               <Panel
@@ -316,12 +316,12 @@ function SettingsForm({ initial }) {
           {error}
         </p>
       )}
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <Panel title="Channels and hours">
           <div className="grid gap-4">
             <TextField label="Support email" type="email" value={form.supportEmail} onChange={(e) => set({ supportEmail: e.target.value })} />
             <TextField label="Business hours" value={form.hours} onChange={(e) => set({ hours: e.target.value })} />
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <TextField label="Auto-close resolved tickets after (days)" type="number" min={1} value={form.autoCloseDays} onChange={(e) => set({ autoCloseDays: Number(e.target.value) })} />
               <TextField label="Attachment limit (MB)" type="number" min={1} value={form.attachmentLimitMb} onChange={(e) => set({ attachmentLimitMb: Number(e.target.value) })} />
             </div>
@@ -341,16 +341,16 @@ function SettingsForm({ initial }) {
               <caption className="sr-only">SLA targets</caption>
               <thead className="text-left text-muted">
                 <tr className="border-b border-border">
-                  <th scope="col" className="px-4 py-3 font-medium">Priority</th>
-                  <th scope="col" className="px-4 py-3 font-medium">First response</th>
-                  <th scope="col" className="px-4 py-3 font-medium">Resolution</th>
-                  <th scope="col" className="px-4 py-3 font-medium">While awaiting customer</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Priority</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">First response</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">Resolution</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">While awaiting customer</th>
                 </tr>
               </thead>
               <tbody>
                 {form.sla.map((m) => (
                   <tr key={m.priority} className="border-b border-border last:border-0">
-                    <th scope="row" className="px-4 py-2 text-left font-medium">
+                    <th scope="row" className="px-4 py-2 text-left font-semibold">
                       {PRIORITY_LABELS[m.priority]}
                     </th>
                     <td className="px-4 py-2">
@@ -389,9 +389,9 @@ export function FeedbackView() {
         data={summary.data}
         className="mb-5"
         cards={[
-          { id: 'csat', label: 'Average rating', tone: 'signature', value: (d) => (d.satisfaction ? `${d.satisfaction} / 5` : null) },
+          { id: 'csat', label: 'Average rating', value: (d) => (d.satisfaction ? `${d.satisfaction} / 5` : null) },
           { id: 'count', label: 'Ratings collected', value: (d) => d.ratings },
-          { id: 'resolved', label: 'Resolved tickets', value: (d) => d.resolved, caption: (d) => `${d.resolved ? Math.round((d.ratings / d.resolved) * 100) : 0}% gave a rating` },
+          { id: 'resolved', label: 'Resolved tickets', value: (d) => d.resolved },
         ]}
         columns={4}
       />
@@ -408,7 +408,7 @@ export function FeedbackView() {
             {list.data.map((f) => (
               <li key={f.id} className="rounded-lg border border-border bg-surface p-4 shadow-card">
                 <p className="flex flex-wrap items-center gap-2 text-body">
-                  <Link href={`/support/tickets/view?id=${f.id}`} className="font-medium text-fg underline-offset-2 hover:underline">
+                  <Link href={`/support/tickets/view?id=${f.id}`} className="font-semibold text-fg underline-offset-2 hover:underline">
                     {f.number}
                   </Link>
                   <span className="text-muted">

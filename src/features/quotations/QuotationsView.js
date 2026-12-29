@@ -11,7 +11,7 @@ import { MeterList } from '@/components/ui/Charts';
 import { Stacked } from '@/components/ui/DataTable';
 import { Panel } from '@/components/ui/Panel';
 import { Skeleton } from '@/components/ui/States';
-import { formatInteger, formatMoney, formatPercent } from '@/lib/format';
+import { formatInteger, formatMoney } from '@/lib/format';
 import { useResource } from '@/lib/hooks/useResource';
 import { quotationsService } from '@/lib/services/quotations';
 
@@ -44,7 +44,6 @@ const columns = [
   { key: 'project', header: 'Project', cell: (q) => q.projectName ?? <span className="text-subtle">—</span>, className: 'max-w-48' },
   { key: 'lines', header: 'Lines', align: 'right', cell: (q) => formatInteger(q.lines?.length ?? q.lineCount) },
   { key: 'total', header: 'Total inc VAT', align: 'right', mobile: 'end', cell: (q) => (q.totalIncVat ? money(q.totalIncVat) : <span className="text-subtle">—</span>) },
-  { key: 'discount', header: 'Max discount', align: 'right', cell: (q) => (q.maxDiscountPercent ? <Badge tone={q.maxDiscountPercent > 10 ? 'warning' : 'neutral'}>{q.maxDiscountPercent}%</Badge> : '—') },
   { key: 'valid', header: 'Valid until', cell: (q) => (q.validUntil ? date(q.validUntil) : '—') },
   { key: 'owner', header: 'Prepared by', cell: (q) => q.owner ?? '—' },
   { key: 'status', header: 'Status', mobile: 'end', cell: (q) => <QuotationStatus quotation={q} /> },
@@ -58,17 +57,17 @@ const exportGroups = [
 ];
 
 const CARDS = [
-  { id: 'total', label: 'Total quotes', tone: 'accent', value: (d) => d.total, caption: () => 'Trade account quotes', href: '/quotations' },
+  { id: 'total', label: 'Total quotes', value: (d) => d.total, caption: () => 'Trade account quotes', href: '/quotations' },
   { id: 'requested', label: 'Requested', value: (d) => d.requested, caption: () => 'Waiting for prices', href: '/quotations?tab=REQUESTED' },
   { id: 'drafts', label: 'Drafts saved', value: (d) => d.drafts, caption: () => 'Priced, not sent yet' },
-  { id: 'pending', label: 'Awaiting approval', value: (d) => d.pendingApproval, caption: () => 'Discount above 10%' },
+  { id: 'pending', label: 'Awaiting approval', value: (d) => d.pendingApproval, caption: () => 'Needs sign-off' },
   { id: 'sent', label: 'Sent', value: (d) => d.sent, caption: () => 'With the customer', href: '/quotations?tab=SENT' },
   { id: 'revision', label: 'Revision requested', value: (d) => d.revision_requested, caption: () => 'Customer asked for changes', href: '/quotations?tab=REVISION_REQUESTED' },
   { id: 'accepted', label: 'Accepted', value: (d) => d.accepted, caption: () => 'Customer can place the order', href: '/quotations?tab=ACCEPTED' },
   { id: 'converted', label: 'Ordered', value: (d) => d.converted, href: '/quotations?tab=CLOSED' },
   { id: 'declined', label: 'Declined or cancelled', value: (d) => d.declined + d.cancelled, href: '/quotations?tab=CLOSED' },
   { id: 'expired', label: 'Expired', value: (d) => d.expired, href: '/quotations?tab=CLOSED' },
-  { id: 'value', label: 'Total quoted value', tone: 'signature', value: (d) => d.totalValue, format: formatMoney, caption: () => 'Inc VAT · current versions' },
+  { id: 'value', label: 'Total quoted value', value: (d) => d.totalValue, format: formatMoney, caption: () => 'Inc VAT · current versions' },
   { id: 'average', label: 'Average quote value', value: (d) => d.averageValue, format: formatMoney },
   { id: 'expiring', label: 'Expiring soon (7 days)', value: (d) => d.expiringSoon, caption: () => 'Sent quotes', href: '/quotations?tab=SENT' },
 ];
@@ -113,17 +112,17 @@ function QuotationInsights() {
   const summary = useResource(() => quotationsService.summary(), []);
   const s = summary.data;
   return (
-    <div className="mb-5 grid gap-4 lg:mb-6 lg:grid-cols-2">
+    <div className="mb-5 grid grid-cols-1 gap-4 lg:mb-6 lg:grid-cols-2">
       <Panel title="Quote response funnel">
         {s ? (
           <MeterList
             label="Quote funnel"
             max={s.funnel.requests}
             items={[
-              { label: 'Requests received', value: s.funnel.requests, caption: '100%' },
-              { label: 'Priced and sent', value: s.funnel.sent, caption: formatPercent(s.funnel.sent, s.funnel.requests) },
-              { label: 'Accepted by the customer', value: s.funnel.accepted, caption: `${formatPercent(s.funnel.accepted, s.funnel.sent)} of sent` },
-              { label: 'Ordered', value: s.funnel.converted, caption: `${formatPercent(s.funnel.converted, s.funnel.accepted)} of accepted` },
+              { label: 'Requests received', value: s.funnel.requests },
+              { label: 'Priced and sent', value: s.funnel.sent },
+              { label: 'Accepted by the customer', value: s.funnel.accepted },
+              { label: 'Ordered', value: s.funnel.converted },
             ]}
           />
         ) : (
@@ -136,9 +135,9 @@ function QuotationInsights() {
             label="Quotes by status"
             max={s.total}
             items={[
-              { label: 'Waiting for BBEW', value: s.requested + s.revision_requested, caption: formatPercent(s.requested + s.revision_requested, s.total) },
-              { label: 'Waiting for the customer', value: s.sent + s.accepted, caption: formatPercent(s.sent + s.accepted, s.total) },
-              { label: 'Closed', value: s.converted + s.declined + s.cancelled + s.expired, caption: formatPercent(s.converted + s.declined + s.cancelled + s.expired, s.total) },
+              { label: 'Waiting for BBEW', value: s.requested + s.revision_requested },
+              { label: 'Waiting for the customer', value: s.sent + s.accepted },
+              { label: 'Closed', value: s.converted + s.declined + s.cancelled + s.expired },
             ]}
           />
         ) : (

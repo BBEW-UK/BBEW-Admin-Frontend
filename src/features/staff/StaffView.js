@@ -1,83 +1,73 @@
 'use client';
 
-import { Mail, Plus, Send, ShieldPlus, UserCog, X } from 'lucide-react';
+import { KeyRound, Plus, ShieldPlus, UserCog, X } from 'lucide-react';
 import { LayoutGroup, motion } from 'motion/react';
 import { useState } from 'react';
 
 import { useToast } from '@/components/feedback/ToastProvider';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { ActionDialog } from '@/components/screens/ActionDialog';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Checkbox } from '@/components/ui/Checkbox';
 import { Dialog } from '@/components/ui/Dialog';
 import { SelectField, TextField } from '@/components/ui/Field';
 import { KpiGrid } from '@/components/ui/KpiCards';
-import { EmptyState, ErrorState, ListSkeleton, LoadMore } from '@/components/ui/States';
+import { Pagination } from '@/components/ui/Pagination';
+import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/States';
 import { errorMessage, fieldErrors } from '@/lib/api/errors';
 import { useAuth } from '@/lib/auth/AuthProvider';
 import { PERMISSIONS } from '@/lib/auth/permissions';
-import { cn } from '@/lib/cn';
-import { formatDate, formatInteger, formatPercent, initials } from '@/lib/format';
+import { PASSWORD_MIN } from '@/lib/config';
+import { formatDate, formatInteger, initials } from '@/lib/format';
 import { usePagedResource } from '@/lib/hooks/usePagedResource';
+import { useCursorPages } from '@/lib/hooks/usePages';
 import { useResource } from '@/lib/hooks/useResource';
 import { spring } from '@/lib/motion';
 import { rolesService, staffService } from '@/lib/services/administration';
 
-/** End of the chosen day (local time) as ISO, for a temporary role grant. */
-function endOfDay(date) {
-  return date ? new Date(`${date}T23:59:59`).toISOString() : null;
-}
-
-/** Whether an ISO time has passed. Event handlers only. */
 const KPI_CARDS = [
   { id: 'total', label: 'Total staff', value: (d) => d.total, caption: (d) => `${formatInteger(d.withRoles)} hold an active role` },
   {
     id: 'active',
     label: 'Active staff',
     value: (d) => d.active,
-    caption: (d) => `${formatPercent(d.active, d.total)} of staff`,
+    caption: () => 'Can sign in',
     captionTone: 'success',
   },
   { id: 'suspended', label: 'Suspended staff', value: (d) => d.suspended, caption: () => 'Sign-in disabled' },
-  {
-    id: 'invited',
-    label: 'Pending invitations',
-    value: (d) => d.invited,
-    caption: () => 'Not accepted yet',
-    captionTone: 'warning',
-  },
   { id: 'recent', label: 'Recently added', value: (d) => d.addedLast30Days, caption: () => 'Last 30 days' },
   {
     id: 'mfa',
     label: 'MFA enabled',
     value: (d) => d.mfaEnabled,
-    caption: (d) => `${formatPercent(d.mfaEnabled, d.active)} of active staff`,
+    caption: () => 'Two-step sign-in is on',
   },
 ];
 
-function isPast(iso) {
-  return Date.parse(iso) <= Date.now();
-}
-
 /**
- * Staff users and their roles (GET /admin/staff, 25 per page). Inviting needs
- * staff:CREATE; granting and removing roles needs staff:EDIT. Nobody can change their own
- * roles, and the API refuses grants of permissions the granter doesn't hold.
+ * Staff users and their roles (GET /admin/staff, 25 per page). Only the main admin (Owner)
+ * creates accounts and changes passwords; nobody is invited by email. Granting and
+ * removing roles needs staff:EDIT. Nobody can change their own roles, and the API refuses
+ * grants of permissions the granter doesn't hold.
  */
 export function StaffView() {
-  const { can, user } = useAuth();
+  const { access, can, user } = useAuth();
   const { toast } = useToast();
-  const canInvite = can(PERMISSIONS.STAFF_CREATE);
+  const isOwner = Boolean(access?.isOwner);
   const canEdit = can(PERMISSIONS.STAFF_EDIT);
   const canViewRoles = can(PERMISSIONS.ROLES_VIEW);
 
   const staff = usePagedResource((cursor) => staffService.list({ cursor }), []);
+  const pages = useCursorPages(staff);
   const roles = useResource(() => (canViewRoles ? rolesService.list() : Promise.resolve(null)), [canViewRoles]);
-  const [inviting, setInviting] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [passwordFor, setPasswordFor] = useState(null);
   const [managingId, setManagingId] = useState(null);
   const managing = staff.items?.find((m) => m.user.id === managingId) ?? null;
 
-  // Recount after invitations and role changes.
-  const stamp = (staff.items ?? []).map((m) => `${m.user.id}${m.user.invitationPending}${m.roles.length}`).join();
+  // Recount after new accounts and role changes.
+  const stamp = (staff.items ?? []).map((m) => `${m.user.id}${m.roles.length}`).join();
   const kpis = useResource(() => staffService.summary(), [stamp]);
 
   function upsert(member) {
@@ -88,30 +78,21 @@ export function StaffView() {
     );
   }
 
-  async function resend(member) {
-    try {
-      await staffService.resendInvitation(member.user.id);
-      toast({ title: `Invitation sent again to ${member.user.email}`, tone: 'success' });
-    } catch (error) {
-      toast({ title: 'Invitation not sent', description: errorMessage(error), tone: 'danger' });
-    }
-  }
-
   return (
     <>
       <PageHeader
         title="Staff"
         description="People who can sign in to this admin panel, and the roles they hold."
         actions={
-          canInvite && (
-            <Button icon={Plus} onClick={() => setInviting(true)}>
-              Invite staff
+          isOwner && (
+            <Button icon={Plus} onClick={() => setAdding(true)}>
+              Add staff
             </Button>
           )
         }
       />
 
-      <KpiGrid label="Staff summary" columns={6} cards={KPI_CARDS} data={kpis.data} error={kpis.error} onRetry={kpis.reload} />
+      <KpiGrid label="Staff summary" columns={5} large cards={KPI_CARDS} data={kpis.data} error={kpis.error} onRetry={kpis.reload} />
 
       {staff.error ? (
         <ErrorState error={staff.error} onRetry={staff.reload} />
@@ -122,40 +103,42 @@ export function StaffView() {
       ) : (
         <>
           <LayoutGroup>
-            <ul className="grid grid-cols-1 gap-2">
-              {staff.items.map((member) => (
+            <ul id="staff-list" className="grid grid-cols-1 gap-2">
+              {pages.rows.map((member) => (
                 <motion.li key={member.user.id} layout transition={spring.layout}>
                   <StaffRow
                     member={member}
                     isMe={member.user.id === user?.id}
-                    canInvite={canInvite}
+                    isOwner={isOwner}
                     canEdit={canEdit}
-                    onResend={() => resend(member)}
+                    onPassword={() => setPasswordFor(member)}
                     onManage={() => setManagingId(member.user.id)}
                   />
                 </motion.li>
               ))}
             </ul>
           </LayoutGroup>
-          <LoadMore hasMore={staff.hasMore} loading={staff.loadingMore} error={staff.loadMoreError} onLoadMore={staff.loadMore} />
+          <Pagination {...pages.pagination} label="Staff" controls="staff-list" />
         </>
       )}
 
-      <InviteDialog
-        open={inviting}
+      <AddStaffDialog
+        open={adding}
         roles={roles}
         canViewRoles={canViewRoles}
-        onClose={() => setInviting(false)}
-        onInvited={({ member, created }) => {
+        onClose={() => setAdding(false)}
+        onAdded={(member) => {
           upsert(member);
-          setInviting(false);
+          setAdding(false);
           toast({
-            title: created ? `Invitation sent to ${member.user.email}` : `${member.user.firstName} already had an account`,
-            description: created ? 'The link is valid for 72 hours.' : 'The roles were added and they have been told by email.',
+            title: `${member.user.firstName} ${member.user.lastName} added`,
+            description: 'No email is sent. Give them their email and password yourself.',
             tone: 'success',
           });
         }}
       />
+
+      <PasswordDialog member={passwordFor} onClose={() => setPasswordFor(null)} />
 
       <ManageRolesDialog
         member={managing}
@@ -168,23 +151,23 @@ export function StaffView() {
   );
 }
 
-function StaffRow({ member, isMe, canInvite, canEdit, onResend, onManage }) {
+function StaffRow({ member, isMe, isOwner, canEdit, onPassword, onManage }) {
   const { user } = member;
   return (
     <article className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-card sm:flex-row sm:items-center">
       <div className="flex min-w-0 flex-1 items-center gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-2 text-body font-medium text-fg">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface-2 text-body font-semibold text-fg">
           {initials(user.firstName, user.lastName)}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-body font-medium text-fg">
+          <p className="truncate text-body font-semibold text-fg">
             {user.firstName} {user.lastName}
             {isMe && <span className="font-normal text-muted"> (you)</span>}
           </p>
           <p className="truncate text-meta text-muted">{user.email}</p>
           <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
             {member.isOwner && <Badge tone="primary">Owner</Badge>}
-            {user.invitationPending && <Badge tone="warning">Invitation pending</Badge>}
+            {user.invitationPending && <Badge tone="warning">No password yet</Badge>}
             {user.disabled && <Badge tone="danger">Disabled</Badge>}
             {member.roles
               .filter((r) => r.templateKey !== 'owner' || !r.active)
@@ -196,9 +179,9 @@ function StaffRow({ member, isMe, canInvite, canEdit, onResend, onManage }) {
         </div>
       </div>
       <div className="flex flex-wrap gap-2 sm:justify-end">
-        {canInvite && user.invitationPending && (
-          <Button size="sm" variant="secondary" icon={Send} onClick={onResend}>
-            Resend invitation
+        {isOwner && !isMe && (
+          <Button size="sm" variant="secondary" icon={KeyRound} onClick={onPassword}>
+            Change password
           </Button>
         )}
         {canEdit && !isMe && (
@@ -212,14 +195,9 @@ function StaffRow({ member, isMe, canInvite, canEdit, onResend, onManage }) {
 }
 
 function RoleChip({ role, className }) {
-  const label = !role.active
-    ? `${role.name} · expired`
-    : role.expiresAt
-      ? `${role.name} · until ${formatDate(role.expiresAt)}`
-      : role.name;
   return (
-    <Badge tone={!role.active ? 'danger' : role.expiresAt ? 'info' : 'neutral'} className={className}>
-      {label}
+    <Badge tone={role.active ? 'neutral' : 'danger'} className={className}>
+      {role.active ? role.name : `${role.name} · ended`}
     </Badge>
   );
 }
@@ -241,8 +219,25 @@ function RolesUnavailable({ roles, canViewRoles }) {
   return <ListSkeleton rows={2} />;
 }
 
-function InviteDialog({ open, roles, canViewRoles, onClose, onInvited }) {
-  const [form, setForm] = useState({ firstName: '', lastName: '', email: '', roleIds: [], until: '' });
+const EMPTY_STAFF = { firstName: '', lastName: '', email: '', password: '', confirm: '', roleIds: [] };
+
+/** The two password fields the main admin fills in for someone else. */
+function PasswordFields({ form, errors, set }) {
+  return (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <TextField label="Password" type="password" autoComplete="new-password" value={form.password} onChange={set('password')} error={errors.password} hint={`At least ${PASSWORD_MIN} characters`} />
+      <TextField label="Repeat password" type="password" autoComplete="new-password" value={form.confirm} onChange={set('confirm')} error={errors.confirm} />
+    </div>
+  );
+}
+
+function passwordErrors({ password, confirm }) {
+  if (password.length < PASSWORD_MIN) return { password: `Use at least ${PASSWORD_MIN} characters.` };
+  return confirm === password ? {} : { confirm: 'The passwords do not match.' };
+}
+
+function AddStaffDialog({ open, roles, canViewRoles, onClose, onAdded }) {
+  const [form, setForm] = useState(EMPTY_STAFF);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const list = roleOptions(roles.data);
@@ -251,10 +246,8 @@ function InviteDialog({ open, roles, canViewRoles, onClose, onInvited }) {
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
-    if (open) {
-      setForm({ firstName: '', lastName: '', email: '', roleIds: [], until: '' });
-      setErrors({});
-    }
+    setForm(EMPTY_STAFF);
+    setErrors({});
   }
 
   const set = (key) => (e) => {
@@ -269,28 +262,17 @@ function InviteDialog({ open, roles, canViewRoles, onClose, onInvited }) {
 
   async function submit(event) {
     event.preventDefault();
-    const next = {};
+    const next = passwordErrors(form);
     if (!form.firstName.trim()) next.firstName = 'Required.';
     if (!form.lastName.trim()) next.lastName = 'Required.';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) next.email = 'Enter a valid email address.';
     if (form.roleIds.length === 0) next.roles = 'Choose at least one role.';
-    const expiresAt = endOfDay(form.until);
-    if (expiresAt && isPast(expiresAt)) next.until = 'Choose a date in the future.';
-    if (expiresAt && list.some((r) => r.isOwner && form.roleIds.includes(r.id))) {
-      next.until = 'The Owner role cannot be temporary.';
-    }
     setErrors(next);
     if (Object.keys(next).length) return;
 
     setSaving(true);
     try {
-      const result = await staffService.invite({
-        email: form.email.trim(),
-        firstName: form.firstName.trim(),
-        lastName: form.lastName.trim(),
-        roles: form.roleIds.map((roleId) => ({ roleId, expiresAt })),
-      });
-      onInvited(result);
+      onAdded(await staffService.create({ email: form.email, firstName: form.firstName, lastName: form.lastName, password: form.password, roleIds: form.roleIds }));
     } catch (error) {
       setErrors({ ...fieldErrors(error), form: errorMessage(error) });
     } finally {
@@ -303,20 +285,20 @@ function InviteDialog({ open, roles, canViewRoles, onClose, onInvited }) {
       open={open}
       onClose={() => !saving && onClose()}
       size="lg"
-      title="Invite staff"
-      description="They get an email with a link to set their password. If the email already has an account, the roles are added to it."
+      title="Add staff"
+      description="You create the account and its password. No email is sent, so give them their sign-in details yourself."
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={saving}>
             Cancel
           </Button>
-          <Button type="submit" form="invite-staff" icon={Mail} loading={saving} disabled={!roles.data}>
-            Send invitation
+          <Button type="submit" form="add-staff" icon={Plus} loading={saving} disabled={!roles.data}>
+            Add staff
           </Button>
         </>
       }
     >
-      <form id="invite-staff" onSubmit={submit} noValidate className="flex flex-col gap-4 pb-2">
+      <form id="add-staff" onSubmit={submit} noValidate className="flex flex-col gap-4 pb-2">
         {errors.form && (
           <p role="alert" className="rounded-md border border-danger/40 bg-danger-soft px-3 py-2.5 text-body text-fg">
             {errors.form}
@@ -327,59 +309,71 @@ function InviteDialog({ open, roles, canViewRoles, onClose, onInvited }) {
           <TextField label="Last name" autoComplete="off" value={form.lastName} onChange={set('lastName')} error={errors.lastName} />
         </div>
         <TextField label="Work email" type="email" autoComplete="off" value={form.email} onChange={set('email')} error={errors.email} />
+        <PasswordFields form={form} errors={errors} set={set} />
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1.5 text-label font-medium text-fg">Roles</legend>
+          <legend className="mb-1.5 text-label text-fg">Roles</legend>
           {roles.data ? (
             <RoleChecklist roles={list} selected={form.roleIds} onToggle={toggleRole} />
           ) : (
             <RolesUnavailable roles={roles} canViewRoles={canViewRoles} />
           )}
-          {errors.roles && <p className="text-body font-medium text-danger">{errors.roles}</p>}
+          {errors.roles && <p className="text-body font-semibold text-danger">{errors.roles}</p>}
         </fieldset>
-
-        <TextField
-          label="Access ends on (optional)"
-          type="date"
-          value={form.until}
-          onChange={set('until')}
-          error={errors.until}
-          hint="Leave empty for permanent access. Applies to every role chosen above."
-        />
       </form>
     </Dialog>
+  );
+}
+
+const EMPTY_PASSWORD = { password: '', confirm: '' };
+
+/** The main admin sets a new password for someone else. */
+function PasswordDialog({ member, onClose }) {
+  const [form, setForm] = useState(EMPTY_PASSWORD);
+  const [errors, setErrors] = useState({});
+  const set = (key) => (e) => {
+    setForm((f) => ({ ...f, [key]: e.target.value }));
+    setErrors({});
+  };
+  return (
+    <ActionDialog
+      open={Boolean(member)}
+      onClose={() => {
+        setForm(EMPTY_PASSWORD);
+        setErrors({});
+        onClose();
+      }}
+      title={member ? `Change password for ${member.user.firstName} ${member.user.lastName}` : 'Change password'}
+      description="Their old password stops working. No email is sent, so tell them the new one yourself."
+      confirmLabel="Change password"
+      successMessage="Password changed"
+      onConfirm={async () => {
+        const next = passwordErrors(form);
+        setErrors(next);
+        if (Object.keys(next).length) throw new Error('Check the password fields.');
+        await staffService.setPassword(member.user.id, form.password);
+      }}
+    >
+      <PasswordFields form={form} errors={errors} set={set} />
+    </ActionDialog>
   );
 }
 
 function RoleChecklist({ roles, selected, onToggle }) {
   return (
     <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-      {roles.map((role) => {
-        const checked = selected.includes(role.id);
-        return (
-          <li key={role.id}>
-            <label
-              className={cn(
-                'flex min-h-11 cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors',
-                checked ? 'border-primary bg-primary-soft' : 'border-border hover:bg-surface-2',
-              )}
-            >
-              <input
-                type="checkbox"
-                checked={checked}
-                onChange={() => onToggle(role.id)}
-                className="mt-0.5 size-4 shrink-0 accent-fg"
-              />
-              <span className="min-w-0">
-                <span className="block text-body font-medium text-fg">{role.name}</span>
-                <span className="block text-meta text-muted">
-                  {role.isOwner ? 'Every permission' : `${role.permissions.length} ${role.permissions.length === 1 ? 'permission' : 'permissions'}`}
-                </span>
-              </span>
-            </label>
-          </li>
-        );
-      })}
+      {roles.map((role) => (
+        <li key={role.id}>
+          <Checkbox
+            boxed
+            className="h-full"
+            label={role.name}
+            description={role.isOwner ? 'Every permission' : `${role.permissions.length} ${role.permissions.length === 1 ? 'permission' : 'permissions'}`}
+            checked={selected.includes(role.id)}
+            onChange={() => onToggle(role.id)}
+          />
+        </li>
+      ))}
     </ul>
   );
 }
@@ -387,7 +381,6 @@ function RoleChecklist({ roles, selected, onToggle }) {
 function ManageRolesDialog({ member, roles, canViewRoles, onClose, onChange }) {
   const { toast, undoable } = useToast();
   const [roleId, setRoleId] = useState('');
-  const [until, setUntil] = useState('');
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
 
@@ -396,7 +389,6 @@ function ManageRolesDialog({ member, roles, canViewRoles, onClose, onChange }) {
   if ((member?.user.id ?? null) !== lastId) {
     setLastId(member?.user.id ?? null);
     setRoleId('');
-    setUntil('');
     setErrors({});
   }
 
@@ -405,20 +397,17 @@ function ManageRolesDialog({ member, roles, canViewRoles, onClose, onChange }) {
 
   async function grant(event) {
     event.preventDefault();
-    const next = {};
-    if (!roleId) next.roleId = 'Choose a role.';
-    const expiresAt = endOfDay(until);
-    if (expiresAt && isPast(expiresAt)) next.until = 'Choose a date in the future.';
-    if (expiresAt && grantable.find((r) => r.id === roleId)?.isOwner) next.until = 'The Owner role cannot be temporary.';
-    setErrors(next);
-    if (Object.keys(next).length) return;
+    setErrors({});
+    if (!roleId) {
+      setErrors({ roleId: 'Choose a role.' });
+      return;
+    }
 
     setSaving(true);
     try {
-      const updated = await staffService.grantRole(member.user.id, { roleId, expiresAt });
+      const updated = await staffService.grantRole(member.user.id, { roleId });
       onChange(updated);
       setRoleId('');
-      setUntil('');
       toast({ title: `Role granted to ${member.user.firstName}`, tone: 'success' });
     } catch (error) {
       setErrors({ form: errorMessage(error) });
@@ -492,16 +481,6 @@ function ManageRolesDialog({ member, roles, canViewRoles, onClose, onChange }) {
                     setErrors({});
                   }}
                   error={errors.roleId}
-                />
-                <TextField
-                  label="Until (optional)"
-                  type="date"
-                  value={until}
-                  onChange={(e) => {
-                    setUntil(e.target.value);
-                    setErrors({});
-                  }}
-                  error={errors.until}
                 />
                 <Button type="submit" icon={ShieldPlus} loading={saving} className="self-end">
                   Grant role

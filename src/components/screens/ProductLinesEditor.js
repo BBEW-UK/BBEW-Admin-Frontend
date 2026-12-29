@@ -9,6 +9,8 @@ import { formatMoney } from '@/lib/format';
 import { useDebouncedValue } from '@/lib/hooks/useDebouncedValue';
 import { useResource } from '@/lib/hooks/useResource';
 
+import { ProductCell } from './ProductCell';
+
 /**
  * Choose products and quantities (create order, prepare quotation, draft invoice).
  * `value` is [{ productId, quantity }]. Unit prices are the list or trade price for the
@@ -40,7 +42,7 @@ export function ProductLinesEditor({ value, onChange, searchProducts, priceKey =
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search product name, SKU or brand…"
           aria-label="Search products"
-          className="h-11 min-w-0 flex-1 rounded-md border border-border-strong bg-surface px-3 text-body outline-none focus:border-focus focus:ring-3 focus:ring-focus/25"
+          className="h-11 min-w-0 flex-1 rounded-md border border-border-strong bg-field px-3 text-body outline-none focus:border-focus focus:ring-3 focus:ring-focus/25"
         />
         <Select
           aria-label="Add product"
@@ -63,12 +65,7 @@ export function ProductLinesEditor({ value, onChange, searchProducts, priceKey =
             const p = byId[line.productId];
             return (
               <li key={line.productId} className="flex flex-wrap items-center gap-3 p-3">
-                <div className="min-w-0 flex-1 basis-48">
-                  <p className="truncate text-body text-fg">{p?.name ?? '…'}</p>
-                  <p className="text-meta text-muted">
-                    <span className="font-mono">{p?.sku}</span> · Stock {p?.stock ?? '—'} · {p ? formatMoney(p[priceKey]) : '—'} each
-                  </p>
-                </div>
+                <ProductCell name={p?.name ?? '…'} sku={p?.sku} src={p?.imageUrl} detail={`Stock ${p?.stock ?? '—'} · ${p ? formatMoney(p[priceKey]) : '—'} each`} truncate className="flex-1 basis-56 text-body" />
                 <div className="flex items-center gap-1">
                   <Button variant="secondary" size="icon" aria-label="Decrease quantity" icon={Minus} onClick={() => setQty(line.productId, line.quantity - 1)} />
                   <input
@@ -78,7 +75,7 @@ export function ProductLinesEditor({ value, onChange, searchProducts, priceKey =
                     aria-label={`Quantity of ${p?.name ?? 'product'}`}
                     value={line.quantity}
                     onChange={(e) => setQty(line.productId, Number(e.target.value) || 1)}
-                    className="h-11 w-16 rounded-md border border-border-strong bg-surface text-center text-body tabular-nums outline-none focus:border-focus focus:ring-3 focus:ring-focus/25"
+                    className="h-11 w-16 rounded-md border border-border-strong bg-field text-center text-body tabular-nums outline-none focus:border-focus focus:ring-3 focus:ring-focus/25"
                   />
                   <Button variant="secondary" size="icon" aria-label="Increase quantity" icon={Plus} onClick={() => setQty(line.productId, line.quantity + 1)} />
                 </div>

@@ -11,23 +11,23 @@ import { MeterList } from '@/components/ui/Charts';
 import { Stacked } from '@/components/ui/DataTable';
 import { Panel } from '@/components/ui/Panel';
 import { Skeleton } from '@/components/ui/States';
-import { formatInteger, formatMoney, formatPercent } from '@/lib/format';
+import { formatInteger, formatMoney } from '@/lib/format';
 import { useResource } from '@/lib/hooks/useResource';
 import { GUEST_STATUSES, guestsService } from '@/lib/services/guests';
 
 const CARDS = [
-  { id: 'total', label: 'Total identified guests', tone: 'accent', value: (d) => d.total, caption: () => 'Guest checkout records', href: '/guests' },
+  { id: 'total', label: 'Total identified guests', value: (d) => d.total, caption: () => 'Guest checkout records', href: '/guests' },
   { id: 'new', label: 'New guests', value: (d) => d.fresh, caption: () => 'One purchase so far', href: '/guests?tab=NEW' },
-  { id: 'repeat', label: 'Repeat guests', value: (d) => d.repeat, caption: (d) => `${formatPercent(d.repeat, d.total)} of identified guests`, href: '/guests?tab=REPEAT' },
+  { id: 'repeat', label: 'Repeat guests', value: (d) => d.repeat, caption: () => 'More than one purchase', href: '/guests?tab=REPEAT' },
   { id: 'orders', label: 'Total guest orders', value: (d) => d.orders, caption: () => 'Orders via guest checkout', href: '/guest-orders' },
   { id: 'placed', label: 'Placed orders', value: (d) => d.placed, caption: () => 'Awaiting confirmation', href: '/guest-orders?tab=PLACED' },
   { id: 'confirmed', label: 'Confirmed orders', value: (d) => d.confirmed, caption: () => 'Being fulfilled', href: '/guest-orders?tab=CONFIRMED' },
   { id: 'dispatched', label: 'Dispatched or ready', value: (d) => d.dispatched, caption: () => 'With UK carriers or at the counter' },
   { id: 'completed', label: 'Completed orders', value: (d) => d.completed, caption: () => 'Delivered or collected', href: '/guest-orders?tab=COMPLETED' },
-  { id: 'cancelled', label: 'Cancelled orders', value: (d) => d.cancelled, caption: (d) => `${formatPercent(d.cancelled, d.orders)} cancellation rate`, href: '/guest-orders?tab=CANCELLED' },
+  { id: 'cancelled', label: 'Cancelled orders', value: (d) => d.cancelled, caption: () => 'Not fulfilled', href: '/guest-orders?tab=CANCELLED' },
   { id: 'returned', label: 'Orders with a return', value: (d) => d.returned, caption: () => 'Return inspection queue', href: '/returns' },
   { id: 'baskets', label: 'Guest baskets', value: (d) => d.baskets, caption: () => 'Active and abandoned sessions', href: '/guest-baskets' },
-  { id: 'net', label: 'Guest net collected revenue', tone: 'signature', value: (d) => d.netCollected, format: formatMoney, caption: () => 'Inc VAT · collected less refunds' },
+  { id: 'net', label: 'Guest net collected revenue', value: (d) => d.netCollected, format: formatMoney, caption: () => 'Inc VAT · collected less refunds' },
 ];
 
 const columns = [
@@ -91,17 +91,17 @@ function GuestInsights() {
   const summary = useResource(() => guestsService.summary(), []);
   const s = summary.data;
   return (
-    <div className="mb-5 grid gap-4 lg:mb-6 lg:grid-cols-2">
+    <div className="mb-5 grid grid-cols-1 gap-4 lg:mb-6 lg:grid-cols-2">
       <Panel title="Guest purchasing and revenue" description={s ? `Collected ${formatMoney(s.collected)} · Refunds ${formatMoney(s.refunded)} · Net ${formatMoney(s.netCollected)}` : undefined}>
         {s ? (
           <MeterList
             label="Guest orders by status"
             max={s.orders}
             items={[
-              { label: 'Completed', value: s.completed, caption: formatPercent(s.completed, s.orders) },
-              { label: 'In progress', value: s.placed + s.confirmed, caption: formatPercent(s.placed + s.confirmed, s.orders) },
-              { label: 'Cancelled', value: s.cancelled, caption: formatPercent(s.cancelled, s.orders) },
-              { label: 'With a return', value: s.returned, caption: formatPercent(s.returned, s.orders) },
+              { label: 'Completed', value: s.completed },
+              { label: 'In progress', value: s.placed + s.confirmed },
+              { label: 'Cancelled', value: s.cancelled },
+              { label: 'With a return', value: s.returned },
             ]}
           />
         ) : (
@@ -114,8 +114,8 @@ function GuestInsights() {
             label="Guests by purchase history"
             max={s.total}
             items={[
-              { label: 'First-time guests', value: s.fresh, caption: formatPercent(s.fresh, s.total) },
-              { label: 'Repeat guests', value: s.repeat, caption: formatPercent(s.repeat, s.total) },
+              { label: 'First-time guests', value: s.fresh },
+              { label: 'Repeat guests', value: s.repeat },
             ]}
           />
         ) : (

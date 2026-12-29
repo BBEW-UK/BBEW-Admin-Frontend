@@ -6,6 +6,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useSyncExternalStore } from 
 import { createPortal } from 'react-dom';
 
 import { useIsDesktop } from '@/lib/hooks/useMediaQuery';
+import { useScrollLock } from '@/lib/hooks/useScrollLock';
 import { duration, spring } from '@/lib/motion';
 
 const noopSubscribe = () => () => {};
@@ -39,21 +40,36 @@ export function Dialog({ open, onClose, title, description, children, footer, di
   const isDesktop = useIsDesktop();
   const reduceMotion = useReducedMotion();
   const onCloseRef = useRef(onClose);
+  const openRef = useRef(open);
+  const connectedRef = useRef(false);
   // false during SSR/prerender and hydration, true in the browser afterwards.
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
 
   useEffect(() => {
     onCloseRef.current = onClose;
+    openRef.current = open;
   });
 
-  // Route hidden by Activity (or unmounted): close.
-  useLayoutEffect(() => () => onCloseRef.current?.(), []);
+  // Route hidden by Activity (or unmounted): close. In development, Strict Mode also runs
+  // this cleanup once straight after mount and re-runs the effect at once, so wait a
+  // microtask and close only if the effect did not come back. Otherwise dialogs that are
+  // mounted already open would close as soon as they appear. A dialog that was not open has
+  // nothing to close: when a changed `key` replaces it, closing would shut its replacement.
+  useLayoutEffect(() => {
+    connectedRef.current = true;
+    return () => {
+      connectedRef.current = false;
+      queueMicrotask(() => {
+        if (!connectedRef.current && openRef.current) onCloseRef.current?.();
+      });
+    };
+  }, []);
+
+  useScrollLock(open);
 
   useEffect(() => {
     if (!open) return undefined;
     const previouslyFocused = document.activeElement;
-    const { overflow } = document.body.style;
-    document.body.style.overflow = 'hidden';
 
     const frame = requestAnimationFrame(() => {
       const first = panelRef.current?.querySelector('[data-autofocus]') ?? panelRef.current?.querySelector(FOCUSABLE);
@@ -83,7 +99,6 @@ export function Dialog({ open, onClose, title, description, children, footer, di
     return () => {
       cancelAnimationFrame(frame);
       document.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = overflow;
       previouslyFocused?.focus?.();
     };
   }, [open, dismissible]);
@@ -134,7 +149,7 @@ export function Dialog({ open, onClose, title, description, children, footer, di
             {sheet && <div aria-hidden className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-surface-3" />}
             <div className="flex items-start gap-3 px-5 pt-4 pb-2">
               <div className="flex-1">
-                <h2 id={titleId} className="text-h4 font-medium text-fg">
+                <h2 id={titleId} className="text-section text-fg">
                   {title}
                 </h2>
                 {description && (
@@ -154,7 +169,8 @@ export function Dialog({ open, onClose, title, description, children, footer, di
                 </button>
               )}
             </div>
-            <div className="flex-1 overflow-y-auto px-5 py-2">{children}</div>
+            {/* Scrolls without a visible scrollbar (owner's choice). */}
+            <div className="scrollbar-none flex-1 overflow-y-auto overscroll-contain px-5 py-2">{children}</div>
             {footer && (
               <div className="flex flex-col-reverse gap-2 px-5 pt-3 pb-5 sm:flex-row sm:justify-end">{footer}</div>
             )}

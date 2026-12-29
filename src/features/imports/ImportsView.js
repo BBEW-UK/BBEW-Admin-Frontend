@@ -13,15 +13,17 @@ import { SelectField } from '@/components/ui/Field';
 import { FileDrop } from '@/components/ui/FileDrop';
 import { KpiGrid } from '@/components/ui/KpiCards';
 import { SlidePanels } from '@/components/ui/SlidePanels';
-import { EmptyState, ErrorState, ListSkeleton, LoadMore } from '@/components/ui/States';
+import { Pagination } from '@/components/ui/Pagination';
+import { EmptyState, ErrorState, ListSkeleton } from '@/components/ui/States';
 import { Tabs } from '@/components/ui/Tabs';
 import { errorMessage } from '@/lib/api/errors';
 import { useAuth } from '@/lib/auth/AuthProvider';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { formatBytes, todayStamp } from '@/lib/catalogue';
 import { saveBlob } from '@/lib/download';
-import { formatDate, formatDateTime, formatInteger } from '@/lib/format';
+import { formatDate, formatDateTime, formatDayMonth, formatInteger } from '@/lib/format';
 import { usePagedResource } from '@/lib/hooks/usePagedResource';
+import { useCursorPages } from '@/lib/hooks/usePages';
 import { useResource } from '@/lib/hooks/useResource';
 import { NOT_APPLICABLE, prepareProductImport, templateHeader } from '@/lib/productSpreadsheet';
 import { importsService, taxonomyService } from '@/lib/services/catalogue';
@@ -68,6 +70,7 @@ function ImportsPanel() {
   const [uploadError, setUploadError] = useState(null);
   const [downloading, setDownloading] = useState(null);
   const imports = usePagedResource((cursor) => importsService.list({ status: status === 'ALL' ? undefined : status, cursor }), [status]);
+  const pages = useCursorPages(imports, { resetKey: status });
   const stamp = (imports.items ?? []).map((j) => j.status).join();
   const kpis = useResource(() => importsService.summary(), [stamp]);
 
@@ -88,8 +91,8 @@ function ImportsPanel() {
     {
       id: 'last',
       label: 'Last import',
-      value: (d) => (d.lastImportAt ? formatDate(d.lastImportAt) : d.jobs === 0 ? 'None yet' : null),
-      caption: (d) => (d.lastImportAt ? formatDateTime(d.lastImportAt) : 'Upload a spreadsheet to start'),
+      value: (d) => (d.lastImportAt ? formatDayMonth(d.lastImportAt) : d.jobs === 0 ? 'None yet' : null),
+      caption: (d) => (d.lastImportAt ? formatDate(d.lastImportAt) : 'Upload a spreadsheet to start'),
     },
   ];
 
@@ -166,7 +169,7 @@ function ImportsPanel() {
             </Button>
             <span>
               The product columns, then one column per specification, headed by its code. Add, rename or remove specifications under{' '}
-              <Link href="/catalogue-setup?tab=specifications" className="text-primary-ink hover:underline">
+              <Link href="/catalogue-setup?tab=specifications" className="text-link hover:underline">
                 Catalogue setup
               </Link>
               ; the template follows.
@@ -176,7 +179,7 @@ function ImportsPanel() {
       )}
 
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="text-h5 font-medium text-fg">Uploads</h2>
+        <h2 className="text-section text-fg">Uploads</h2>
         <SelectField label="Status" hideLabel className="w-44" value={status} onChange={(e) => setStatus(e.target.value)} options={STATUS_FILTER} />
       </div>
 
@@ -188,8 +191,8 @@ function ImportsPanel() {
         <EmptyState icon={FileSpreadsheet} title={status === 'ALL' ? 'No imports yet' : 'No imports with this status'} />
       ) : (
         <>
-          <ul className="flex flex-col gap-2">
-            {imports.items.map((job) => (
+          <ul id="imports-list" className="flex flex-col gap-2">
+            {pages.rows.map((job) => (
               <li key={job.id}>
                 <Link
                   href={`/imports/review?id=${job.id}`}
@@ -200,7 +203,7 @@ function ImportsPanel() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-1.5">
-                      <span className="truncate text-body font-medium text-fg">{job.fileName}</span>
+                      <span className="truncate text-body font-semibold text-fg">{job.fileName}</span>
                       <StatusBadge status={job.status} />
                     </span>
                     <span className="block truncate text-meta text-muted">
@@ -216,7 +219,7 @@ function ImportsPanel() {
               </li>
             ))}
           </ul>
-          <LoadMore hasMore={imports.hasMore} loading={imports.loadingMore} error={imports.loadMoreError} onLoadMore={imports.loadMore} />
+          <Pagination {...pages.pagination} label="Imports" controls="imports-list" />
         </>
       )}
     </>
@@ -305,16 +308,16 @@ function FailedSearchesPanel() {
           <table className="w-full min-w-[32rem] text-left text-body">
             <thead className="border-b border-border text-meta text-muted">
               <tr>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th scope="col" className="px-4 py-3 font-semibold">
                   Search
                 </th>
-                <th scope="col" className="px-4 py-3 text-right font-medium">
+                <th scope="col" className="px-4 py-3 text-right font-semibold">
                   Times
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th scope="col" className="px-4 py-3 font-semibold">
                   First
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th scope="col" className="px-4 py-3 font-semibold">
                   Last
                 </th>
               </tr>
@@ -322,7 +325,7 @@ function FailedSearchesPanel() {
             <tbody className="divide-y divide-border">
               {searches.data.map((s) => (
                 <tr key={s.query}>
-                  <td className="px-4 py-3 font-medium text-fg">“{s.query}”</td>
+                  <td className="px-4 py-3 font-semibold text-fg">“{s.query}”</td>
                   <td className="px-4 py-3 text-right tabular-nums">{formatInteger(s.searchCount)}</td>
                   <td className="px-4 py-3 text-muted">{formatDateTime(s.firstSearchedAt)}</td>
                   <td className="px-4 py-3 text-muted">{formatDateTime(s.lastSearchedAt)}</td>

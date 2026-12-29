@@ -10,7 +10,7 @@ import { ListScreen } from '@/components/screens/ListScreen';
 import { StatusBadge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Stacked } from '@/components/ui/DataTable';
-import { formatInteger, formatMoney, formatPercent } from '@/lib/format';
+import { formatInteger, formatMoney } from '@/lib/format';
 import { ABANDONED_AFTER_HOURS, basketsService } from '@/lib/services/baskets';
 
 export const basketColumns = [
@@ -53,18 +53,18 @@ export function BasketsView({ customerType } = {}) {
   const [reloadKey, setReloadKey] = useState(0);
 
   const cards = [
-    { id: 'total', label: 'Total baskets', tone: 'accent', value: (d) => d.total, caption: () => 'All tracked baskets', href: base },
+    { id: 'total', label: 'Total baskets', value: (d) => d.total, caption: () => 'All tracked baskets', href: base },
     { id: 'active', label: 'Active baskets', value: (d) => d.active, caption: () => 'Open and editable', href: `${base}?tab=ACTIVE` },
     { id: 'abandoned', label: 'Abandoned baskets', value: (d) => d.abandoned, caption: () => `No activity for ${ABANDONED_AFTER_HOURS} hours or more`, href: `${base}?tab=ABANDONED` },
-    { id: 'converted', label: 'Recovered baskets', value: (d) => d.converted, caption: (d) => `${formatPercent(d.converted, d.converted + d.abandoned)} recovery rate`, href: `${base}?tab=CONVERTED` },
+    { id: 'converted', label: 'Recovered baskets', value: (d) => d.converted, caption: () => 'Converted to orders', href: `${base}?tab=CONVERTED` },
     ...(guest
       ? [{ id: 'identifiable', label: 'Identifiable', value: (d) => d.identifiable, caption: () => 'Email captured at checkout' }]
       : [
-          { id: 'regular', label: 'Regular customer', value: (d) => d.regular, caption: (d) => `${formatPercent(d.regular, d.total)} of total`, href: '/baskets?tab=REGULAR' },
-          { id: 'trade', label: 'Trade account', value: (d) => d.trade, caption: (d) => `${formatPercent(d.trade, d.total)} of total`, href: '/baskets?tab=TRADE' },
+          { id: 'regular', label: 'Regular customer', value: (d) => d.regular, caption: () => 'Signed-in shoppers', href: '/baskets?tab=REGULAR' },
+          { id: 'trade', label: 'Trade account', value: (d) => d.trade, caption: () => 'Approved Trade accounts', href: '/baskets?tab=TRADE' },
           { id: 'guest', label: 'Guest baskets', value: (d) => d.guest, caption: () => 'Guest checkout sessions', href: '/guest-baskets' },
         ]),
-    { id: 'openValue', label: 'Open basket value', tone: 'signature', value: (d) => d.activeValue, format: formatMoney, caption: () => 'Inc VAT · indicative' },
+    { id: 'openValue', label: 'Open basket value', value: (d) => d.activeValue, format: formatMoney, caption: () => 'Inc VAT · indicative' },
     { id: 'abandonedValue', label: 'Abandoned basket value', value: (d) => d.abandonedValue, format: formatMoney, caption: () => 'Inc VAT' },
     { id: 'recoveredValue', label: 'Recovered value', value: (d) => d.recoveredValue, format: formatMoney, caption: () => 'Converted to orders' },
   ];

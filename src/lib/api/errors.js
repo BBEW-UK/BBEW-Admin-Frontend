@@ -76,6 +76,10 @@ const MESSAGES = {
   NO_APPROVED_APPLICATION: 'This account has no approved Trade application to record the change on.',
   TRADE_APPLICATION_NOT_OPEN: 'This application is already closed (decided or withdrawn).',
 
+  // Payments and refunds (docs/api/payments.md). ORDER_STATE and NOT_REFUNDABLE keep the
+  // server's wording, which says why.
+  PAYMENT_PROVIDER_ERROR: 'The payment provider could not complete the request. Try again shortly.',
+
   // Catalogue (docs/api/catalogue.md). Messages that name the record (NAME_TAKEN,
   // SKU_TAKEN, SLUG_TAKEN, IN_USE, PRODUCT_NOT_PUBLISHABLE, INVALID_ATTRIBUTE_VALUE …)
   // keep the server's wording, which says which value is the problem.
@@ -107,9 +111,22 @@ const PASSWORD_DETAIL_MESSAGES = {
   SAME_AS_CURRENT: 'Choose a password you are not already using.',
 };
 
+/** Problems listed in a 409 REFUND_INVALID (backend payments/domain/payment.js). */
+const REFUND_PROBLEMS = {
+  UNKNOWN_LINE: (d) => `Line ${d.lineNumber} is not on this order.`,
+  DUPLICATE_LINE: (d) => `Line ${d.lineNumber} is listed twice.`,
+  QUANTITY_TOO_HIGH: (d) => `Line ${d.lineNumber}: only ${d.refundable} can still be refunded.`,
+  DELIVERY_ALREADY_REFUNDED: () => 'The delivery charge has already been refunded.',
+  NO_DELIVERY_CHARGE: () => 'This order had no delivery charge.',
+  NOTHING_TO_REFUND: () => 'Choose at least one item, or the delivery charge.',
+};
+
 /** @param {unknown} error */
 export function errorMessage(error) {
   if (error instanceof ApiError) {
+    if (error.code === 'REFUND_INVALID' && error.details.length > 0) {
+      return error.details.map((d) => REFUND_PROBLEMS[d?.code]?.(d) ?? error.message).join(' ');
+    }
     if (error.code === 'PASSWORD_POLICY_VIOLATION' && error.details.length > 0) {
       return error.details
         .map((d) => PASSWORD_DETAIL_MESSAGES[d?.code] ?? d?.message)
