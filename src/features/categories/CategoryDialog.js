@@ -10,7 +10,7 @@ import { errorMessage, fieldErrors } from '@/lib/api/errors';
 import { MAX_CATEGORY_DEPTH, SLUG_PATTERN, descendantIds, flattenCategories, slugify, subtreeHeight } from '@/lib/catalogue';
 import { taxonomyService } from '@/lib/services/catalogue';
 
-const blank = { name: '', slug: '', parentId: '', description: '', sortOrder: '0', isActive: true, seoTitle: '', seoDescription: '' };
+const blank = { name: '', slug: '', parentId: '', description: '', sortOrder: '0', state: 'SHOWN', isFeatured: false, seoTitle: '', seoDescription: '' };
 
 function formFor(target) {
   if (target?.category) {
@@ -21,13 +21,23 @@ function formFor(target) {
       parentId: c.parentId ?? '',
       description: c.description ?? '',
       sortOrder: String(c.sortOrder),
-      isActive: c.isActive,
+      state: c.isActive ? 'SHOWN' : (c.hiddenReason ?? 'HIDDEN'),
+      isFeatured: Boolean(c.isFeatured),
       seoTitle: c.seoTitle ?? '',
       seoDescription: c.seoDescription ?? '',
     };
   }
   return { ...blank, parentId: target?.parent?.id ?? '' };
 }
+
+const STATES = [
+  { value: 'SHOWN', label: 'Shown in the storefront' },
+  { value: 'HIDDEN', label: 'Hidden' },
+  { value: 'DRAFT', label: 'Draft (not ready yet)' },
+  { value: 'ARCHIVED', label: 'Archived (no longer used)' },
+];
+/** The API keeps a visible flag and, for hidden categories, why. */
+const stateFields = (state) => ({ isActive: state === 'SHOWN', hiddenReason: state === 'DRAFT' || state === 'ARCHIVED' ? state : null });
 
 const optional = (text) => (text.trim() ? text.trim() : null);
 
@@ -79,7 +89,7 @@ export function CategoryDialog({ target, tree, onClose, onSaved }) {
       slug: optional(form.slug),
       description: optional(form.description),
       sortOrder: Number(form.sortOrder),
-      isActive: form.isActive,
+      isFeatured: form.isFeatured,
       seoTitle: optional(form.seoTitle),
       seoDescription: optional(form.seoDescription),
     };
@@ -90,16 +100,18 @@ export function CategoryDialog({ target, tree, onClose, onSaved }) {
         const before = formFor(target);
         const patch = {};
         for (const [key, value] of Object.entries(body)) {
-          const old = key === 'sortOrder' ? Number(before.sortOrder) : key === 'isActive' ? before.isActive : key === 'parentId' ? before.parentId || null : optional(before[key]);
+          const old = key === 'sortOrder' ? Number(before.sortOrder) : key === 'isFeatured' ? before.isFeatured : key === 'parentId' ? before.parentId || null : optional(before[key]);
           if (value !== old && !(key === 'slug' && value === null)) patch[key] = value;
         }
+        // Always together: a draft or archived category must be hidden.
+        if (form.state !== before.state) Object.assign(patch, stateFields(form.state));
         if (Object.keys(patch).length === 0) {
           onClose();
           return;
         }
         onSaved(await taxonomyService.updateCategory(target.category.id, patch), false);
       } else {
-        onSaved(await taxonomyService.createCategory(body), true);
+        onSaved(await taxonomyService.createCategory({ ...body, ...stateFields(form.state) }), true);
       }
     } catch (error) {
       const code = error?.code;
@@ -165,11 +177,12 @@ export function CategoryDialog({ target, tree, onClose, onSaved }) {
           <TextField label="Sort order" inputMode="numeric" value={form.sortOrder} onChange={set('sortOrder')} error={errors.sortOrder} hint="Lower numbers come first." />
         </div>
         <TextArea label="Description" value={form.description} onChange={set('description')} maxLength={2000} />
+        <SelectField label="Visibility" value={form.state} onChange={set('state')} options={STATES} hint="Hidden, draft and archived categories keep their products but aren't listed in the menus." />
         <Checkbox
-          label="Show in the storefront navigation"
-          description="Hidden categories keep their products but aren't listed in the menus."
-          checked={form.isActive}
-          onChange={(e) => setForm((f) => ({ ...f, isActive: e.target.checked }))}
+          label="Featured"
+          description="Pinned in the storefront menu and on the home page."
+          checked={form.isFeatured}
+          onChange={(e) => setForm((f) => ({ ...f, isFeatured: e.target.checked }))}
         />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TextField label="SEO title" value={form.seoTitle} onChange={set('seoTitle')} maxLength={200} />

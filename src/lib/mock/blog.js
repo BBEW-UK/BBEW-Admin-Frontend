@@ -4,7 +4,9 @@ import { createSeed, mockId } from './seed';
 /** Blogs and news (designs 115–119). Sample content until the blog API exists. */
 const s = createSeed(20261223);
 
-export const BLOG_TYPES = ['BLOG', 'NEWS', 'GUIDE', 'ANNOUNCEMENT'];
+/** Blogs and news are separate sections: news has the one type and no categories. */
+export const BLOG_TYPES = ['BLOG', 'GUIDE', 'ANNOUNCEMENT'];
+export const isNews = (article) => article.type === 'NEWS';
 export const BLOG_STATUSES = ['DRAFT', 'PENDING_APPROVAL', 'CHANGES_REQUESTED', 'APPROVED', 'SCHEDULED', 'PUBLISHED', 'ARCHIVED'];
 
 const slugify = (text) =>
@@ -105,7 +107,7 @@ export const articles = TITLES.map(([title, type], i) => {
     title,
     slug: slugify(title),
     type,
-    categoryId: category.id,
+    categoryId: type === 'NEWS' ? null : category.id, // news has no categories
     tagIds: s.some(blogTags, s.int(1, 4)).map((t) => t.id),
     author,
     status,

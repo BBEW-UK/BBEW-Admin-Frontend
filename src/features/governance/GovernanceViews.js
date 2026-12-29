@@ -1,6 +1,6 @@
 'use client';
 
-import { Ban, Check, LogOut, Plus, RefreshCcw, ShieldAlert, X } from 'lucide-react';
+import { Check, LogOut, Plus, ShieldAlert, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useLayoutEffect, useState } from 'react';
@@ -22,17 +22,14 @@ import { Tabs } from '@/components/ui/Tabs';
 import { errorMessage } from '@/lib/api/errors';
 import { formatDateTime, formatMoney } from '@/lib/format';
 import { useResource } from '@/lib/hooks/useResource';
-import { AUDIT_MODULES, DURATIONS, governanceService, REQUEST_CATEGORIES, REQUEST_STATUSES, RULE_MODULES } from '@/lib/services/governance';
+import { AUDIT_MODULES, governanceService, REQUEST_CATEGORIES, REQUEST_STATUSES, RULE_MODULES } from '@/lib/services/governance';
 
-const REQUEST_LABELS = { PENDING: 'Pending', UNDER_REVIEW: 'Under review', CHANGES_REQUESTED: 'Changes requested', APPROVED: 'Approved', REJECTED: 'Rejected', EXPIRED: 'Expired', WITHDRAWN: 'Withdrawn' };
-const CATEGORY_LABELS = { TEMPORARY_ACCESS: 'Temporary access', ROLE_CHANGE: 'Role change', APPROVAL_RULE_CHANGE: 'Approval rule change', BULK_CATALOGUE_OPERATION: 'Bulk catalogue operation' };
-const durationLabel = (h) => (h == null ? 'Permanent' : DURATIONS.find((d) => d.value === h)?.label ?? `${h} hours`);
-const left = (h) => (h == null ? '—' : h < 48 ? `${h}h left` : `${Math.round(h / 24)} days left`);
+const REQUEST_LABELS = { PENDING: 'Pending', UNDER_REVIEW: 'Under review', CHANGES_REQUESTED: 'Changes requested', APPROVED: 'Approved', REJECTED: 'Rejected', WITHDRAWN: 'Withdrawn' };
+const CATEGORY_LABELS = { ROLE_CHANGE: 'Role change', APPROVAL_RULE_CHANGE: 'Approval rule change', BULK_CATALOGUE_OPERATION: 'Bulk catalogue operation' };
 
 const LINKS = [
   { href: '/access-requests', label: 'Access requests' },
   { href: '/my-requests', label: 'My requests' },
-  { href: '/access-extensions', label: 'Temporary access' },
   { href: '/approval-rules', label: 'Approval rules' },
   { href: '/audit-logs', label: 'Audit log' },
   { href: '/security-sessions', label: 'Security and sessions' },
@@ -60,11 +57,11 @@ function RequestStatus({ status }) {
 
 const REQUEST_CARDS = [
   { id: 'total', label: 'All requests', value: (d) => d.total },
-  { id: 'pending', label: 'Pending', tone: 'accent', value: (d) => d.PENDING, href: '/access-requests?tab=PENDING' },
+  { id: 'pending', label: 'Pending', value: (d) => d.PENDING, href: '/access-requests?tab=PENDING' },
   { id: 'review', label: 'Under review', value: (d) => d.UNDER_REVIEW, href: '/access-requests?tab=UNDER_REVIEW' },
   { id: 'approved', label: 'Approved', value: (d) => d.APPROVED, href: '/access-requests?tab=APPROVED' },
   { id: 'rejected', label: 'Rejected', value: (d) => d.REJECTED, href: '/access-requests?tab=REJECTED' },
-  { id: 'expired', label: 'Expired', tone: 'signature', value: (d) => d.EXPIRED, href: '/access-requests?tab=EXPIRED' },
+  { id: 'withdrawn', label: 'Withdrawn', value: (d) => d.WITHDRAWN, href: '/access-requests?tab=WITHDRAWN' },
 ];
 
 /** Access requests, design 86. Nobody can approve their own request. */
@@ -79,12 +76,7 @@ export function AccessRequestsView() {
         id="access-requests"
         eyebrow="Roles and access"
         title="Access requests"
-        description="Staff requests for extra roles or temporary access. Approving temporary access grants the role until a fixed time."
-        actions={
-          <Button variant="secondary" href="/access-extensions">
-            Temporary access
-          </Button>
-        }
+        description="Staff requests for another role, an approval rule change or a bulk catalogue change."
         kpis={{ label: 'Request summary', cards: REQUEST_CARDS, load: governanceService.requestSummary, columns: 6 }}
         tabs={REQUEST_STATUSES.map((s) => ({ value: s, label: REQUEST_LABELS[s] }))}
         tabLabel="Request status"
@@ -95,7 +87,6 @@ export function AccessRequestsView() {
           { key: 'number', header: 'Request', primary: true, cell: (r) => <Stacked main={r.number} detail={CATEGORY_LABELS[r.category]} /> },
           { key: 'requester', header: 'Requested by', mobile: 'subtitle', cell: (r) => r.requester.name },
           { key: 'role', header: 'Access', cell: (r) => r.role?.name ?? '—' },
-          { key: 'duration', header: 'Duration', cell: (r) => durationLabel(r.durationHours) },
           { key: 'submitted', header: 'Submitted', cell: (r) => formatDateTime(r.submittedAt) },
           { key: 'status', header: 'Status', mobile: 'end', cell: (r) => <RequestStatus status={r.status} /> },
         ]}
@@ -142,7 +133,7 @@ function ReviewDialog({ request: r, onClose, onDone }) {
             <Button variant="secondary" loading={busy === 'CHANGES_REQUESTED'} onClick={() => decide('CHANGES_REQUESTED', 'Changes requested')}>
               Request changes
             </Button>
-            <Button icon={Check} loading={busy === 'APPROVED'} onClick={() => decide('APPROVED', r.category === 'TEMPORARY_ACCESS' ? 'Approved; temporary access granted' : 'Request approved')}>
+            <Button icon={Check} loading={busy === 'APPROVED'} onClick={() => decide('APPROVED', 'Request approved')}>
               Approve
             </Button>
           </>
@@ -156,7 +147,6 @@ function ReviewDialog({ request: r, onClose, onDone }) {
           items={[
             { label: 'Requested by', value: r.requester.name },
             { label: 'Access', value: r.role?.name ?? '—' },
-            { label: 'Duration', value: durationLabel(r.durationHours) },
             { label: 'Submitted', value: `${formatDateTime(r.submittedAt)} · version ${r.version}` },
             { label: 'Justification', value: r.justification },
             ...(r.reviewer ? [{ label: 'Reviewer', value: `${r.reviewer}${r.decidedAt ? ` · ${formatDateTime(r.decidedAt)}` : ''}` }] : []),
@@ -209,7 +199,7 @@ export function MyRequestsView() {
         rows={list.data}
         error={list.error}
         onRetry={list.reload}
-        empty={{ title: 'No requests yet', description: 'Ask for temporary access, a role change or an approval rule change.' }}
+        empty={{ title: 'No requests yet', description: 'Ask for a role change or an approval rule change.' }}
         columns={[
           { key: 'number', header: 'Request', primary: true, cell: (r) => <Stacked main={r.number} detail={`${CATEGORY_LABELS[r.category]}${r.role ? ` · ${r.role.name}` : ''}`} /> },
           { key: 'version', header: 'Version', cell: (r) => `v${r.version}` },
@@ -250,9 +240,9 @@ export function MyRequestsView() {
 }
 
 function NewRequestDialog({ open, onClose, onDone }) {
-  const [form, setForm] = useState({ category: 'TEMPORARY_ACCESS', roleId: '', durationHours: 48, justification: '' });
+  const [form, setForm] = useState({ category: 'ROLE_CHANGE', roleId: '', justification: '' });
   const roles = useResource(() => governanceService.roles(), []);
-  const needsRole = ['TEMPORARY_ACCESS', 'ROLE_CHANGE'].includes(form.category);
+  const needsRole = form.category === 'ROLE_CHANGE';
   return (
     <ActionDialog
       open={open}
@@ -268,15 +258,13 @@ function NewRequestDialog({ open, onClose, onDone }) {
     >
       <SelectField label="Request type" value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))} options={REQUEST_CATEGORIES.map((c) => ({ value: c, label: CATEGORY_LABELS[c] }))} />
       {needsRole && <SelectField label="Role" value={form.roleId} onChange={(e) => setForm((f) => ({ ...f, roleId: e.target.value }))} options={[{ value: '', label: 'Choose a role' }, ...(roles.data ?? []).map((r) => ({ value: r.id, label: r.name }))]} />}
-      {form.category === 'TEMPORARY_ACCESS' && <SelectField label="Duration" value={String(form.durationHours)} onChange={(e) => setForm((f) => ({ ...f, durationHours: Number(e.target.value) }))} options={DURATIONS.map((d) => ({ value: String(d.value), label: d.label }))} />}
-      <TextArea label="Justification" rows={4} value={form.justification} onChange={(e) => setForm((f) => ({ ...f, justification: e.target.value }))} placeholder="Business reason and how long you need it" />
+      <TextArea label="Justification" rows={4} value={form.justification} onChange={(e) => setForm((f) => ({ ...f, justification: e.target.value }))} placeholder="Why you need it" />
     </ActionDialog>
   );
 }
 
 function ReviseDialog({ request: r, onClose, onDone }) {
   const [justification, setJustification] = useState(r.justification);
-  const [hours, setHours] = useState(String(r.durationHours ?? ''));
   return (
     <ActionDialog
       open
@@ -286,136 +274,11 @@ function ReviseDialog({ request: r, onClose, onDone }) {
       confirmLabel="Resubmit"
       successMessage="Request resubmitted"
       onConfirm={async () => {
-        await governanceService.resubmitRequest(r.id, { justification, durationHours: hours });
+        await governanceService.resubmitRequest(r.id, { justification });
         onDone();
       }}
     >
-      {r.durationHours != null && <SelectField label="Duration" value={hours} onChange={(e) => setHours(e.target.value)} options={DURATIONS.map((d) => ({ value: String(d.value), label: d.label }))} />}
       <TextArea label="Justification" rows={4} value={justification} onChange={(e) => setJustification(e.target.value)} />
-    </ActionDialog>
-  );
-}
-
-// --------------------------------------------------------------------------- temporary access (90)
-
-/** Access extensions and temporary permissions, design 90. Grants never renew automatically. */
-export function AccessExtensionsView() {
-  const { toast } = useToast();
-  const [reloadKey, setReloadKey] = useState(0);
-  const [granting, setGranting] = useState(false);
-  const [revoking, setRevoking] = useState(null);
-  useLayoutEffect(
-    () => () => {
-      setGranting(false);
-      setRevoking(null);
-    },
-    [],
-  );
-  const reload = () => setReloadKey((k) => k + 1);
-  return (
-    <>
-      <GovernanceNav />
-      <ListScreen
-        id="grants"
-        eyebrow="Roles and access"
-        title="Temporary access"
-        description="Roles granted until a fixed time (Europe/London). Nothing renews automatically; an extension needs a new decision."
-        actions={
-          <Button icon={Plus} onClick={() => setGranting(true)}>
-            Grant temporary access
-          </Button>
-        }
-        tabs={[
-          { value: 'ACTIVE', label: 'Active' },
-          { value: 'EXPIRING', label: 'Expiring within 48h' },
-          { value: 'EXTENSION_REQUESTED', label: 'Extension requested' },
-          { value: 'EXPIRED', label: 'Expired' },
-          { value: 'REVOKED', label: 'Revoked' },
-        ]}
-        tabLabel="Grant state"
-        load={governanceService.listGrants}
-        counts={governanceService.grantCounts}
-        searchPlaceholder="Search grant, staff member or role…"
-        columns={[
-          { key: 'number', header: 'Grant', primary: true, cell: (g) => <Stacked main={g.number} detail={g.reason} /> },
-          { key: 'staff', header: 'Staff member', mobile: 'subtitle', cell: (g) => g.staff.name },
-          { key: 'role', header: 'Role', cell: (g) => <Stacked main={g.role.name} detail={`${g.role.permissions.length} permissions`} /> },
-          { key: 'expires', header: 'Expires', cell: (g) => formatDateTime(g.expiresAt) },
-          { key: 'left', header: 'Remaining', cell: (g) => (g.hoursLeft == null ? '—' : <Badge tone={g.hoursLeft <= 48 ? 'warning' : 'neutral'}>{left(g.hoursLeft)}</Badge>) },
-          { key: 'approver', header: 'Approved by', cell: (g) => g.approver },
-          { key: 'status', header: 'Status', mobile: 'end', cell: (g) => <StatusBadge status={g.status} label={g.extensionRequested && g.status === 'ACTIVE' ? 'Extension requested' : undefined} /> },
-          {
-            key: 'actions',
-            header: 'Actions',
-            cell: (g) =>
-              g.status === 'ACTIVE' && (
-                <span className="flex flex-wrap gap-1">
-                  {g.extensionRequested && (
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      icon={RefreshCcw}
-                      onClick={async () => {
-                        await governanceService.extend(g.id, 48);
-                        toast({ title: `${g.number} extended by 48 hours`, tone: 'success' });
-                        reload();
-                      }}
-                    >
-                      Extend 48h
-                    </Button>
-                  )}
-                  <Button size="sm" variant="ghost" icon={Ban} onClick={() => setRevoking(g)}>
-                    Revoke
-                  </Button>
-                </span>
-              ),
-          },
-        ]}
-        caption="Temporary access grants"
-        reloadKey={reloadKey}
-      />
-      <GrantDialog open={granting} onClose={() => setGranting(false)} onDone={reload} />
-      <ActionDialog
-        open={Boolean(revoking)}
-        onClose={() => setRevoking(null)}
-        title={`Revoke ${revoking?.number ?? ''}`}
-        description={revoking ? `${revoking.staff.name} loses the ${revoking.role.name} role now.` : undefined}
-        confirmLabel="Revoke now"
-        tone="danger"
-        successMessage="Access revoked"
-        noteLabel="Reason"
-        noteRequired
-        onConfirm={async ({ note }) => {
-          await governanceService.revoke(revoking.id, note);
-          reload();
-        }}
-      />
-    </>
-  );
-}
-
-function GrantDialog({ open, onClose, onDone }) {
-  const [form, setForm] = useState({ staffId: '', roleId: '', durationHours: 48, reason: '' });
-  const people = useResource(() => governanceService.people(), []);
-  const roles = useResource(() => governanceService.roles(), []);
-  return (
-    <ActionDialog
-      open={open}
-      onClose={onClose}
-      title="Grant temporary access"
-      description="You cannot grant access to yourself."
-      confirmLabel="Grant access"
-      successMessage="Temporary access granted"
-      onConfirm={async () => {
-        await governanceService.grant(form);
-        setForm({ staffId: '', roleId: '', durationHours: 48, reason: '' });
-        onDone();
-      }}
-    >
-      <SelectField label="Staff member" value={form.staffId} onChange={(e) => setForm((f) => ({ ...f, staffId: e.target.value }))} options={[{ value: '', label: 'Choose a staff member' }, ...(people.data ?? []).map((p) => ({ value: p.id, label: p.name }))]} />
-      <SelectField label="Role" value={form.roleId} onChange={(e) => setForm((f) => ({ ...f, roleId: e.target.value }))} options={[{ value: '', label: 'Choose a role' }, ...(roles.data ?? []).map((r) => ({ value: r.id, label: `${r.name} (${r.permissions.length} permissions)` }))]} />
-      <SelectField label="Duration (no auto-renewal)" value={String(form.durationHours)} onChange={(e) => setForm((f) => ({ ...f, durationHours: Number(e.target.value) }))} options={DURATIONS.map((d) => ({ value: String(d.value), label: d.label }))} />
-      <TextField label="Reason" value={form.reason} onChange={(e) => setForm((f) => ({ ...f, reason: e.target.value }))} />
     </ActionDialog>
   );
 }
@@ -491,7 +354,7 @@ function RuleDialog({ rule, onClose, onDone }) {
       <SelectField label="Applies when" value={form.kind} onChange={(e) => set({ kind: e.target.value })} options={Object.entries(KIND_LABELS).map(([value, label]) => ({ value, label }))} />
       {form.kind !== 'ALWAYS' && <TextField label={form.kind === 'AMOUNT' ? 'Threshold (£ inc VAT)' : 'Threshold (%)'} inputMode="decimal" value={form.threshold ?? ''} onChange={(e) => set({ threshold: e.target.value })} />}
       <SelectField label="Reviewers" value={form.mode} onChange={(e) => set({ mode: e.target.value })} options={Object.entries(MODE_LABELS).map(([value, label]) => ({ value, label }))} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <TextField label="Review time (hours)" type="number" min={1} value={form.slaHours} onChange={(e) => set({ slaHours: e.target.value })} />
         <TextField label="Escalate to" value={form.escalateTo} onChange={(e) => set({ escalateTo: e.target.value })} />
       </div>
@@ -514,7 +377,7 @@ function SimulateDialog({ open, onClose }) {
           <div className="rounded-md border border-border bg-surface-2 p-3 text-body text-fg" aria-live="polite">
             {r.applied.length ? (
               <>
-                <p className="font-medium">
+                <p className="font-semibold">
                   Needs {r.reviewers === 2 ? 'two reviewers' : 'one reviewer'} within {r.slaHours} hours.
                 </p>
                 <ul className="mt-1 list-disc pl-5 text-muted">
@@ -542,7 +405,7 @@ const AUDIT_CARDS = [
   { id: 'products', label: 'Product changes', value: (d) => d.products },
   { id: 'approvals', label: 'Approval decisions', value: (d) => d.approvals },
   { id: 'security', label: 'Security events', value: (d) => d.security },
-  { id: 'failed', label: 'Failed actions', tone: 'signature', value: (d) => d.failed, href: '/audit-logs?tab=FAILED' },
+  { id: 'failed', label: 'Failed actions', value: (d) => d.failed, href: '/audit-logs?tab=FAILED' },
 ];
 
 const auditExport = [{ id: 'event', label: 'Events', required: true, columns: ['Time', 'Actor', 'Role', 'Module', 'Action', 'Entity', 'Outcome', 'Correlation ID'].map((k) => ({ label: k, value: (r) => r[k] })) }];
@@ -596,7 +459,7 @@ export function AuditLogsView() {
             />
             {open.changes.length > 0 && (
               <div>
-                <h3 className="mb-2 text-body font-medium text-fg">Changes</h3>
+                <h3 className="mb-2 text-h5 text-fg">Changes</h3>
                 <ul className="flex flex-col gap-1 text-body">
                   {open.changes.map((c) => (
                     <li key={c.field}>
@@ -659,7 +522,7 @@ export function SecuritySessionsView() {
         columns={[
           { key: 'name', header: 'Staff member', primary: true, cell: (p) => <Stacked main={p.name} detail={p.email} /> },
           { key: 'mfa', header: 'Two-step sign-in', cell: (p) => <Badge tone={p.mfa === 'ENABLED' ? 'success' : 'warning'}>{MFA_LABELS[p.mfa]}</Badge> },
-          { key: 'account', header: 'Account', mobile: 'end', cell: (p) => (p.invitationPending ? <Badge tone="info">Invitation pending</Badge> : p.suspended ? <Badge tone="danger">Suspended</Badge> : <Badge tone="success">Active</Badge>) },
+          { key: 'account', header: 'Account', mobile: 'end', cell: (p) => (p.suspended ? <Badge tone="danger">Suspended</Badge> : <Badge tone="success">Active</Badge>) },
           { key: 'login', header: 'Last sign-in', mobile: 'subtitle', cell: (p) => (p.lastLoginAt ? formatDateTime(p.lastLoginAt) : 'Never') },
           { key: 'sessions', header: 'Sessions', align: 'right', cell: (p) => p.sessions.length },
           { key: 'alerts', header: 'Alerts', align: 'right', cell: (p) => p.alerts.length },
@@ -668,7 +531,7 @@ export function SecuritySessionsView() {
       {current && (
         <Dialog open onClose={() => setOpen(null)} size="drawer" title={current.name} description={current.email}>
           <div className="flex flex-col gap-4">
-            <h3 className="text-body font-medium text-fg">Active sessions</h3>
+            <h3 className="text-h5 text-fg">Active sessions</h3>
             {current.sessions.length ? (
               <ul className="flex flex-col gap-2">
                 {current.sessions.map((sess) => (
@@ -715,9 +578,7 @@ export function SecuritySessionsView() {
                   Sign out everywhere else
                 </Button>
               )}
-              {!current.invitationPending && (
-                <SuspendButton person={current} onDone={reload} />
-              )}
+              <SuspendButton person={current} onDone={reload} />
               <Button variant="ghost" href={`/admin-profile?id=${current.id}`}>
                 Open profile
               </Button>
@@ -765,7 +626,6 @@ const PROFILE_TABS = [
   { value: 'permissions', label: 'Effective permissions' },
   { value: 'requests', label: 'Submitted requests' },
   { value: 'reviews', label: 'Reviews' },
-  { value: 'access', label: 'Temporary access' },
   { value: 'activity', label: 'Activity' },
   { value: 'security', label: 'Security' },
 ];
@@ -808,29 +668,20 @@ export function AdminProfileView() {
             data={p}
             className="mb-5"
             cards={[
-              { id: 'roles', label: 'Roles', tone: 'accent', value: (d) => d.roles.length },
+              { id: 'roles', label: 'Roles', value: (d) => d.roles.length },
               { id: 'perms', label: 'Effective permissions', value: (d) => d.permissions.length },
-              { id: 'grants', label: 'Temporary grants', value: (d) => d.grants.filter((g) => g.status === 'ACTIVE').length, caption: () => 'Active' },
-              { id: 'sessions', label: 'Active sessions', tone: 'signature', value: (d) => d.security.sessions.length },
+              { id: 'sessions', label: 'Active sessions', value: (d) => d.security.sessions.length },
+              { id: 'events', label: 'Logged events', value: (d) => d.activityCount },
             ]}
           />
           <Tabs tabs={PROFILE_TABS} value={tab} onChange={setTab} ariaLabel="Profile sections" variant="underline" className="mb-4" />
           {tab === 'overview' && (
-            <div className="grid gap-4 lg:grid-cols-2">
-              <Panel title="Roles and temporary grants">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <Panel title="Roles">
                 <ul className="flex flex-col gap-2 text-body">
                   {p.roles.map((r) => (
-                    <li key={r.id} className="flex items-center justify-between gap-2">
-                      {r.name} <Badge>{r.expiresAt ? `Until ${formatDateTime(r.expiresAt)}` : 'Permanent'}</Badge>
-                    </li>
+                    <li key={r.id}>{r.name}</li>
                   ))}
-                  {p.grants
-                    .filter((g) => g.status === 'ACTIVE')
-                    .map((g) => (
-                      <li key={g.id} className="flex items-center justify-between gap-2">
-                        {g.role.name} ({g.number}) <Badge tone="warning">Until {formatDateTime(g.expiresAt)}</Badge>
-                      </li>
-                    ))}
                 </ul>
               </Panel>
               <Panel title="Recent activity">
@@ -849,25 +700,12 @@ export function AdminProfileView() {
               columns={[
                 { key: 'key', header: 'Permission', primary: true, cell: (x) => <span className="font-mono text-meta">{x.key}</span> },
                 { key: 'source', header: 'From', mobile: 'subtitle', cell: (x) => x.source },
-                { key: 'kind', header: 'Kind', mobile: 'end', cell: (x) => (x.temporary ? <Badge tone="warning">Temporary until {formatDateTime(x.expiresAt)}</Badge> : <Badge>Role</Badge>) },
               ]}
               empty={{ title: 'No permissions' }}
             />
           )}
           {tab === 'requests' && <RequestList rows={p.requests} empty="No requests submitted." />}
           {tab === 'reviews' && <RequestList rows={p.reviews} empty="No requests reviewed." />}
-          {tab === 'access' && (
-            <DataTable
-              caption="Temporary access"
-              rows={p.grants}
-              columns={[
-                { key: 'number', header: 'Grant', primary: true, cell: (g) => `${g.number} · ${g.role.name}` },
-                { key: 'expires', header: 'Expires', mobile: 'subtitle', cell: (g) => formatDateTime(g.expiresAt) },
-                { key: 'status', header: 'Status', mobile: 'end', cell: (g) => <StatusBadge status={g.status} /> },
-              ]}
-              empty={{ title: 'No temporary access' }}
-            />
-          )}
           {tab === 'activity' && (
             <Panel title="Activity">
               <Timeline label="Activity" items={p.activity.map((e) => ({ label: `${e.action} · ${e.module}`, meta: formatDateTime(e.at), detail: e.outcome === 'FAILED' ? `Failed: ${e.detail}` : e.entity.ref }))} />

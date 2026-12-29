@@ -12,7 +12,7 @@ const ACTOR = 'Eleanor Wright';
 const ordersOf = (g) => orders.filter((o) => o.customer.id === g.id);
 const enrich = (g) => {
   const own = ordersOf(g);
-  const collected = sumMoney(own.filter((o) => ['PAID', 'PARTIALLY_REFUNDED', 'REFUNDED'].includes(o.paymentStatus)).map((o) => o.totalIncVat));
+  const collected = sumMoney(own.filter((o) => o.paymentStatus === 'PAID').map((o) => o.totalIncVat));
   const refunded = sumMoney(payments.filter((p) => p.customer.id === g.id).map((p) => p.refundedAmount));
   const dates = own.map((o) => o.placedAt).sort();
   return {

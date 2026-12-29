@@ -78,10 +78,10 @@ function FormError({ error, className }) {
 }
 
 const OVERVIEW_CARDS = [
-  { id: 'sections', label: 'Homepage sections', tone: 'accent', value: (d) => d.sections, caption: (d) => `${d.visibleSections} visible · ${d.sections - d.visibleSections} hidden`, href: '/cms/homepage' },
+  { id: 'sections', label: 'Homepage sections', value: (d) => d.sections, caption: (d) => `${d.visibleSections} visible · ${d.sections - d.visibleSections} hidden`, href: '/cms/homepage' },
   { id: 'banners', label: 'Promotional banners', value: (d) => d.banners, caption: (d) => `${d.publishedBanners} published`, href: '/cms/banners' },
   { id: 'pages', label: 'Static pages', value: (d) => d.pages, caption: (d) => `${d.draftPages} draft or scheduled`, href: '/cms/pages' },
-  { id: 'policies', label: 'Published policies', tone: 'signature', value: (d) => d.policies, caption: (d) => `${d.policiesDue} due for review`, href: '/cms/policies' },
+  { id: 'policies', label: 'Published policies', value: (d) => d.policies, caption: (d) => `${d.policiesDue} due for review`, href: '/cms/policies' },
 ];
 
 /** CMS overview, design 108. */
@@ -111,7 +111,7 @@ export function CmsOverview() {
       />
       <CmsNav current="/cms" />
       <KpiGrid label="Content summary" cards={OVERVIEW_CARDS} data={d} error={data.error} onRetry={data.reload} className="mb-5" />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Panel title="Website status" description="BBEW storefront">
           {d ? (
             <DefinitionList
@@ -197,7 +197,7 @@ function HomepageEditor({ initial, onSaved }) {
       />
       <CmsNav current="/cms/homepage" />
       <FormError error={error} className="mb-4" />
-      <div className="grid items-start gap-4 lg:grid-cols-5">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-5">
         <Panel title="Sections" description={`${sections.filter((x) => x.visible).length} of ${sections.length} visible`} className="lg:col-span-2">
           <ReorderList
             items={sections}
@@ -342,7 +342,7 @@ function BannerDialog({ banner, onClose, onSaved }) {
     >
       <div className="flex flex-col gap-4">
         <TextField label="Title" value={form.title} onChange={(e) => set({ title: e.target.value })} />
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <SelectField label="Placement" value={form.placement} onChange={(e) => set({ placement: e.target.value })} options={BANNER_PLACEMENTS.map((p) => ({ value: p, label: PLACEMENT_LABELS[p] }))} />
           <SelectField label="Status" value={form.status} onChange={(e) => set({ status: e.target.value })} options={['DRAFT', 'SCHEDULED', 'PUBLISHED'].map((s) => ({ value: s, label: humanize(s) }))} />
           <TextField label="Starts" type="date" value={form.startsAt} onChange={(e) => set({ startsAt: e.target.value })} />
@@ -440,13 +440,13 @@ function PageDialog({ page, onClose, onSaved }) {
       }
     >
       <div className="flex flex-col gap-4">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TextField label="Page title" value={form.title} onChange={(e) => set({ title: e.target.value })} />
           <TextField label="URL slug" value={form.slug} onChange={(e) => set({ slug: e.target.value })} hint="Blank: made from the title" />
         </div>
         {form.template === 'ABOUT_BUILDER' ? (
           <div>
-            <h3 className="mb-2 text-body font-medium text-fg">About Us blocks</h3>
+            <h3 className="mb-2 text-h5 text-fg">About Us blocks</h3>
             <ReorderList items={form.blocks} onChange={(blocks) => set({ blocks })} label="About Us blocks" noun="block" render={(b) => <span className="text-body">{b.title}</span>} />
             <p className="mt-2 text-meta text-muted">Company figures and accreditations need approval before they go live.</p>
           </div>
@@ -454,7 +454,7 @@ function PageDialog({ page, onClose, onSaved }) {
           <TextArea label="Page content" rows={8} value={form.body} onChange={(e) => set({ body: e.target.value })} />
         )}
         <fieldset className="grid gap-4 rounded-md border border-border p-4">
-          <legend className="px-1 text-body font-medium text-fg">Search engine details</legend>
+          <legend className="px-1 text-body font-semibold text-fg">Search engine details</legend>
           <TextField label="SEO title" value={form.seoTitle} onChange={(e) => set({ seoTitle: e.target.value })} hint={`${form.seoTitle.length} of 60 characters`} />
           <TextArea label="Meta description" rows={2} value={form.seoDescription} onChange={(e) => set({ seoDescription: e.target.value })} hint={`${form.seoDescription.length} of 160 characters`} />
         </fieldset>
@@ -487,7 +487,7 @@ export function ContactInfoView({ embedded = false }) {
       {!c ? (
         <ListSkeleton rows={4} />
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Panel title="Business and support channels">
             <DefinitionList
               columns={1}
@@ -607,7 +607,7 @@ function NavEditor({ initial, onSaved }) {
       />
       <CmsNav current="/cms/header-footer" />
       <FormError error={error} className="mb-4" />
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <Panel
           title="Main navigation"
           description={initial.state === 'DRAFT' ? 'Draft' : 'Published'}
@@ -620,7 +620,7 @@ function NavEditor({ initial, onSaved }) {
           <ReorderList items={menu} onChange={setMenu} label="Main navigation" noun="menu item" render={(m) => <Stacked main={m.label} detail={`${humanize(m.kind)} · ${m.target}`} />} />
         </Panel>
         <Panel title="Footer (5 columns)">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {footer.map((col, i) => (
               <div key={col.id} className="rounded-md border border-border p-3">
                 <TextField label={`Column ${i + 1} title`} value={col.title} onChange={(e) => setFooter((f) => f.map((c) => (c.id === col.id ? { ...c, title: e.target.value } : c)))} />
@@ -756,7 +756,7 @@ function PolicyDialog({ policy: p, onClose, onSaved }) {
         <Checkbox checked={major} onChange={(e) => setMajor(e.target.checked)} label="Major change (customers accept again)" />
         <FormError error={error} />
         <div>
-          <h3 className="mb-2 text-body font-medium text-fg">Version history</h3>
+          <h3 className="mb-2 text-h5 text-fg">Version history</h3>
           <Timeline label="Policy versions" items={p.history.map((h) => ({ label: `v${h.version}`, detail: h.note, meta: `${formatDateTime(h.at)} · ${h.by}` }))} />
         </div>
       </div>

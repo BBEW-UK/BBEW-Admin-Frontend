@@ -1,6 +1,7 @@
 # 0007: Client style guide for colours and fonts
 
-- **Status:** Accepted (requested by the project owner)
+- **Status:** Accepted (requested by the project owner); weights, numbers font, title size
+  and canvas superseded by [0013](0013-style-guide-applied-strictly.md)
 - **Date:** 2026-12-16
 
 ## Context

@@ -61,7 +61,7 @@ export function ExportButton({ noun, fileName, load, groups, label = 'Export', s
         }
       >
         <fieldset className="flex flex-col pb-2">
-          <legend className="mb-1 text-body font-medium text-fg">Columns to include</legend>
+          <legend className="mb-1 text-body font-semibold text-fg">Columns to include</legend>
           {groups.map((g) => (
             <Checkbox
               key={g.id}

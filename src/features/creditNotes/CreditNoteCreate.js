@@ -1,24 +1,41 @@
 'use client';
 
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, FileMinus } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import { useToast } from '@/components/feedback/ToastProvider';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { ProductCell } from '@/components/screens/ProductCell';
 import { Button } from '@/components/ui/Button';
 import { SelectField } from '@/components/ui/Field';
 import { DefinitionList, Panel, Stepper, TotalsList } from '@/components/ui/Panel';
-import { Skeleton } from '@/components/ui/States';
+import { EmptyState, Skeleton } from '@/components/ui/States';
 import { errorMessage } from '@/lib/api/errors';
 import { formatInteger, formatMoney } from '@/lib/format';
 import { useResource } from '@/lib/hooks/useResource';
-import { CREDIT_REASONS, creditNotesService, SETTLEMENT_LABELS } from '@/lib/services/creditNotes';
+import { CREDIT_NOTE_FEATURES, CREDIT_REASONS, creditNotesService, SETTLEMENT_LABELS } from '@/lib/services/creditNotes';
 
 const STEPS = ['Select invoice', 'Items and VAT', 'Settlement', 'Review and issue'];
 
-/** Create credit note, 4-step wizard (design 168). `?invoice=`, `?invoiceNumber=` and `?refund=` pre-fill it. */
+/** Live, the API issues credit notes itself; only the mock has the wizard. */
 export function CreditNoteCreate() {
+  if (CREDIT_NOTE_FEATURES.manual) return <CreditNoteWizard />;
+  return (
+    <>
+      <PageHeader back={{ href: '/credit-notes', label: 'Back to credit notes' }} title="Create credit note" />
+      <EmptyState
+        icon={FileMinus}
+        title="Credit notes come from refunds"
+        description="Refund the order lines that need correcting. The credit note is issued and emailed as soon as the refund succeeds."
+        action={<Button href="/refunds/new">Refund an order</Button>}
+      />
+    </>
+  );
+}
+
+/** Create credit note, 4-step wizard (design 168). `?invoice=`, `?invoiceNumber=` and `?refund=` pre-fill it. */
+function CreditNoteWizard() {
   const params = useSearchParams();
   const router = useRouter();
   const { toast } = useToast();
@@ -67,11 +84,11 @@ export function CreditNoteCreate() {
         }
       />
       <Stepper steps={STEPS} current={step} label="Credit note steps" onStep={(i) => i < step && setStep(i)} className="mb-5" />
-      <div className="grid items-start gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
         <div className="flex flex-col gap-4 lg:col-span-2">
           {step === 0 && (
             <Panel title="Step 1 · Source invoice" description="One credit note per invoice and reason: duplicates are blocked.">
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {invoices.data ? (
                   <SelectField
                     label="Original VAT invoice"
@@ -96,18 +113,17 @@ export function CreditNoteCreate() {
                   <caption className="sr-only">Invoice lines</caption>
                   <thead className="text-left text-meta text-muted">
                     <tr className="border-b border-border">
-                      <th scope="col" className="py-2 pr-3 font-medium">Item</th>
-                      <th scope="col" className="py-2 pr-3 text-right font-medium">Invoiced</th>
-                      <th scope="col" className="py-2 pr-3 text-right font-medium">Credit qty</th>
-                      <th scope="col" className="py-2 text-right font-medium">Unit ex VAT</th>
+                      <th scope="col" className="py-2 pr-3 font-semibold">Item</th>
+                      <th scope="col" className="py-2 pr-3 text-right font-semibold">Invoiced</th>
+                      <th scope="col" className="py-2 pr-3 text-right font-semibold">Credit qty</th>
+                      <th scope="col" className="py-2 text-right font-semibold">Unit ex VAT</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
                     {invoice.lines.map((l) => (
                       <tr key={l.productId}>
                         <td className="py-2 pr-3">
-                          {l.name}
-                          <span className="block font-mono text-meta text-muted">{l.sku}</span>
+                          <ProductCell name={l.name} sku={l.sku} src={l.imageUrl} />
                         </td>
                         <td className="py-2 pr-3 text-right tabular-nums">{formatInteger(l.quantity)}</td>
                         <td className="py-2 pr-3 text-right">
@@ -119,7 +135,7 @@ export function CreditNoteCreate() {
                             aria-label={`Credit quantity of ${l.name}`}
                             value={quantities[l.productId] ?? 0}
                             onChange={(e) => setQuantities((q) => ({ ...q, [l.productId]: Math.min(l.quantity, Math.max(0, Number(e.target.value) || 0)) }))}
-                            className="h-11 w-20 rounded-md border border-border-strong bg-surface px-2 text-right text-body tabular-nums outline-none focus:border-focus focus:ring-3 focus:ring-focus/25"
+                            className="h-11 w-20 rounded-md border border-border-strong bg-field px-2 text-right text-body tabular-nums outline-none focus:border-focus focus:ring-3 focus:ring-focus/25"
                           />
                         </td>
                         <td className="py-2 text-right tabular-nums">{formatMoney(l.unitPriceExVat)}</td>

@@ -36,16 +36,19 @@ to see every pattern on one page.
 | Number counter | `NumberCounter` | KPI cards on every screen, dashboard queue counts, trade board column counts |
 | KPI cards | `KpiGrid`: cards fade up with a short stagger; clickable cards lift on hover and press to 0.98; "Show all figures" opens with a height spring and a turning chevron | Every list screen, Dashboard, Settings |
 | Expanding cards | `ExpandableCard` | Orders, Customers, Approval queue |
-| Magnetic buttons | `MagneticButton` | Dashboard quick actions |
+| Magnetic buttons | `MagneticButton` | Dashboard "Review queue" (`fullWidth`, with a gentler pull) |
 | Icon morphing | `MenuMorphIcon`, `IconSwap`, `SortArrowIcon` | Mobile menu, password show/hide, health-check result, sort direction |
-| Buttons that expand on hover | `ExpandingButton` | Product row actions, Dashboard refresh |
-| Content slides in the direction of travel | `SlidePanels` | Dashboard periods, Orders and Customers tabs, Settings tabs, forgot/reset password steps |
+| Buttons that expand on hover | `ExpandingButton` | Product row actions |
+| Content slides in the direction of travel | `SlidePanels` | Orders and Customers tabs, Settings tabs, forgot/reset password steps |
 | Animated sorting | `motion.li layout` | Products, Customers |
 | Drag and drop | dnd-kit | Trade applications board, Approval queue |
 | Animated undo for delete | `useToast().undoable` with list exit/enter | Products |
 | Shake on error | `LoginView` | Sign-in |
 | Dropdown opens | `Select`: list fades and scales in from the field (springs like the account menu), chevron turns; bottom sheet slides up on phones | Every dropdown |
 | Theme switch | `ThemeToggle` (sun ⇄ moon morph) + circular reveal | Mobile and desktop top bars, Settings → Appearance (sliding selection ring) |
+| Current stage | `Timeline` (current item): a ring expands and fades from the 32px yellow marker every 1.8s and the marker pulses gently (CSS keyframes `stage-ring` and `stage-pulse` in `globals.css`, `motion-safe:` only) | Every vertical timeline with a current step (fulfilment, baskets) |
+| Current order stage | `ProgressSteps`: a fine ring expands and fades over 2s around the 50px yellow marker (`step-ring`, `motion-safe:` only) | Order detail |
+| Chart series switch | `TradingOverview`: the chart is keyed by series and period, so it draws in again; the totals count to their new values | Dashboard "Trading overview" |
 | Sidebar collapse | CSS: the sidebar width and the content's left padding ease over 200ms (off with reduced motion); labels are clipped as the width changes | Desktop shell (top-bar button beside the breadcrumb) |
 
 ## Undo delete: how it works

@@ -2,9 +2,15 @@ import { ApiError } from '@/lib/api/errors';
 import { delay } from '@/lib/mock/delay';
 import { approvalRequests as seed } from '@/lib/mock/data';
 
-import { clone, defineService, withinDays } from './service';
+import { clone, defineService, eachOf, withinDays } from './service';
 
-let store = clone(seed);
+/**
+ * What needs the main admin's approval: prices, discounts, what is on sale and refunds over
+ * the limit, and only when a sub-admin made the change. Everything else applies directly.
+ */
+export const APPROVAL_TYPES = { PRICING: 'Price', PRODUCT: 'Product', DISCOUNT: 'Discount', REFUND: 'Refund' };
+
+let store = clone(seed).filter((r) => r.type in APPROVAL_TYPES && r.submittedByRole !== 'Owner');
 /** Decisions so far (sample starting figures; the queue only holds pending requests). */
 const decided = { APPROVE: 42, REJECT: 6 };
 
@@ -59,6 +65,9 @@ const mock = {
     decided[decision] += 1;
     return null;
   },
+
+  /** One decision for several requests; a rejection gives them all the same reason. */
+  decideMany: ({ ids, decision, reason }) => eachOf(ids, (id) => mock.decide({ id, decision, reason })),
 };
 
 /** Approvals & audit: backend Phase 7 (BBEW_BACKEND_CONTEXT.md §5.12). */

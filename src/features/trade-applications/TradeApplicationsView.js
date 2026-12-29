@@ -30,7 +30,7 @@ import { errorMessage, fieldErrors } from '@/lib/api/errors';
 import { useAuth } from '@/lib/auth/AuthProvider';
 import { PERMISSIONS } from '@/lib/auth/permissions';
 import { cn } from '@/lib/cn';
-import { formatDate, formatInteger, formatPercent, humanize } from '@/lib/format';
+import { formatDate, formatInteger, humanize } from '@/lib/format';
 import { useResource } from '@/lib/hooks/useResource';
 import { spring } from '@/lib/motion';
 import {
@@ -86,7 +86,6 @@ const KPI_CARDS = [
   {
     id: 'total',
     label: 'Total applications',
-    tone: 'accent',
     value: (d) => d.total,
     caption: (d) => `${formatInteger(d.pending + d.moreInformation)} still open`,
   },
@@ -102,7 +101,7 @@ const KPI_CARDS = [
     id: 'approved',
     label: 'Approved',
     value: (d) => d.approved,
-    caption: (d) => `${formatPercent(d.approved, d.approved + d.rejected)} of decided`,
+    caption: () => 'Trade access given',
     captionTone: 'success',
   },
   { id: 'rejected', label: 'Rejected', value: (d) => d.rejected, caption: () => 'May apply again' },
@@ -391,10 +390,10 @@ function Column({ status, page, activeId, canApprove, onMove, onReview, onLoadMo
       )}
     >
       <header className="flex items-center justify-between px-3 pt-3 pb-2">
-        <h2 className="font-sans text-body font-medium text-fg">{humanize(status)}</h2>
+        <h2 className="font-sans text-h5 text-fg">{humanize(status)}</h2>
         <NumberCounter
           value={apps.length}
-          className="grid h-6 min-w-6 place-items-center rounded-full bg-surface px-1.5 text-meta font-medium text-muted"
+          className="grid h-6 min-w-6 place-items-center rounded-full bg-surface px-1.5 text-meta font-semibold text-muted"
         />
       </header>
       <ul className="flex min-h-32 flex-1 flex-col gap-2 p-2 pt-0">
@@ -463,7 +462,7 @@ function AppCard({ app, overlay = false, canApprove, onMove, onReview }) {
     >
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-body font-medium text-fg">{displayName(app)}</p>
+          <p className="truncate text-body font-semibold text-fg">{displayName(app)}</p>
           <p className="truncate text-meta text-muted">{app.tradingName ? app.legalName : app.businessDescription ?? '—'}</p>
         </div>
         {!open || !canApprove ? (

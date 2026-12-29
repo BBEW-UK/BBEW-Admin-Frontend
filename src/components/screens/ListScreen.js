@@ -7,14 +7,17 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { DataTable } from '@/components/ui/DataTable';
 import { KpiGrid } from '@/components/ui/KpiCards';
 import { ListToolbar, SelectionBar } from '@/components/ui/ListToolbar';
+import { Pagination } from '@/components/ui/Pagination';
 import { SlidePanels } from '@/components/ui/SlidePanels';
 import { Tabs } from '@/components/ui/Tabs';
 import { useDebouncedValue } from '@/lib/hooks/useDebouncedValue';
+import { usePages } from '@/lib/hooks/usePages';
 import { useResource } from '@/lib/hooks/useResource';
 
 /**
  * A list screen from the designs: title, KPI row, optional insight panels, status tabs
- * with counts, search and filters, bulk selection and the data table.
+ * with counts, search and filters, bulk selection, the data table and numbered pages (10
+ * rows each; a selection can span pages).
  *
  * Each status screen of a design set (e.g. "Pending orders") is a tab here; `?tab=VALUE`
  * opens a tab directly, so the sidebar and dashboard can link to it. Pages render this
@@ -34,6 +37,7 @@ import { useResource } from '@/lib/hooks/useResource';
  *   empty?: { title: string, description?: string },
  *   bulkActions?: (rows: any[], clear: () => void, reload: () => void) => React.ReactNode,
  *   toolbarEnd?: React.ReactNode,
+ *   cardColumns?: 2 | 3,             // see DataTable
  *   reloadKey?: number,              // bump to refetch after a change made elsewhere on the screen
  * }} props
  */
@@ -59,6 +63,7 @@ export function ListScreen({
   empty,
   bulkActions,
   toolbarEnd,
+  cardColumns,
   reloadKey = 0,
 }) {
   const params = useSearchParams();
@@ -78,6 +83,14 @@ export function ListScreen({
   if (validTab !== lastParamTab) {
     setLastParamTab(validTab);
     setTabState(validTab);
+  }
+
+  // So does a link with another ?q=, or back to the whole list.
+  const paramSearch = params.get('q') ?? '';
+  const [lastParamSearch, setLastParamSearch] = useState(paramSearch);
+  if (paramSearch !== lastParamSearch) {
+    setLastParamSearch(paramSearch);
+    setSearch(paramSearch);
   }
 
   // Transient selection resets when the route is hidden (Activity).
@@ -105,6 +118,7 @@ export function ListScreen({
     [tabs, tabCounts.data],
   );
   const tabIndex = tabItems ? tabItems.findIndex((t) => t.value === tab) : 0;
+  const { rows, pagination } = usePages(list.data, { resetKey: `${tab}|${q}|${filtersKey}` });
   const selectedRows = (list.data ?? []).filter((row) => selected.has(row.id));
   const clearSelection = () => setSelected(new Set());
 
@@ -168,18 +182,20 @@ export function ListScreen({
       <SlidePanels index={tabIndex} panelKey={tab} id={`${id}-panel`} labelledBy={tabItems ? `${id}-tab-${tab}` : undefined}>
         <DataTable
           columns={columns}
-          rows={list.data}
+          rows={rows}
           loading={list.loading && !list.data}
           error={list.error}
           onRetry={list.reload}
           rowHref={rowHref}
           onRowOpen={onRowOpen}
           caption={caption}
+          cardColumns={cardColumns}
           empty={empty ?? { title: 'Nothing matches', description: search ? 'Try another search or clear the filters.' : 'Records will appear here.' }}
           selectable={Boolean(bulkActions)}
           selected={selected}
           onSelectedChange={setSelected}
         />
+        {!list.error && <Pagination {...pagination} label={caption} controls={`${id}-panel`} />}
       </SlidePanels>
     </>
   );

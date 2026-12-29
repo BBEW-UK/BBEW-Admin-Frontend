@@ -7,6 +7,7 @@ import { useToast } from '@/components/feedback/ToastProvider';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { ActionDialog } from '@/components/screens/ActionDialog';
 import { CustomerTypeBadge } from '@/components/screens/cells';
+import { ProductCell } from '@/components/screens/ProductCell';
 import { Badge, StatusBadge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
@@ -61,10 +62,10 @@ function ProductPicker({ label = 'Product', value, onChange }) {
 }
 
 const SUMMARY_CARDS = [
-  { id: 'lists', label: 'Active price lists', tone: 'accent', value: (d) => d.lists, caption: (d) => `${d.customLists} custom` },
+  { id: 'lists', label: 'Active price lists', value: (d) => d.lists, caption: (d) => `${d.customLists} custom` },
   { id: 'accounts', label: 'Accounts with own pricing', value: (d) => d.accountsWithPricing, href: '/customers/discounts' },
   { id: 'breaks', label: 'Quantity breaks', value: (d) => d.breaks },
-  { id: 'promos', label: 'Running promotions', tone: 'signature', value: (d) => d.running, caption: (d) => `${d.scheduled} scheduled · ${d.coupons} coupons` },
+  { id: 'promos', label: 'Running promotions', value: (d) => d.running, caption: (d) => `${d.scheduled} scheduled · ${d.coupons} coupons` },
 ];
 
 const VIEWS = [
@@ -107,10 +108,12 @@ function PriceLists() {
   const [reloadKey, setReloadKey] = useState(0);
   const [open, setOpen] = useState(null);
   const [creating, setCreating] = useState(false);
+  const [removing, setRemoving] = useState(null);
   const [name, setName] = useState('');
   useLayoutEffect(
     () => () => {
       setOpen(null);
+      setRemoving(null);
       setCreating(false);
     },
     [],
@@ -148,14 +151,32 @@ function PriceLists() {
             try {
               await pricingService.setListActive(open.id, !open.isActive);
               toast({ title: open.isActive ? 'List deactivated' : 'List activated', tone: 'success' });
-              setOpen(null);
+              // Stay open: once it is inactive, the list can be removed from here.
+              setOpen({ ...open, isActive: !open.isActive });
               setReloadKey((k) => k + 1);
             } catch (e) {
               toast({ title: errorMessage(e), tone: 'danger' });
             }
           }}
+          onRemove={() => {
+            setRemoving(open);
+            setOpen(null);
+          }}
         />
       )}
+      <ActionDialog
+        open={Boolean(removing)}
+        onClose={() => setRemoving(null)}
+        title={`Remove ${removing?.name ?? 'price list'}?`}
+        description="The list and its prices are deleted for good. Orders already placed keep the prices they were charged."
+        confirmLabel="Remove list"
+        tone="danger"
+        successMessage="Price list removed"
+        onConfirm={async () => {
+          await pricingService.deleteList(removing.id);
+          setReloadKey((k) => k + 1);
+        }}
+      />
       <ActionDialog
         open={creating}
         onClose={() => setCreating(false)}
@@ -175,7 +196,7 @@ function PriceLists() {
   );
 }
 
-function ListDrawer({ list: l, onClose, onChanged, onToggle }) {
+function ListDrawer({ list: l, onClose, onChanged, onToggle, onRemove }) {
   const { toast } = useToast();
   const [q, setQ] = useState('');
   const [extra, setExtra] = useState(0);
@@ -196,17 +217,29 @@ function ListDrawer({ list: l, onClose, onChanged, onToggle }) {
       description={`${l.description} Prices ex VAT; VAT shown at 20%.`}
       footer={
         l.kind === 'CUSTOM' && (
-          <Button variant="secondary" onClick={onToggle}>
-            {l.isActive ? 'Deactivate list' : 'Activate list'}
-          </Button>
+          <>
+            {l.isActive && (
+              <p className="mr-auto self-center text-caption text-muted">
+                {l.groupCount || l.accountCount ? 'Groups or accounts use this list. Move them to another one, then you can deactivate and remove it.' : 'Deactivate the list to be able to remove it.'}
+              </p>
+            )}
+            <Button variant="secondary" onClick={onToggle} disabled={l.isActive && Boolean(l.groupCount || l.accountCount)}>
+              {l.isActive ? 'Deactivate list' : 'Activate list'}
+            </Button>
+            {!l.isActive && (
+              <Button variant="danger" icon={Trash2} onClick={onRemove}>
+                Remove list
+              </Button>
+            )}
+          </>
         )
       }
     >
       <div className="flex flex-col gap-4">
         <fieldset className="grid gap-3 rounded-md border border-border p-4">
-          <legend className="px-1 text-body font-medium text-fg">Set a price or quantity break</legend>
+          <legend className="px-1 text-body font-semibold text-fg">Set a price or quantity break</legend>
           <ProductPicker value={form.productId} onChange={(productId) => setForm((f) => ({ ...f, productId }))} />
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <TextField label="From quantity" type="number" min={1} value={form.minQuantity} onChange={(e) => setForm((f) => ({ ...f, minQuantity: e.target.value }))} hint="1 is the base price" />
             <TextField label="Unit price ex VAT (£)" inputMode="decimal" value={form.unitPrice} onChange={(e) => setForm((f) => ({ ...f, unitPrice: e.target.value }))} />
           </div>
@@ -238,9 +271,7 @@ function ListDrawer({ list: l, onClose, onChanged, onToggle }) {
           <ul className="flex flex-col divide-y divide-border">
             {rows.data.map((r) => (
               <li key={r.product.id} className="py-3">
-                <p className="text-body text-fg">
-                  {r.product.name} <span className="font-mono text-meta text-muted">{r.product.sku}</span>
-                </p>
+                <ProductCell name={r.product.name} sku={r.product.sku} src={r.product.imageUrl} className="text-body" />
                 <ul className="mt-1 flex flex-col">
                   {r.breaks.map((b) => (
                     <li key={b.minQuantity} className="flex items-center justify-between gap-2 text-body">
@@ -517,12 +548,12 @@ function PromotionDialog({ promotion, groups, onClose, onDone, onToggle }) {
       }}
     >
       <TextField label="Name" value={form.name} onChange={(e) => set({ name: e.target.value })} />
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <SelectField label="Applies to" value={form.scope} onChange={(e) => set({ scope: e.target.value, discountType: e.target.value === 'BASKET' && form.discountType === 'FIXED_PRICE' ? 'AMOUNT_OFF' : form.discountType })} options={[{ value: 'LINE', label: 'Each line' }, { value: 'BASKET', label: 'The basket' }]} />
         <SelectField label="Discount" value={form.discountType} onChange={(e) => set({ discountType: e.target.value })} options={Object.entries(DISCOUNT_LABELS).filter(([k]) => form.scope === 'LINE' || k !== 'FIXED_PRICE').map(([value, label]) => ({ value, label }))} />
         <TextField label={form.discountType === 'PERCENT_OFF' ? 'Percentage' : 'Amount (£ ex VAT)'} inputMode="decimal" value={form.discountValue} onChange={(e) => set({ discountValue: e.target.value })} />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <SelectField label="Who gets it" value={form.audience} onChange={(e) => set({ audience: e.target.value })} options={Object.entries(AUDIENCE_LABELS).map(([value, label]) => ({ value, label }))} />
         {form.audience === 'GROUPS' && (
           <SelectField label="Customer group" value={form.groupIds[0] ?? ''} onChange={(e) => set({ groupIds: e.target.value ? [e.target.value] : [] })} options={[{ value: '', label: 'Choose a group' }, ...groups.map((g) => ({ value: g.id, label: g.name }))]} />
@@ -550,9 +581,10 @@ function PriceCheck() {
   const [qty, setQty] = useState('1');
   const accounts = useResource(() => pricingService.allAccounts(), []);
   const result = useResource(() => (productId ? pricingService.preview({ accountId, productId, quantity: qty }) : Promise.resolve(null)), [accountId, productId, qty]);
+  const compared = useResource(() => (productId ? pricingService.compare({ productId, quantity: qty }) : Promise.resolve(null)), [productId, qty]);
   const r = result.data;
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
       <Panel title="Check a price" description="What a customer pays for one line today">
         <div className="flex flex-col gap-4">
           <SelectField label="Customer" value={accountId} onChange={(e) => setAccountId(e.target.value)} options={[{ value: '', label: 'Shopper without an account (Retail)' }, ...(accounts.data ?? []).map((a) => ({ value: a.id, label: accountLabel(a) }))]} />
@@ -560,6 +592,11 @@ function PriceCheck() {
           <TextField label="Quantity" type="number" min={1} value={qty} onChange={(e) => setQty(e.target.value)} />
         </div>
       </Panel>
+      {productId && (
+        <Panel title="Trade and Retail price" description="List prices for this quantity, before promotions" className="lg:order-last lg:col-span-2">
+          <PriceComparison data={compared.data} error={compared.error} onRetry={compared.reload} />
+        </Panel>
+      )}
       <Panel title="Result">
         {!r ? (
           <p className="text-caption text-muted">Choose a product.</p>
@@ -579,6 +616,37 @@ function PriceCheck() {
           />
         )}
       </Panel>
+    </div>
+  );
+}
+
+/** The two list prices of a product side by side, with what a Trade account saves. */
+function PriceComparison({ data, error, onRetry }) {
+  if (error) return <ErrorState error={error} onRetry={onRetry} />;
+  if (!data) return <ListSkeleton rows={2} />;
+  const side = (label, price) => (
+    <div className="rounded-md border border-border p-4">
+      <p className="text-body font-semibold text-fg">{label}</p>
+      {price ? (
+        <>
+          <p className="mt-1 font-display text-section text-fg tabular-nums">{formatMoney(price.net)}</p>
+          <p className="text-meta text-muted">
+            ex VAT{price.gross != null && ` · ${formatMoney(price.gross)} inc VAT`}
+            {price.breakQuantity > 1 && ` · ${price.breakQuantity}+ price`}
+          </p>
+        </>
+      ) : (
+        <p className="mt-1 text-caption text-muted">Not in this list</p>
+      )}
+    </div>
+  );
+  return (
+    <div className="flex flex-col gap-4">
+      <ProductCell name={data.product.name} sku={data.product.sku} src={data.product.imageUrl} size="md" className="text-body" />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {side('Trade price', data.trade)}
+        {side('Retail price', data.retail)}
+      </div>
     </div>
   );
 }
@@ -634,10 +702,10 @@ export function CustomerDiscountsView() {
         data={summary.data}
         className="mb-5"
         cards={[
-          { id: 'accounts', label: 'Accounts with own pricing', tone: 'accent', value: (d) => d.accountsWithPricing },
+          { id: 'accounts', label: 'Accounts with own pricing', value: (d) => d.accountsWithPricing },
           { id: 'agreed', label: 'Agreed prices', value: (d) => d.agreedPrices },
           { id: 'groups', label: 'Customer groups', value: (d) => d.groups },
-          { id: 'lists', label: 'Custom price lists', tone: 'signature', value: (d) => d.customLists },
+          { id: 'lists', label: 'Custom price lists', value: (d) => d.customLists },
         ]}
       />
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -695,7 +763,7 @@ function AccountPricingDrawer({ accountId, onClose, onChanged }) {
         <ListSkeleton rows={4} />
       ) : (
         <div className="flex flex-col gap-5">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <SelectField
               label="Own price list"
               value={a.priceList?.id ?? ''}
@@ -713,7 +781,7 @@ function AccountPricingDrawer({ accountId, onClose, onChanged }) {
             <DefinitionList columns={1} items={[{ label: 'Customer group', value: a.group ? `${a.group.name}${a.group.priceList ? ` (${a.group.priceList.name})` : ''}` : 'None' }]} />
           </div>
           <div>
-            <h3 className="mb-2 text-body font-medium text-fg">Agreed prices</h3>
+            <h3 className="mb-2 text-h5 text-fg">Agreed prices</h3>
             {a.agreedPrices.length ? (
               <ul className="flex flex-col divide-y divide-border">
                 {a.agreedPrices.map((p) => (
@@ -754,9 +822,9 @@ function AccountPricingDrawer({ accountId, onClose, onChanged }) {
             )}
           </div>
           <fieldset className="grid gap-3 rounded-md border border-border p-4">
-            <legend className="px-1 text-body font-medium text-fg">Add an agreed price</legend>
+            <legend className="px-1 text-body font-semibold text-fg">Add an agreed price</legend>
             <ProductPicker value={form.productId} onChange={(productId) => setForm((f) => ({ ...f, productId }))} />
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <TextField label="From quantity" type="number" min={1} value={form.minQuantity} onChange={(e) => setForm((f) => ({ ...f, minQuantity: e.target.value }))} />
               <TextField label="Unit price ex VAT (£)" inputMode="decimal" value={form.unitPrice} onChange={(e) => setForm((f) => ({ ...f, unitPrice: e.target.value }))} />
               <TextField label="Valid from" type="date" value={form.validFrom} onChange={(e) => setForm((f) => ({ ...f, validFrom: e.target.value }))} hint="Blank: today" />

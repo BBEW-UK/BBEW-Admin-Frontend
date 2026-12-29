@@ -1,6 +1,6 @@
 'use client';
 
-import { Ban, Building2, CircleCheck, MapPin, Pencil, RotateCcw, ShieldOff, ShieldCheck, Tags, UserPlus, X } from 'lucide-react';
+import { Ban, Building2, CircleCheck, Clock, Mail, MapPin, MessageSquare, Pencil, Phone, RotateCcw, ShieldOff, ShieldCheck, Tags, UserPlus, X } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 
@@ -122,6 +122,49 @@ export function CustomerDetail({ accountId, onClose, onChange, onEdit }) {
   );
 }
 
+/**
+ * A customer who has not ordered for longer than they usually do (ADR 0017). Only staff see
+ * this and nothing is restricted: it is here so someone gets in touch.
+ */
+function DormantNotice({ account }) {
+  const { averageDays, daysSince, lastOrderAt } = account.dormancy;
+  const owner = account.members.find((m) => m.role === 'OWNER') ?? account.members[0];
+  const phone = account.addresses.find((a) => a.phone)?.phone;
+  const subject = encodeURIComponent('Can we help with your next order?');
+  return (
+    <section aria-labelledby="account-dormant" className="flex flex-col gap-3 rounded-md border border-border bg-warning-soft p-3">
+      <div className="flex gap-3">
+        <Clock aria-hidden className="mt-0.5 size-5 shrink-0 text-warning" />
+        <div className="min-w-0">
+          <h3 id="account-dormant" className="font-sans text-h5 text-fg">
+            Dormant customer
+          </h3>
+          <p className="mt-0.5 text-caption text-muted">
+            Usually orders every {averageDays === 1 ? 'day' : `${averageDays} days`}. Last order {formatDate(lastOrderAt)}, {daysSince} days ago. The account works as normal and the customer is not told.
+          </p>
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {owner && (
+          <Button variant="secondary" size="sm" icon={Mail} href={`mailto:${owner.email}?subject=${subject}`}>
+            Email {owner.firstName}
+          </Button>
+        )}
+        {phone && (
+          <>
+            <Button variant="secondary" size="sm" icon={Phone} href={`tel:${phone.replace(/\s+/g, '')}`}>
+              Call
+            </Button>
+            <Button variant="secondary" size="sm" icon={MessageSquare} href={`sms:${phone.replace(/\s+/g, '')}`}>
+              Message
+            </Button>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function AccountBody({ account, onApply, onReload, onChange, onEdit }) {
   const { can, user } = useAuth();
   const { toast, undoable } = useToast();
@@ -174,6 +217,8 @@ function AccountBody({ account, onApply, onReload, onChange, onEdit }) {
         <Status label="Credit" status={account.creditStatus} />
       </section>
 
+      {account.dormancy && <DormantNotice account={account} />}
+
       <div className="flex flex-wrap gap-2">
         {onEdit && can(PERMISSIONS.CUSTOMERS_EDIT) && account.accountStatus !== 'CLOSED' && (
           <Button variant="secondary" icon={Pencil} onClick={() => onEdit(account)}>
@@ -187,7 +232,7 @@ function AccountBody({ account, onApply, onReload, onChange, onEdit }) {
 
       {account.internalNotes && (
         <section aria-labelledby="account-notes" className="rounded-md border border-border p-3">
-          <h3 id="account-notes" className="font-sans text-body font-medium text-fg">
+          <h3 id="account-notes" className="font-sans text-h5 text-fg">
             Internal notes
           </h3>
           <p className="mt-1 whitespace-pre-line text-caption text-muted">{account.internalNotes}</p>
@@ -200,7 +245,7 @@ function AccountBody({ account, onApply, onReload, onChange, onEdit }) {
 
       {(canArchive || canTrade) && (
         <section aria-labelledby="account-actions" className="flex flex-col gap-3">
-          <h3 id="account-actions" className="font-sans text-body font-medium text-fg">
+          <h3 id="account-actions" className="font-sans text-h5 text-fg">
             Actions
           </h3>
           {action ? (
@@ -243,14 +288,14 @@ function AccountBody({ account, onApply, onReload, onChange, onEdit }) {
       )}
 
       <section aria-labelledby="account-members" className="flex flex-col gap-2">
-        <h3 id="account-members" className="font-sans text-body font-medium text-fg">
+        <h3 id="account-members" className="font-sans text-h5 text-fg">
           Members ({account.members.length})
         </h3>
         <ul className="divide-y divide-border rounded-md border border-border">
           {account.members.map((member) => (
             <li key={member.userId} className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-body font-medium text-fg">
+                <p className="truncate text-body font-semibold text-fg">
                   {member.firstName} {member.lastName}
                 </p>
                 <p className="truncate text-meta text-muted">
@@ -288,7 +333,7 @@ function AccountBody({ account, onApply, onReload, onChange, onEdit }) {
       </section>
 
       <section aria-labelledby="account-addresses" className="flex flex-col gap-2">
-        <h3 id="account-addresses" className="font-sans text-body font-medium text-fg">
+        <h3 id="account-addresses" className="font-sans text-h5 text-fg">
           Addresses ({account.addresses.length})
         </h3>
         {account.addresses.length === 0 ? (
@@ -299,7 +344,7 @@ function AccountBody({ account, onApply, onReload, onChange, onEdit }) {
               <li key={address.id} className="flex gap-3 rounded-md border border-border p-3 text-body">
                 <MapPin aria-hidden className="mt-0.5 size-4 shrink-0 text-subtle" />
                 <div className="min-w-0">
-                  <p className="font-medium text-fg">{address.label ?? address.contactName}</p>
+                  <p className="font-semibold text-fg">{address.label ?? address.contactName}</p>
                   <p className="text-muted">
                     {[address.companyName, address.line1, address.line2, address.townCity, address.county, address.postcode]
                       .filter(Boolean)
@@ -318,7 +363,7 @@ function AccountBody({ account, onApply, onReload, onChange, onEdit }) {
       </section>
 
       <section aria-labelledby="account-history" className="flex flex-col gap-2">
-        <h3 id="account-history" className="font-sans text-body font-medium text-fg">
+        <h3 id="account-history" className="font-sans text-h5 text-fg">
           Status history
         </h3>
         {account.statusHistory.length === 0 ? (
@@ -376,7 +421,7 @@ function ActivityBlock({ accountId }) {
   ];
   return (
     <section aria-labelledby="account-activity" className="flex flex-col gap-3">
-      <h3 id="account-activity" className="font-sans text-body font-medium text-fg">
+      <h3 id="account-activity" className="font-sans text-h5 text-fg">
         Activity
       </h3>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -413,7 +458,7 @@ function ActivityBlock({ accountId }) {
 function CompanyBlock({ company }) {
   return (
     <section aria-labelledby="account-company" className="rounded-md border border-border bg-surface-2 p-3">
-      <h3 id="account-company" className="flex items-center gap-2 font-sans text-body font-medium text-fg">
+      <h3 id="account-company" className="flex items-center gap-2 font-sans text-h5 text-fg">
         <Building2 aria-hidden className="size-4 text-muted" />
         Company
       </h3>
@@ -468,7 +513,7 @@ function ActionForm({ account, action, onCancel, onDone }) {
   return (
     <form onSubmit={submit} className="flex flex-col gap-3 rounded-md border border-border bg-surface-2 p-3" noValidate>
       <p className="text-body text-fg">
-        <span className="font-medium">{copy.label}.</span> {copy.note}
+        <span className="font-semibold">{copy.label}.</span> {copy.note}
       </p>
       <TextArea
         label={copy.reasonLabel}

@@ -6,6 +6,7 @@ import { useState } from 'react';
 
 import { useToast } from '@/components/feedback/ToastProvider';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { ProductCell } from '@/components/screens/ProductCell';
 import { Button } from '@/components/ui/Button';
 import { SelectField, TextArea } from '@/components/ui/Field';
 import { Panel } from '@/components/ui/Panel';
@@ -61,7 +62,7 @@ export function ReturnCreate() {
       />
       <div className="flex flex-col gap-4">
         <Panel title="1. Order and return reason">
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             {orders.data ? (
               <SelectField
                 label="Source order"
@@ -89,18 +90,17 @@ export function ReturnCreate() {
                 <caption className="sr-only">Order lines</caption>
                 <thead className="text-left text-meta text-muted">
                   <tr className="border-b border-border">
-                    <th scope="col" className="py-2 pr-3 font-medium">Product</th>
-                    <th scope="col" className="py-2 pr-3 text-right font-medium">Delivered</th>
-                    <th scope="col" className="py-2 pr-3 text-right font-medium">Return qty</th>
-                    <th scope="col" className="py-2 text-right font-medium">Unit ex VAT</th>
+                    <th scope="col" className="py-2 pr-3 font-semibold">Product</th>
+                    <th scope="col" className="py-2 pr-3 text-right font-semibold">Delivered</th>
+                    <th scope="col" className="py-2 pr-3 text-right font-semibold">Return qty</th>
+                    <th scope="col" className="py-2 text-right font-semibold">Unit ex VAT</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                   {order.lines.map((l) => (
                     <tr key={l.productId}>
                       <td className="py-2 pr-3">
-                        {l.name}
-                        <span className="block font-mono text-meta text-muted">{l.sku}</span>
+                        <ProductCell name={l.name} sku={l.sku} src={l.imageUrl} />
                       </td>
                       <td className="py-2 pr-3 text-right tabular-nums">{formatInteger(l.quantity)}</td>
                       <td className="py-2 pr-3 text-right">
@@ -112,7 +112,7 @@ export function ReturnCreate() {
                           aria-label={`Return quantity of ${l.name}`}
                           value={quantities[l.productId] ?? 0}
                           onChange={(e) => setQuantities((q) => ({ ...q, [l.productId]: Math.min(l.quantity, Math.max(0, Number(e.target.value) || 0)) }))}
-                          className="h-11 w-20 rounded-md border border-border-strong bg-surface px-2 text-right text-body tabular-nums outline-none focus:border-focus focus:ring-3 focus:ring-focus/25"
+                          className="h-11 w-20 rounded-md border border-border-strong bg-field px-2 text-right text-body tabular-nums outline-none focus:border-focus focus:ring-3 focus:ring-focus/25"
                         />
                       </td>
                       <td className="py-2 text-right tabular-nums">{formatMoney(l.unitPriceExVat)}</td>

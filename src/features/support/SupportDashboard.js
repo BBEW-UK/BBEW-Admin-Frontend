@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { ExportButton } from '@/components/screens/ExportDialog';
 import { Button } from '@/components/ui/Button';
-import { ColumnChart, MeterList } from '@/components/ui/Charts';
+import { SeriesChart, MeterList } from '@/components/ui/Charts';
 import { KpiGrid } from '@/components/ui/KpiCards';
 import { Panel } from '@/components/ui/Panel';
 import { Skeleton } from '@/components/ui/States';
@@ -17,17 +17,17 @@ import { AVAILABILITY_LABELS, duration, PRIORITY_LABELS, PriorityBadge, SlaCell,
 
 const DASHBOARD_CARDS = [
   { id: 'total', label: 'Total tickets', value: (d) => d.total, caption: () => 'All channels' },
-  { id: 'new', label: 'New requests', tone: 'accent', value: (d) => d.new, caption: () => 'Awaiting acceptance', href: '/support/tickets?tab=NEW' },
+  { id: 'new', label: 'New requests', value: (d) => d.new, caption: () => 'Awaiting acceptance', href: '/support/tickets?tab=NEW' },
   { id: 'unassigned', label: 'Unassigned', value: (d) => d.unassigned, caption: () => 'Ready for routing', href: '/support/tickets?tab=UNASSIGNED' },
   { id: 'open', label: 'Open tickets', value: (d) => d.open, caption: () => 'Active queue', href: '/support/tickets' },
   { id: 'progress', label: 'In progress', value: (d) => d.inProgress, href: '/support/tickets?tab=IN_PROGRESS' },
   { id: 'customer', label: 'Awaiting customer', value: (d) => d.awaitingCustomer, caption: () => 'SLA paused', href: '/support/tickets?tab=AWAITING_CUSTOMER' },
   { id: 'escalated', label: 'Escalated', value: (d) => d.escalated, href: '/support/tickets?tab=ESCALATED' },
-  { id: 'resolved', label: 'Resolved', value: (d) => d.resolved, caption: (d) => `${d.resolutionRate}% resolution rate`, href: '/support/tickets?tab=RESOLVED' },
+  { id: 'resolved', label: 'Resolved', value: (d) => d.resolved, href: '/support/tickets?tab=RESOLVED' },
   { id: 'response', label: 'Average first response', value: (d) => duration(d.avgFirstResponse) },
   { id: 'resolution', label: 'Average resolution', value: (d) => duration(d.avgResolution) },
   { id: 'overdue', label: 'Overdue', value: (d) => d.overdue, caption: () => 'Past SLA target', captionTone: 'danger', href: '/support/tickets?tab=OVERDUE' },
-  { id: 'csat', label: 'Satisfaction', tone: 'signature', value: (d) => (d.satisfaction ? `${d.satisfaction} / 5` : null), caption: (d) => `${d.ratings} collected ratings`, href: '/support/feedback' },
+  { id: 'csat', label: 'Satisfaction', value: (d) => (d.satisfaction ? `${d.satisfaction} / 5` : null), caption: (d) => `${d.ratings} collected ratings`, href: '/support/feedback' },
 ];
 
 /** Support operations dashboard, design 179. */
@@ -55,7 +55,7 @@ export function SupportDashboard() {
         }
       />
       <KpiGrid label="Support summary" cards={DASHBOARD_CARDS} data={d} error={summary.error} onRetry={summary.reload} initialCount={8} className="mb-5" />
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Panel
           title="Urgent and at-risk"
           actions={
@@ -69,7 +69,7 @@ export function SupportDashboard() {
               <ul className="flex flex-col divide-y divide-border">
                 {urgent.data.map((t) => (
                   <li key={t.id}>
-                    <Link href={`/support/tickets/view?id=${t.id}`} className="flex min-h-11 flex-col gap-1 py-2 hover:text-primary-ink">
+                    <Link href={`/support/tickets/view?id=${t.id}`} className="flex min-h-11 flex-col gap-1 py-2 hover:text-link">
                       <span className="text-body">
                         {t.number} · {t.subject}
                       </span>
@@ -113,7 +113,7 @@ export function SupportDashboard() {
             </Button>
           }
         >
-          {d ? <MeterList label="Tickets by customer type" items={d.mix} max={d.total} format={(n) => `${Math.round((n / d.total) * 100)}%`} /> : <Skeleton className="h-48" />}
+          {d ? <MeterList label="Tickets by customer type" items={d.mix} max={d.total} /> : <Skeleton className="h-48" />}
         </Panel>
       </div>
     </>
@@ -122,13 +122,13 @@ export function SupportDashboard() {
 
 const ANALYTICS_CARDS = [
   { id: 'total', label: 'Total tickets', value: (d) => d.total },
-  { id: 'resolved', label: 'Resolved', value: (d) => d.resolved, caption: (d) => `${d.resolutionRate}% resolved` },
-  { id: 'open', label: 'Open', tone: 'accent', value: (d) => d.open },
+  { id: 'resolved', label: 'Resolved', value: (d) => d.resolved },
+  { id: 'open', label: 'Open', value: (d) => d.open },
   { id: 'response', label: 'Average first response', value: (d) => duration(d.avgFirstResponse) },
   { id: 'resolution', label: 'Average resolution', value: (d) => duration(d.avgResolution) },
-  { id: 'reopened', label: 'Reopened', value: (d) => d.reopened, caption: (d) => `${d.total ? Math.round((d.reopened / d.total) * 1000) / 10 : 0}% reopen rate` },
+  { id: 'reopened', label: 'Reopened', value: (d) => d.reopened },
   { id: 'overdue', label: 'Overdue', value: (d) => d.overdue, captionTone: 'danger', caption: () => 'Needs escalation' },
-  { id: 'csat', label: 'Satisfaction', tone: 'signature', value: (d) => (d.satisfaction ? `${d.satisfaction} / 5` : null), caption: (d) => `${d.ratings} responses` },
+  { id: 'csat', label: 'Satisfaction', value: (d) => (d.satisfaction ? `${d.satisfaction} / 5` : null), caption: (d) => `${d.ratings} responses` },
 ];
 
 const analyticsExport = [
@@ -151,18 +151,18 @@ export function SupportAnalytics() {
         actions={<ExportButton noun="tickets" fileName="support-report" load={supportService.exportRows} groups={analyticsExport} label="Export report" />}
       />
       <KpiGrid label="Support figures" cards={ANALYTICS_CARDS} data={summary.data} error={summary.error} onRetry={summary.reload} className="mb-5" />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Panel title="Daily ticket volume" description="Last 14 days">
-          {a ? <ColumnChart points={a.days} caption="Tickets created per day" /> : <Skeleton className="h-44" />}
+          {a ? <SeriesChart points={a.days} caption="Tickets created per day" /> : <Skeleton className="h-44" />}
         </Panel>
         <Panel title="Tickets by priority">
           {a ? <MeterList label="Tickets by priority" items={a.byPriority.map((p) => ({ ...p, label: PRIORITY_LABELS[p.label] }))} /> : <Skeleton className="h-44" />}
         </Panel>
-        <Panel title="Tickets by category and SLA" className="lg:col-span-2">
+        <Panel title="Tickets by category" className="lg:col-span-2">
           {a ? (
             <MeterList
-              label="Share of tickets by category"
-              items={a.byCategory.map((c) => ({ label: c.name, value: c.count, display: `${c.share}%`, caption: c.slaRate == null ? 'No resolved tickets yet' : `${c.slaRate}% within SLA` }))}
+              label="Tickets by category"
+              items={a.byCategory.map((c) => ({ label: c.name, value: c.count }))}
             />
           ) : (
             <Skeleton className="h-64" />

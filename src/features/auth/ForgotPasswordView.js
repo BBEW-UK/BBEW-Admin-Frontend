@@ -53,7 +53,7 @@ export function ForgotPasswordView() {
             <MailCheck aria-hidden className="size-7" />
           </motion.span>
           <div>
-            <h1 className="font-display text-title font-medium tracking-tight text-fg">Check your inbox</h1>
+            <h1 className="font-display text-title tracking-tight text-fg">Check your inbox</h1>
             <p className="mt-2 text-caption text-muted">
               If <strong className="text-fg">{email.trim()}</strong> belongs to a staff account, we have sent a
               link to reset the password. It works once and expires after 30 minutes.
@@ -62,14 +62,14 @@ export function ForgotPasswordView() {
           <Button href="/login" variant="secondary" icon={ArrowLeft} fullWidth>
             Back to sign in
           </Button>
-          <button type="button" onClick={() => setSent(false)} className="text-body font-medium text-primary-ink hover:underline">
+          <button type="button" onClick={() => setSent(false)} className="text-body font-semibold text-link hover:underline">
             Use a different email
           </button>
         </div>
       ) : (
         <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
           <div>
-            <h1 className="font-display text-title font-medium tracking-tight text-fg">Reset your password</h1>
+            <h1 className="font-display text-title tracking-tight text-fg">Reset your password</h1>
             <p className="mt-1 text-caption text-muted">We will email you a link to choose a new one.</p>
           </div>
           <TextField
@@ -86,7 +86,7 @@ export function ForgotPasswordView() {
           <Button type="submit" size="lg" fullWidth loading={submitting} iconRight={Send}>
             Send reset link
           </Button>
-          <Link href="/login" className="text-center text-body font-medium text-primary-ink hover:underline">
+          <Link href="/login" className="text-center text-body font-semibold text-link hover:underline">
             Back to sign in
           </Link>
         </form>

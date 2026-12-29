@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom';
 
 import { cn } from '@/lib/cn';
 import { useIsDesktop } from '@/lib/hooks/useMediaQuery';
+import { useScrollLock } from '@/lib/hooks/useScrollLock';
 import { duration, spring } from '@/lib/motion';
 
 const noopSubscribe = () => () => {};
@@ -22,7 +23,7 @@ const GAP = 6;
 const EDGE = 8;
 
 const TRIGGER_SIZES = {
-  md: 'h-11 pr-10 pl-3 text-button',
+  md: 'h-11 pr-10 pl-3 text-body',
   sm: 'h-9 pr-8 pl-2.5 text-body',
 };
 const CHEVRON_SIZES = { md: 'right-3 size-[18px]', sm: 'right-2 size-4' };
@@ -221,14 +222,7 @@ export const Select = forwardRef(function Select(
   }, [open]);
 
   // Phone sheet: keep the page behind still.
-  useEffect(() => {
-    if (!open || !sheet) return undefined;
-    const { overflow } = document.body.style;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = overflow;
-    };
-  }, [open, sheet]);
+  useScrollLock(open && sheet);
 
   // Keep the active option in view (on open and while moving with the keyboard).
   useLayoutEffect(() => {
@@ -246,7 +240,7 @@ export const Select = forwardRef(function Select(
       aria-label={heading}
       aria-labelledby={heading ? undefined : aria['aria-labelledby']}
       tabIndex={-1}
-      className={cn('overflow-y-auto overscroll-contain p-1.5 outline-none', sheet && 'max-h-[60dvh] pb-3')}
+      className={cn('overflow-y-auto overscroll-contain p-1.5 outline-none', sheet && 'scrollbar-none max-h-[60dvh] pb-3')}
       style={sheet ? undefined : { maxHeight: place?.maxHeight }}
     >
       {options.map((option, index) => {
@@ -266,7 +260,7 @@ export const Select = forwardRef(function Select(
               'flex min-h-11 cursor-pointer items-center gap-2.5 rounded-md pr-3 pl-2.5 text-body transition-colors duration-100 select-none lg:min-h-10',
               option.disabled ? 'cursor-default text-subtle' : 'text-fg',
               index === active && !option.disabled && 'bg-surface-2',
-              isSelected && 'font-medium',
+              isSelected && 'font-semibold',
             )}
             style={option.depth > 1 ? { paddingLeft: `${0.625 + (option.depth - 1) * 1}rem` } : undefined}
           >
@@ -309,7 +303,7 @@ export const Select = forwardRef(function Select(
           }}
           {...aria}
           className={cn(
-            'flex w-full items-center rounded-md border bg-surface text-left outline-none transition-colors',
+            'flex w-full items-center rounded-md border bg-field text-left outline-none transition-colors',
             'focus-visible:border-focus focus-visible:ring-3 focus-visible:ring-focus/25 disabled:pointer-events-none disabled:opacity-55',
             TRIGGER_SIZES[size],
             error ? 'border-danger' : open ? 'border-focus ring-3 ring-focus/25' : 'border-border-strong',
@@ -351,7 +345,7 @@ export const Select = forwardRef(function Select(
                   style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
                 >
                   <div aria-hidden className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-surface-3" />
-                  {heading && <p className="px-4 pt-3 pb-1 text-caption font-medium text-muted">{heading}</p>}
+                  {heading && <p className="px-4 pt-3 pb-1 text-caption font-semibold text-muted">{heading}</p>}
                   {list}
                 </motion.div>
               </div>

@@ -3,6 +3,7 @@
 import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
 import { useRef } from 'react';
 
+import { cn } from '@/lib/cn';
 import { useFinePointer } from '@/lib/hooks/useMediaQuery';
 import { spring } from '@/lib/motion';
 
@@ -15,7 +16,7 @@ import { Button } from './Button';
  *
  * @param {{ strength?: number }} props  Fraction of the pointer offset to follow (0–1).
  */
-export function MagneticButton({ strength = 0.35, className, ...buttonProps }) {
+export function MagneticButton({ strength = 0.35, className, fullWidth = false, ...buttonProps }) {
   const finePointer = useFinePointer();
   const reduceMotion = useReducedMotion();
   const ref = useRef(null);
@@ -41,10 +42,10 @@ export function MagneticButton({ strength = 0.35, className, ...buttonProps }) {
       ref={ref}
       onPointerMove={handleMove}
       onPointerLeave={reset}
-      className={`-m-3 inline-flex p-3 ${className ?? ''}`}
+      className={cn('-m-3 p-3', fullWidth ? 'flex' : 'inline-flex', className)}
     >
-      <motion.div style={{ x, y }} className="inline-flex">
-        <Button {...buttonProps} />
+      <motion.div style={{ x, y }} className={fullWidth ? 'w-full' : 'inline-flex'}>
+        <Button fullWidth={fullWidth} {...buttonProps} />
       </motion.div>
     </motion.div>
   );

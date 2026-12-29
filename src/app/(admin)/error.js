@@ -11,7 +11,7 @@ export default function AdminError({ reset }) {
         <TriangleAlert aria-hidden className="size-6" />
       </span>
       <div>
-        <h1 className="text-h4 font-medium text-fg">This screen hit a problem</h1>
+        <h1 className="text-section text-fg">This screen hit a problem</h1>
         <p className="mt-1 text-caption text-muted">Try again. If it keeps happening, reload the page.</p>
       </div>
       <Button variant="secondary" onClick={reset}>

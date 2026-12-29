@@ -47,13 +47,13 @@ export function SearchTrigger({ onOpen, className }) {
       onClick={onOpen}
       aria-keyshortcuts="Control+K Meta+K"
       className={cn(
-        'flex h-10 w-full items-center gap-2.5 rounded-md border border-border bg-surface-2 pr-2.5 pl-3 text-left text-caption text-muted transition-colors hover:border-border-strong',
+        'flex h-12 w-full items-center gap-3 rounded-md border border-border bg-surface-2 pr-3 pl-4 text-left text-body text-muted transition-colors hover:border-border-strong',
         className,
       )}
     >
-      <Search aria-hidden className="size-4 shrink-0" />
+      <Search aria-hidden className="size-5 shrink-0" />
       <span className="min-w-0 flex-1 truncate">Go to a page…</span>
-      <kbd className="shrink-0 rounded-sm border border-border bg-surface px-1.5 py-0.5 font-sans text-meta text-muted">
+      <kbd className="shrink-0 rounded-sm border border-border bg-field px-1.5 py-0.5 font-sans text-meta text-muted">
         {shortcut}
       </kbd>
     </button>
@@ -110,7 +110,7 @@ export function CommandPalette({ open, onClose }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search pages"
-            className="h-11 w-full rounded-md border border-border-strong bg-surface pr-3 pl-10 text-body text-fg outline-none transition-colors placeholder:text-subtle focus:border-focus focus:ring-3 focus:ring-focus/25"
+            className="h-11 w-full rounded-md border border-border-strong bg-field pr-3 pl-10 text-body text-fg outline-none transition-colors placeholder:text-subtle focus:border-focus focus:ring-3 focus:ring-focus/25"
           />
         </div>
       </form>
@@ -119,7 +119,7 @@ export function CommandPalette({ open, onClose }) {
         {groups.length === 0 && <p className="px-1 py-6 text-center text-caption text-muted">No page matches “{query}”.</p>}
         {groups.map((group) => (
           <div key={group.id}>
-            <p className="px-1 pb-1 text-meta font-medium tracking-wider text-subtle uppercase">{group.label}</p>
+            <p className="px-1 pb-1 text-meta font-semibold tracking-wider text-subtle uppercase">{group.label}</p>
             <ul className="flex flex-col">
               {group.items.map((item) => {
                 const Icon = item.icon;

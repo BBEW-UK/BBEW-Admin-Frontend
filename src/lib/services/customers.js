@@ -1,13 +1,16 @@
 import { ApiError, ApiNotAvailableError } from '@/lib/api/errors';
 import { apiRequest, toQuery } from '@/lib/api/http';
+import { IS_MOCK } from '@/lib/config';
 import { unattachedCustomerUsers } from '@/lib/mock/data';
-import { invoices, orders, quotations, returns } from '@/lib/mock/commerce';
+import { accountCodes, invoices, orders, quotations, returns } from '@/lib/mock/commerce';
 import { delay } from '@/lib/mock/delay';
+import { dormancyOf } from '@/lib/mock/dormancy';
 import { addMoney, fromPennies, MOCK_NOW, pennies } from '@/lib/mock/seed';
 import { tickets as ticketSeed } from '@/lib/mock/support';
 import { MOCK_STAFF_USER, accountSummary, mockStore } from '@/lib/mock/store';
 
-import { clone, defineService, paginate, toPage, withinDays } from './service';
+import { summaryOf } from './reports';
+import { clone, defineService, eachOf, paginate, toPage, withinDays } from './service';
 
 /**
  * Customer accounts (BBEW-Backend docs/api/customers.md, admin routes).
@@ -16,23 +19,29 @@ import { clone, defineService, paginate, toPage, withinDays } from './service';
  * independent: show each on its own and never derive one from another.
  *
  * Methods:
- *   list(query)                       → { items: Account[], nextCursor }
+ *   list(query)                       → { items: Account[], nextCursor }; `code`, `orderCount` and
+ *                                       `totalSpend` are mock only (the API has none of them yet)
  *   statusCounts(query)               → { ALL, ACTIVE, PENDING, SUSPENDED, CLOSED } for the
  *                                       list's other filters, or null (live: no totals)
+ *   typeCounts(query)                 → { ALL, TRADE, RETAIL } for the search and dropdowns, or null (live)
  *   summary()                         → KPI counts, or null (live: no totals)
  *   get(accountId)                    → AccountDetail
  *   changeStatus(accountId, { status, reason })        → AccountDetail
+ *   bulkChangeStatus({ ids, status, reason })          → { updated, failed } (one request per account)
  *   changeTradeStatus(accountId, { status, reason })   → Account
  *   addMember(accountId, { email, role })              → AccountDetail
  *   changeMemberRole(accountId, userId, role)          → AccountDetail
  *   removeMember(accountId, userId)                    → null
  */
 
+/** What only the mock has: account numbers (shown and searchable) and who is dormant. */
+export const CUSTOMER_FEATURES = { codes: IS_MOCK, dormancy: IS_MOCK };
+
 /** Account statuses, in the order the status tabs show them. */
 export const ACCOUNT_STATUSES = ['ACTIVE', 'PENDING', 'SUSPENDED', 'CLOSED'];
 
 /** Moves the API allows from each account status (domain/account.js in the backend). */
-const STATUS_TRANSITIONS = {
+export const STATUS_TRANSITIONS = {
   ACTIVE: ['SUSPENDED', 'CLOSED'],
   PENDING: ['ACTIVE', 'SUSPENDED', 'CLOSED'],
   SUSPENDED: ['ACTIVE', 'CLOSED'],
@@ -50,14 +59,18 @@ const live = {
     return toPage(await apiRequest(`${base}${toQuery(query)}`, { withMeta: true }));
   },
   /**
-   * KPI figures. The API pages accounts without totals and has no summary endpoint yet
-   * (docs/backend-review.md), so live mode has no figures.
+   * KPI figures. `withDiscounts`: accounts with their own price list, group list or agreed prices.
    */
-  summary: async () => null,
+  async summary() {
+    const s = await summaryOf('customers');
+    return s && { ...s, withDiscounts: s.withOwnPricing };
+  },
+  typeCounts: async () => null,
   statusCounts: async () => null,
   get: (accountId) => apiRequest(`${base}/${accountId}`),
   changeStatus: (accountId, { status, reason }) =>
     apiRequest(`${base}/${accountId}/status`, { method: 'POST', body: { status, reason: reason || null } }),
+  bulkChangeStatus: ({ ids, status, reason }) => eachOf(ids, (id) => live.changeStatus(id, { status, reason })),
   changeTradeStatus: (accountId, { status, reason }) =>
     apiRequest(`${base}/${accountId}/trade-status`, { method: 'POST', body: { status, reason: reason || null } }),
   addMember: (accountId, { email, role }) =>
@@ -117,7 +130,21 @@ function find(accountId) {
   return account;
 }
 
-const summary = accountSummary;
+const codeOf = (account) => account.code ?? accountCodes.get(account.id) ?? null;
+
+/** Orders placed (without cancelled ones) and their total inc VAT, standing in for the API. */
+function orderTotals(accountId) {
+  const counted = orders.filter((o) => o.customer?.id === accountId && o.status !== 'CANCELLED');
+  return { orderCount: counted.length, totalSpend: counted.reduce((sum, o) => addMoney(sum, o.totalIncVat), '0.00') };
+}
+
+/** Only an account that can still order can go quiet. */
+function dormancy(account) {
+  if (account.accountStatus !== 'ACTIVE') return null;
+  return dormancyOf(orders.filter((o) => o.customer?.id === account.id && o.status !== 'CANCELLED').map((o) => o.placedAt));
+}
+
+const summary = (account) => ({ ...accountSummary(account), code: codeOf(account), ...orderTotals(account.id), dormancy: dormancy(account) });
 
 function detail(account) {
   return clone({
@@ -150,18 +177,19 @@ function assertOwnerKept(account, members) {
 }
 
 /** The list query's filters, as the API applies them ('ALL' or empty means any). */
-function matching({ q, memberEmail, accountType, accountStatus, tradeApplicationStatus, creditStatus } = {}) {
+function matching({ q, memberEmail, accountType, accountStatus, tradeApplicationStatus, creditStatus, activity } = {}) {
   const term = q?.trim().toLowerCase();
   const email = memberEmail?.trim().toLowerCase();
   const any = (value) => !value || value === 'ALL';
   return store.filter(
     (a) =>
-      (!term || a.name.toLowerCase().includes(term)) &&
+      (!term || a.name.toLowerCase().includes(term) || codeOf(a)?.toLowerCase().includes(term)) &&
       (!email || a.members.some((m) => m.email === email)) &&
       (any(accountType) || a.accountType === accountType) &&
       (any(accountStatus) || a.accountStatus === accountStatus) &&
       (any(tradeApplicationStatus) || a.tradeApplicationStatus === tradeApplicationStatus) &&
-      (any(creditStatus) || a.creditStatus === creditStatus),
+      (any(creditStatus) || a.creditStatus === creditStatus) &&
+      (any(activity) || Boolean(dormancy(a))),
   );
 }
 
@@ -184,7 +212,7 @@ const mock = {
 
   /**
    * Account counts for the KPI row. Dormant accounts and customer discounts are not in
-   * the API: they are deterministic sample figures here.
+   * the API: dormancy is worked out from the sample orders, discounts are sample figures.
    */
   async summary() {
     await delay(300);
@@ -192,17 +220,23 @@ const mock = {
     const within = (iso, days) => withinDays(iso, days, now);
     const active = store.filter((a) => a.accountStatus === 'ACTIVE');
     const suspended = store.filter((a) => a.accountStatus === 'SUSPENDED');
-    const dormant = active.filter((_, i) => i % 5 === 2);
+    const dormant = active.map(dormancy).filter(Boolean);
     return {
       total: store.length,
       newLast30Days: store.filter((a) => within(a.createdAt, 30)).length,
       active: active.length,
       dormant: dormant.length,
-      dormantOverdue: Math.ceil(dormant.length / 3),
       suspended: suspended.length,
       suspendedLast30Days: suspended.filter((a) => within(a.statusChangedAt, 30)).length,
       withDiscounts: store.filter((a, i) => a.accountType === 'TRADE' && i % 2 === 0).length,
     };
+  },
+
+  /** Counts for the account type tabs: search and dropdowns apply, the status tab does not. */
+  async typeCounts(query = {}) {
+    await delay(250);
+    const list = matching({ ...query, accountType: 'ALL', accountStatus: 'ALL' });
+    return { ALL: list.length, ...Object.fromEntries(['TRADE', 'RETAIL'].map((type) => [type, list.filter((a) => a.accountType === type).length])) };
   },
 
   async get(accountId) {
@@ -234,6 +268,13 @@ const mock = {
     touch(account);
     return detail(account);
   },
+
+  bulkChangeStatus: ({ ids, status, reason }) =>
+    eachOf(ids, (id) => {
+      const allowed = STATUS_TRANSITIONS[find(id).accountStatus].includes(status);
+      if (!allowed) throw fail('INVALID_STATUS_CHANGE', `${find(id).name} can't be changed from ${find(id).accountStatus.toLowerCase()}.`, 409);
+      return mock.changeStatus(id, { status, reason });
+    }),
 
   async changeTradeStatus(accountId, { status, reason }) {
     await delay(500);
@@ -342,6 +383,7 @@ Object.assign(mock, {
     const addr = (label, extra) => ({ id: `00000007-0000-4000-8000-9${String(created).padStart(10, '0')}${label}`, label: trade ? 'Head office' : 'Home', contactName: `${owner.firstName} ${owner.lastName}`, companyName: company?.tradingName ?? null, line1: input.address.line1.trim(), line2: input.address.line2?.trim() || null, townCity: input.address.townCity.trim(), county: null, postcode: input.address.postcode.trim().toUpperCase(), countryCode: 'GB', phone: input.phone?.trim() || null, createdAt: now, updatedAt: now, ...extra });
     const account = {
       id: `00000002-0000-4000-8000-9${String(created).padStart(11, '0')}`,
+      code: `${trade ? 'TRD' : 'CUS'}-${9200 + created}`,
       accountType: trade ? 'TRADE' : 'RETAIL',
       name: trade ? company.legalName : `${owner.firstName} ${owner.lastName}`,
       company,
@@ -388,15 +430,14 @@ Object.assign(mock, {
     await delay(260);
     const mine = (list) => list.filter((x) => x.customer?.id === accountId);
     const theirOrders = mine(orders);
-    const counted = theirOrders.filter((o) => o.status !== 'CANCELLED');
+    const { orderCount, totalSpend: spend } = orderTotals(accountId);
     const theirInvoices = mine(invoices).filter((i) => i.status !== 'DRAFT');
     const unpaid = theirInvoices.filter((i) => ['ISSUED', 'PARTIALLY_PAID', 'UNPAID', 'OVERDUE'].includes(i.status));
     const overdue = unpaid.filter((i) => i.dueAt && Date.parse(i.dueAt) < MOCK_NOW);
-    const spend = counted.reduce((sum, o) => addMoney(sum, o.totalIncVat), '0.00');
     return clone({
-      orderCount: counted.length,
+      orderCount,
       spend,
-      averageOrder: counted.length ? fromPennies(Math.round(pennies(spend) / counted.length)) : null,
+      averageOrder: orderCount ? fromPennies(Math.round(pennies(spend) / orderCount)) : null,
       lastOrderAt: theirOrders[0]?.placedAt ?? null,
       outstanding: unpaid.reduce((sum, i) => addMoney(sum, i.balance), '0.00'),
       overdueCount: overdue.length,

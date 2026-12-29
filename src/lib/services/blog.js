@@ -1,14 +1,20 @@
 import { ApiError } from '@/lib/api/errors';
-import { articles as articleSeed, BLOG_STATUSES, BLOG_TYPES, blogCategories, blogTags, publicationFailures } from '@/lib/mock/blog';
+import { articles as articleSeed, BLOG_STATUSES, BLOG_TYPES, blogCategories, blogTags, isNews, publicationFailures } from '@/lib/mock/blog';
 import { createCollection } from '@/lib/mock/collection';
 import { commerceProducts } from '@/lib/mock/commerce';
 import { delay } from '@/lib/mock/delay';
 import { MOCK_NOW, mockId } from '@/lib/mock/seed';
 
+import { newsletterService } from './marketing';
 import { clone, defineService } from './service';
 
 export { BLOG_STATUSES, BLOG_TYPES };
 export const FEATURED_SLOTS = 3;
+
+/** Address of an article on the storefront: blogs and news live in their own sections. */
+export const articlePath = (article) => `/${isNews(article) ? 'news' : 'blog'}/${article.slug}`;
+/** `kind` is 'blog' or 'news'; leave it out for both. */
+const ofKind = (kind) => (a) => !kind || isNews(a) === (kind === 'news');
 
 const ACTOR = 'Eleanor Wright';
 const now = () => new Date(MOCK_NOW).toISOString();
@@ -33,9 +39,9 @@ const articleCount = (categoryId) => articles.items.filter((a) => a.categoryId =
 function enrich(a) {
   return {
     ...a,
-    category: { id: a.categoryId, name: categoryName(a.categoryId) },
+    category: a.categoryId ? { id: a.categoryId, name: categoryName(a.categoryId) } : null,
     tags: a.tagIds.map((id) => tags.find((t) => t.id === id)).filter(Boolean),
-    products: a.productIds.map((id) => commerceProducts.find((p) => p.id === id)).filter(Boolean).map(({ id, sku, name }) => ({ id, sku, name })),
+    products: a.productIds.map((id) => commerceProducts.find((p) => p.id === id)).filter(Boolean).map(({ id, sku, name, imageUrl }) => ({ id, sku, name, imageUrl })),
     selfAuthored: a.author === ACTOR,
     failure: failures.find((f) => f.articleId === a.id) ?? null,
   };
@@ -59,9 +65,10 @@ const historyEntry = (a, note) => ({ version: a.version, at: now(), by: ACTOR, n
 const mock = {
   async list(query = {}) {
     const { filters = {}, ...rest } = query;
-    const { type, categoryId, author, ...others } = filters;
+    const { kind, type, categoryId, author, ...others } = filters;
     const rows = await articles.list({ ...rest, filters: others });
     return rows
+      .filter(ofKind(kind))
       .filter((a) => (!type || type === 'ALL' || a.type === type) && (!author || author === 'ALL' || a.author === author))
       .filter((a) => !categoryId || categoryId === 'ALL' || a.categoryId === categoryId || categories.find((c) => c.id === a.categoryId)?.parentId === categoryId)
       .map(enrich);
@@ -72,9 +79,9 @@ const mock = {
     for (const st of BLOG_STATUSES) out[st] = rows.filter((a) => inStage(a, st)).length;
     return out;
   },
-  async summary() {
+  async summary(kind) {
     await delay(240);
-    const all = articles.items;
+    const all = articles.items.filter(ofKind(kind));
     const by = (st) => all.filter((a) => inStage(a, st)).length;
     // Published per month, last six months (Europe/London calendar months).
     const end = new Date(MOCK_NOW);
@@ -92,8 +99,8 @@ const mock = {
       approved: by('APPROVED'),
       scheduled: by('SCHEDULED'),
       archived: by('ARCHIVED'),
-      featured: all.filter((a) => a.featured).length,
-      failures: failures.length,
+      featured: articles.items.filter((a) => a.featured).length, // the homepage slots are shared
+      failures: failures.filter((f) => all.some((a) => a.id === f.articleId)).length,
       categories: categories.length,
       activeCategories: categories.filter((c) => c.status === 'ACTIVE').length,
       cadence,
@@ -103,7 +110,7 @@ const mock = {
     await delay(240);
     return enrich(clone(await getRaw(id)));
   },
-  authors: async () => [...new Set(articles.items.map((a) => a.author))].sort(),
+  authors: async (kind) => [...new Set(articles.items.filter(ofKind(kind)).map((a) => a.author))].sort(),
 
   /**
    * Create or update an article. Editing a published article makes a draft revision
@@ -114,12 +121,12 @@ const mock = {
     await delay(400);
     if (!input.title?.trim()) throw fail('VALIDATION_FAILED', 'Enter a headline.');
     const slug = input.slug?.trim() || slugify(input.title);
-    if (articles.items.some((a) => a.slug === slug && a.id !== input.id)) throw fail('SLUG_TAKEN', `Another article already uses /news/${slug}.`, 409);
+    if (articles.items.some((a) => a.slug === slug && a.id !== input.id)) throw fail('SLUG_TAKEN', `Another article already uses the address ${slug}.`, 409);
     const fields = {
       title: input.title.trim(),
       slug,
       type: input.type,
-      categoryId: input.categoryId,
+      categoryId: input.type === 'NEWS' ? null : input.categoryId,
       tagIds: input.tagIds ?? [],
       excerpt: input.excerpt ?? '',
       body: input.body ?? '',
@@ -194,7 +201,10 @@ const mock = {
     if (!['APPROVED', 'SCHEDULED'].includes(stage)) throw fail('NOT_APPROVED', 'Approve the article before publishing.');
     const i = failures.findIndex((f) => f.articleId === id);
     if (i !== -1) failures.splice(i, 1);
-    return enrich(await articles.update(id, { status: 'PUBLISHED', revisionStatus: null, liveVersion: a.version, publishedAt: now(), scheduledAt: null, history: [historyEntry(a, 'Published to storefront'), ...a.history] }));
+    // News goes to subscribers by email, once: a later revision is not sent again.
+    const emailedTo = isNews(a) && !a.liveVersion ? (await newsletterService.summary()).subscribed : (a.emailedTo ?? null);
+    const note = isNews(a) && !a.liveVersion ? `Published to storefront and emailed to ${emailedTo} subscribers` : 'Published to storefront';
+    return enrich(await articles.update(id, { status: 'PUBLISHED', revisionStatus: null, liveVersion: a.version, publishedAt: now(), scheduledAt: null, emailedTo, history: [historyEntry(a, note), ...a.history] }));
   },
   retryPublication: (id) => mock.publish(id),
   async moveToDraft(id) {
@@ -216,13 +226,14 @@ const mock = {
     await delay(200);
     return articles.items.filter((a) => a.featured).map((a) => enrich(clone(a)));
   },
-  async failures() {
+  async failures(kind) {
     await delay(200);
-    return failures.map((f) => ({ ...f, article: enrich(clone(articles.items.find((a) => a.id === f.articleId))) }));
+    return failures.map((f) => ({ ...f, article: enrich(clone(articles.items.find((a) => a.id === f.articleId))) })).filter((f) => ofKind(kind)(f.article));
   },
-  async calendar() {
+  async calendar(kind) {
     await delay(200);
     return articles.items
+      .filter(ofKind(kind))
       .filter((a) => inStage(a, 'SCHEDULED'))
       .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt))
       .map((a) => enrich(clone(a)));
@@ -230,7 +241,7 @@ const mock = {
   async products(q = '') {
     await delay(160);
     const term = q.toLowerCase();
-    return commerceProducts.filter((p) => !term || `${p.sku} ${p.name}`.toLowerCase().includes(term)).slice(0, 8).map(({ id, sku, name }) => ({ id, sku, name }));
+    return commerceProducts.filter((p) => !term || `${p.sku} ${p.name}`.toLowerCase().includes(term)).slice(0, 8).map(({ id, sku, name, imageUrl }) => ({ id, sku, name, imageUrl }));
   },
 
   // ------------------------------------------------------------------- categories and tags
@@ -260,7 +271,7 @@ const mock = {
       topLevel: categories.filter((c) => !c.parentId).length,
       nested: categories.filter((c) => c.parentId).length,
       categorised: articles.items.filter((a) => a.categoryId).length,
-      uncategorised: articles.items.filter((a) => !a.categoryId).length,
+      uncategorised: articles.items.filter((a) => !a.categoryId && !isNews(a)).length,
       tags: tags.length,
       empty: categories.filter((c) => articleCount(c.id) === 0).length,
       duplicates: mock.duplicateTags(used).length,

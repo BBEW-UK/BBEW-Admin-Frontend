@@ -11,8 +11,8 @@ import { RecordLoader } from '@/components/screens/RecordScreen';
 import { Button } from '@/components/ui/Button';
 import { SelectField, TextField } from '@/components/ui/Field';
 import { Panel, TotalsList } from '@/components/ui/Panel';
-import { Skeleton } from '@/components/ui/States';
-import { errorMessage } from '@/lib/api/errors';
+import { ErrorState, Skeleton } from '@/components/ui/States';
+import { ApiNotAvailableError, errorMessage } from '@/lib/api/errors';
 import { formatMoney } from '@/lib/format';
 import { useResource } from '@/lib/hooks/useResource';
 import { invoicesService } from '@/lib/services/invoices';
@@ -43,6 +43,16 @@ function Editor({ invoice }) {
   const linesKey = JSON.stringify(lines);
   const totals = useResource(() => (lines.length ? invoicesService.quote({ lines: JSON.parse(linesKey), deliveryExVat: delivery }) : Promise.resolve(null)), [linesKey, delivery]);
   const lineTotals = Object.fromEntries((totals.data?.lines ?? []).map((l) => [l.productId, l.lineTotalExVat]));
+
+  // Live mode: the API issues invoices itself when an order is paid.
+  if (parties.error instanceof ApiNotAvailableError) {
+    return (
+      <>
+        <PageHeader back={{ href: '/invoices', label: 'Back to invoices' }} title="Create draft invoice" description="Invoices are issued automatically when an order is paid." />
+        <ErrorState error={parties.error} />
+      </>
+    );
+  }
 
   if (invoice && invoice.status !== 'DRAFT') {
     return <p className="text-caption text-muted">Issued invoices cannot be edited. Raise a credit note instead.</p>;
@@ -89,10 +99,10 @@ function Editor({ invoice }) {
           </>
         }
       />
-      <div className="grid items-start gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
         <div className="flex flex-col gap-4 lg:col-span-2">
           <Panel title="Customer and terms">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {parties.data ? (
                 <SelectField
                   label="Bill to"

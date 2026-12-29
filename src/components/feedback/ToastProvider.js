@@ -204,14 +204,14 @@ function ToastItem({ toast, onTimeout, onUndo, onClose }) {
           <Icon aria-hidden className={cn('size-5 shrink-0', iconClass)} />
         )}
         <div className="min-w-0 flex-1">
-          <p className="truncate text-body font-medium text-fg">{toast.title}</p>
+          <p className="truncate text-body font-semibold text-fg">{toast.title}</p>
           {toast.description && <p className="text-meta text-muted">{toast.description}</p>}
         </div>
         {isUndo && (
           <button
             type="button"
             onClick={onUndo}
-            className="h-9 rounded-md px-3 text-body font-medium text-primary-ink hover:bg-primary-soft transition-[transform,background-color] duration-100 ease-out active:scale-[0.96]"
+            className="h-9 rounded-md px-3 text-body font-semibold text-primary-ink hover:bg-primary-soft transition-[transform,background-color] duration-100 ease-out active:scale-[0.96]"
           >
             Undo
           </button>

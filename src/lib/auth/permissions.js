@@ -29,6 +29,12 @@ export const PERMISSIONS = Object.freeze({
   ORDERS_EDIT: 'orders:EDIT',
   ORDERS_EXPORT: 'orders:EXPORT',
   ORDERS_SETTINGS_EDIT: 'orders_settings:EDIT',
+  PAYMENTS_VIEW: 'payments:VIEW',
+  PAYMENTS_EDIT: 'payments:EDIT',
+  REFUNDS_CREATE: 'refunds:CREATE',
+  INVOICES_VIEW: 'invoices:VIEW',
+  INVOICES_EDIT: 'invoices:EDIT',
+  INVOICES_EXPORT: 'invoices:EXPORT',
   QUOTES_VIEW: 'quotes:VIEW',
   QUOTES_EDIT: 'quotes:EDIT',
   CARTS_VIEW: 'carts:VIEW',
@@ -43,7 +49,16 @@ export const PERMISSIONS = Object.freeze({
   PROMOTIONS_EDIT: 'promotions:EDIT',
   PRICING_COSTS_VIEW: 'pricing_costs:VIEW',
   PRICING_COSTS_EDIT: 'pricing_costs:EDIT',
+  APPROVALS_VIEW: 'approvals:VIEW',
+  APPROVALS_APPROVE: 'approvals:APPROVE',
 });
+
+/**
+ * What only the main admin (Owner) may hand out: Roles & permissions, the approval queue
+ * and Staff. A sub-admin who manages roles does not see these and cannot change them.
+ */
+export const OWNER_ONLY_RESOURCES = ['roles', 'approvals', 'staff'];
+export const isOwnerOnly = (permissionKey) => OWNER_ONLY_RESOURCES.includes(permissionKey.split(':')[0]);
 
 /**
  * Whether the access record grants a permission. Owners hold every permission, including

@@ -11,7 +11,7 @@ export default function NotFound() {
         <span className="grid size-14 place-items-center rounded-full bg-surface-2 text-muted">
           <Compass aria-hidden className="size-7" />
         </span>
-        <h1 className="text-title font-medium text-fg">Page not found</h1>
+        <h1 className="text-title text-fg">Page not found</h1>
         <p className="text-caption text-muted">That address does not match any admin screen.</p>
         <Button href="/dashboard">Go to dashboard</Button>
       </div>

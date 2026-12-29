@@ -51,15 +51,17 @@ function refreshOnce() {
  *   signal?: AbortSignal,
  *   retry?: boolean,
  *   withMeta?: boolean,
+ *   headers?: Record<string, string>,
  * }} [options]
  *   retry: allow one automatic refresh/CSRF recovery (default true).
  *   withMeta: resolve to { data, meta, status } instead of data (status tells 200 from 201).
+ *   headers: extra request headers, e.g. Idempotency-Key on refunds.
  */
 export async function apiRequest(path, options = {}) {
-  const { method = 'GET', body, signal, retry = true, withMeta = false } = options;
+  const { method = 'GET', body, signal, retry = true, withMeta = false, headers: extraHeaders } = options;
   // FormData (file uploads) goes as multipart: the browser sets the boundary header.
   const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
-  const headers = { Accept: 'application/json' };
+  const headers = { Accept: 'application/json', ...extraHeaders };
   if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
   if (UNSAFE.has(method) && csrfToken) headers['X-CSRF-Token'] = csrfToken;
 

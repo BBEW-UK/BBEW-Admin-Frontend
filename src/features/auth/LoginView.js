@@ -64,7 +64,7 @@ export function LoginView() {
   return (
     <motion.div animate={shake} className="flex flex-col gap-6">
       <div>
-        <h1 className="font-display text-title font-medium tracking-tight text-fg">Sign in</h1>
+        <h1 className="font-display text-title tracking-tight text-fg">Sign in</h1>
         <p className="mt-1 text-caption text-muted">Use your BBEW staff account.</p>
       </div>
 
@@ -109,7 +109,7 @@ export function LoginView() {
           error={fields.password}
         />
         <div className="flex justify-end">
-          <Link href="/forgot-password" className="text-body font-medium text-primary-ink hover:underline">
+          <Link href="/forgot-password" className="text-body font-semibold text-link hover:underline">
             Forgot password?
           </Link>
         </div>

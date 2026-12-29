@@ -7,12 +7,14 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { cn } from '@/lib/cn';
+import { useScrollLock } from '@/lib/hooks/useScrollLock';
 import { duration, spring } from '@/lib/motion';
 
 import { MenuMorphIcon } from '../ui/MorphIcon';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { Brand } from './Brand';
 import { NAV_ITEMS, isActive, useNavCan } from './nav';
+import { NotificationBell } from './NotificationBell';
 import { NavList } from './Sidebar';
 import { UserMenu } from './UserMenu';
 
@@ -35,7 +37,7 @@ export function MobileChrome({ onOpenSearch }) {
   return (
     <>
       <header
-        className="sticky top-0 z-50 flex items-center gap-2 border-b border-border bg-surface px-2 lg:hidden"
+        className="sticky top-0 z-50 flex items-center gap-1 border-b border-border bg-surface px-2 lg:hidden"
         style={{ height: 'var(--topbar-h)', paddingTop: 'env(safe-area-inset-top)' }}
       >
         <button
@@ -48,14 +50,16 @@ export function MobileChrome({ onOpenSearch }) {
         >
           <MenuMorphIcon open={drawerOpen} />
         </button>
-        {/* The wordmark text only fits beside four buttons from about 380px. */}
-        <span className="min-[380px]:hidden">
-          <Brand compact />
-        </span>
-        <span className="hidden min-w-0 min-[380px]:block">
-          <Brand />
-        </span>
-        <span className="ml-auto flex items-center gap-1">
+        {/* The lettering only fits beside five buttons from about 390px. */}
+        <Link href="/dashboard" aria-label="BBEW Administration, dashboard" className="flex h-11 shrink-0 items-center">
+          <span className="min-[390px]:hidden">
+            <Brand compact />
+          </span>
+          <span className="hidden min-[390px]:block">
+            <Brand caption={false} />
+          </span>
+        </Link>
+        <span className="ml-auto flex items-center min-[430px]:gap-1">
           <button
             type="button"
             onClick={onOpenSearch}
@@ -65,6 +69,7 @@ export function MobileChrome({ onOpenSearch }) {
             <Search aria-hidden className="size-5" />
           </button>
           <ThemeToggle />
+          <NotificationBell />
           <UserMenu compact />
         </span>
       </header>
@@ -77,15 +82,13 @@ export function MobileChrome({ onOpenSearch }) {
 
 function Drawer({ open, onClose }) {
   const reduceMotion = useReducedMotion();
+  useScrollLock(open);
 
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => e.key === 'Escape' && onClose();
-    const { overflow } = document.body.style;
-    document.body.style.overflow = 'hidden';
     document.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = overflow;
       document.removeEventListener('keydown', onKey);
     };
   }, [open, onClose]);
@@ -185,7 +188,7 @@ function BottomItem({ href, label, icon: Icon, active, onClick }) {
           <Icon aria-hidden className={cn('size-5', active ? 'text-primary-fg' : 'text-muted')} strokeWidth={active ? 2.2 : 1.85} />
         </motion.span>
       </span>
-      <span className={cn('text-meta font-medium', active ? 'text-fg' : 'text-muted')}>{label}</span>
+      <span className={cn('text-meta font-semibold', active ? 'text-fg' : 'text-muted')}>{label}</span>
     </>
   );
   const className = 'flex h-full w-full flex-col items-center justify-center gap-0.5 active:opacity-70';

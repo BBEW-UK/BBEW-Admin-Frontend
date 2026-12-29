@@ -7,7 +7,9 @@
  * Shapes are PROVISIONAL (BBEW_BACKEND_CONTEXT.md §5.7–5.12): independent status fields,
  * money as decimal strings, VAT kept separate. Deterministic (seeded, fixed dates).
  */
-import { customers as accounts, products as catalogueProducts, staff } from './data';
+import { catalogueSeed, productSamples } from './catalogue';
+import { collectionStores } from './collectionStores';
+import { customers as accounts, staff } from './data';
 import { addMoney, createSeed, fromPennies, mockId, mulMoney, pennies, ref, sumMoney, vatOf } from './seed';
 
 const s = createSeed(20261219);
@@ -28,13 +30,20 @@ function addressFor(n) {
 }
 const phoneFor = () => `07${s.int(100, 999)} ${s.int(100000, 999999)}`;
 
+/** Account numbers for every sample account (the accounts API has none; open question 29). */
+export const accountCodes = new Map(
+  ['TRADE', 'RETAIL'].flatMap((type) =>
+    accounts.filter((a) => a.accountType === type).map((a, i) => [a.id, type === 'TRADE' ? `TRD-${4011 + i * 4}` : `CUS-${8810 + i * 3}`]),
+  ),
+);
+
 const tradeParties = accounts
   .filter((a) => a.accountType === 'TRADE')
   .map((a, i) => {
     const contact = a.members[0];
     return {
       id: a.id,
-      code: `TRD-${4011 + i * 4}`,
+      code: accountCodes.get(a.id),
       type: 'TRADE',
       name: `${contact.firstName} ${contact.lastName}`,
       company: a.company?.legalName ?? a.name,
@@ -53,7 +62,7 @@ const regularParties = accounts
     const contact = a.members[0];
     return {
       id: a.id,
-      code: `CUS-${8810 + i * 3}`,
+      code: accountCodes.get(a.id),
       type: 'REGULAR',
       name: `${contact.firstName} ${contact.lastName}`,
       company: null,
@@ -105,17 +114,28 @@ const chooseParty = (weights = [['TRADE', 45], ['REGULAR', 44], ['GUEST', 11]]) 
 
 // ----------------------------------------------------------------------------- Products
 
-/** Products with list and trade prices (provisional until the pricing module is wired). */
-export const commerceProducts = catalogueProducts.map((p, i) => ({
+/**
+ * The sample catalogue's products (without drafts) with list and trade prices, so an
+ * order line, its product page, its stock and its category are all the same product.
+ */
+const seedCatalogue = catalogueSeed();
+const rootCategory = (categoryId) => {
+  let category = seedCatalogue.categories.find((c) => c.id === categoryId);
+  while (category?.parentId) category = seedCatalogue.categories.find((c) => c.id === category.parentId);
+  return category;
+};
+
+export const commerceProducts = seedCatalogue.products.filter((p) => p.status !== 'DRAFT').map((p, i) => ({
   id: p.id,
   sku: p.sku,
   name: p.name,
-  brand: p.brand,
-  category: p.category,
+  imageUrl: p.images[0]?.url ?? null,
+  brand: seedCatalogue.brands.find((b) => b.id === p.brandId)?.name ?? null,
+  category: rootCategory(p.primaryCategoryId)?.name ?? null,
   unit: p.sellingUnit,
-  priceExVat: p.priceExVat,
-  tradePriceExVat: fromPennies(Math.round(pennies(p.priceExVat) * 0.9)),
-  stock: p.stockOnHand,
+  priceExVat: fromPennies(Math.round(pennies(productSamples[p.sku].priceIncVat) / 1.2)),
+  tradePriceExVat: fromPennies(Math.round((pennies(productSamples[p.sku].priceIncVat) / 1.2) * 0.88)),
+  stock: productSamples[p.sku].available,
   bin: `${'ABCDE'[i % 5]}-${String((i * 3) % 24 + 1).padStart(2, '0')}`,
 }));
 
@@ -130,6 +150,7 @@ function makeLines(party, count, { maxQty = 24 } = {}) {
       productId: p.id,
       sku: p.sku,
       name: p.name,
+      imageUrl: p.imageUrl,
       brand: p.brand,
       unit: p.unit,
       quantity,
@@ -152,7 +173,7 @@ function totalsFor(lines, deliveryExVat = '0.00') {
 
 // ------------------------------------------------------------------------------- Staff
 
-export const staffNames = staff.map((m) => `${m.firstName} ${m.lastName}`);
+export const staffNames = staff.map(({ user }) => `${user.firstName} ${user.lastName}`);
 const staffName = () => s.pick(staffNames);
 
 // ------------------------------------------------------------------------------ Orders
@@ -192,9 +213,18 @@ function paymentStatusFor(stage, method) {
   if (stage === 'CANCELLED') return s.weighted([['REFUNDED', 3], ['FAILED', 1], ['VOIDED', 1]]);
   if (stage === 'RETURNED') return s.weighted([['REFUNDED', 2], ['PARTIALLY_REFUNDED', 2]]);
   if (method === 'TRADE_INVOICE') return stage === 'COMPLETED' ? s.weighted([['PAID', 3], ['INVOICED', 2], ['OVERDUE', 1]]) : 'INVOICED';
-  if (stage === 'PLACED') return s.weighted([['PENDING', 4], ['FAILED', 1]]);
+  if (stage === 'PLACED') return s.weighted([['PAID', 3], ['PENDING', 1.5], ['FAILED', 0.5]]);
   return 'PAID';
 }
+
+/**
+ * The API keeps an order's payment status and refund status apart (docs/api/orders.md).
+ * INVOICED and OVERDUE are mock-only: Trade orders on terms, which the API does not have.
+ */
+const PAYMENT_STATUS_OF = { PENDING: 'AWAITING_PAYMENT', FAILED: 'AWAITING_PAYMENT', VOIDED: 'CANCELLED', REFUNDED: 'PAID', PARTIALLY_REFUNDED: 'PAID' };
+const refundStatusOf = (state) => (['REFUNDED', 'PARTIALLY_REFUNDED'].includes(state) ? state : 'NONE');
+/** What happened to each order's payment (by order id), used to build its invoice and payment. */
+const paymentStates = new Map();
 
 const ORDER_COUNT = 72;
 export const orders = Array.from({ length: ORDER_COUNT }, (_, i) => {
@@ -207,11 +237,15 @@ export const orders = Array.from({ length: ORDER_COUNT }, (_, i) => {
   const deliveryExVat = method === 'COLLECTION' ? '0.00' : price;
   const totals = totalsFor(lines, deliveryExVat);
   const paymentMethod = s.weighted(PAYMENT_METHODS[party.type]);
-  const paymentStatus = paymentStatusFor(stage, paymentMethod);
+  const paymentState = paymentStatusFor(stage, paymentMethod);
+  const refundStatus = refundStatusOf(paymentState);
+  // Cancelled before it was paid: the payment is cancelled too, even after a failed attempt.
+  const paymentStatus = stage === 'CANCELLED' && refundStatus === 'NONE' ? 'CANCELLED' : (PAYMENT_STATUS_OF[paymentState] ?? paymentState);
+  paymentStates.set(mockId('0103', i + 1), paymentState);
   const placedHoursAgo = Math.round((i / ORDER_COUNT) * 60 * 24) + s.int(0, 10);
   const placedAt = s.isoAgo(placedHoursAgo);
   const fromQuotation = party.type === 'TRADE' && s.chance(0.25);
-  const amountPaid = ['PAID', 'REFUNDED', 'PARTIALLY_REFUNDED'].includes(paymentStatus) ? totals.totalIncVat : '0.00';
+  const amountPaid = paymentStatus === 'PAID' ? totals.totalIncVat : '0.00';
   const fulfilmentStatus = fulfilmentStatusFor(stage, method);
   const released = ['DISPATCHED', 'COMPLETED', 'RETURNED'].includes(stage);
   const shipped = released && method === 'DELIVERY';
@@ -237,6 +271,7 @@ export const orders = Array.from({ length: ORDER_COUNT }, (_, i) => {
     status,
     fulfilmentStatus,
     paymentStatus,
+    refundStatus,
     paymentMethod,
     returned: stage === 'RETURNED',
     deliveryMethod: method,
@@ -250,15 +285,26 @@ export const orders = Array.from({ length: ORDER_COUNT }, (_, i) => {
     },
     poReference: party.type === 'TRADE' && s.chance(0.6) ? `PO-${s.int(10000, 99999)}` : null,
     lines,
-    items: lines.map((l) => ({ sku: l.sku, name: l.name, sellingUnit: l.unit, quantity: l.quantity, unitPriceExVat: l.unitPriceExVat, lineTotalExVat: l.lineTotalExVat })),
+    items: lines.map((l) => ({ sku: l.sku, name: l.name, imageUrl: l.imageUrl, sellingUnit: l.unit, quantity: l.quantity, unitPriceExVat: l.unitPriceExVat, lineTotalExVat: l.lineTotalExVat })),
     ...totals,
     amountPaid,
     outstanding: fromPennies(pennies(totals.totalIncVat) - pennies(amountPaid)),
-    invoiceNumber: stage === 'CANCELLED' && paymentStatus !== 'REFUNDED' ? null : ref('INV', 842 - i),
+    invoiceNumber: paymentStatus === 'CANCELLED' || paymentStatus === 'AWAITING_PAYMENT' ? null : ref('INV', 842 - i),
     timeline,
     notes: s.chance(0.35) ? [{ id: mockId('0104', i), author: staffName(), at: s.isoAgo(placedHoursAgo - 0.2), text: s.pick(['Priority Trade dispatch; customer requested afternoon site delivery.', 'Customer called to confirm delivery address.', 'Hold until bank transfer clears.', 'Leave with site manager if no answer.']) }] : [],
   };
 });
+
+// Click & Collect orders name the store they are collected from.
+orders
+  .filter((o) => o.deliveryMethod === 'COLLECTION')
+  .forEach((o, i) => {
+    const { id, name, addressLine1, townCity, postcode } = collectionStores[i % collectionStores.length];
+    o.delivery.collectionPoint = { id, name, addressLine1, townCity, postcode };
+  });
+
+// Orders staff placed for a customer say so in their history.
+for (const o of orders.filter((x) => x.channel === 'MANUAL')) o.timeline[0] = { ...o.timeline[0], label: 'Order placed by staff', by: staffNames[0] };
 
 export const orderByNumber = (n) => orders.find((o) => o.orderNumber === n);
 
@@ -270,11 +316,10 @@ export const invoices = orders
     const dueDays = o.paymentMethod === 'TRADE_INVOICE' ? 30 : 0;
     const issuedAt = o.placedAt;
     const status =
-      o.paymentStatus === 'PAID' ? 'PAID'
-        : o.paymentStatus === 'OVERDUE' ? 'OVERDUE'
-          : o.paymentStatus === 'INVOICED' ? s.weighted([['ISSUED', 4], ['PARTIALLY_PAID', 1]])
-            : ['REFUNDED', 'PARTIALLY_REFUNDED'].includes(o.paymentStatus) ? 'CREDITED'
-              : o.paymentStatus === 'FAILED' ? 'UNPAID' : 'ISSUED';
+      o.refundStatus !== 'NONE' ? 'CREDITED'
+        : o.paymentStatus === 'PAID' ? 'PAID'
+          : o.paymentStatus === 'OVERDUE' ? 'OVERDUE'
+            : s.weighted([['ISSUED', 4], ['UNPAID', 1], ['PARTIALLY_PAID', 1]]);
     const paid = status === 'PAID' ? o.totalIncVat : status === 'PARTIALLY_PAID' ? fromPennies(Math.round(pennies(o.totalIncVat) * 0.4)) : '0.00';
     return {
       id: mockId('0105', i + 1),
@@ -327,10 +372,11 @@ for (let i = 0; i < 4; i += 1) {
 
 // ----------------------------------------------------------------------------- Payments
 
+/** Attempt statuses follow the API; a refund shows in `refundedAmount`, not in the status. */
 export const payments = orders
   .filter((o) => o.paymentMethod !== 'TRADE_INVOICE' || o.paymentStatus === 'PAID')
   .map((o, i) => {
-    const status = { PAID: 'SUCCEEDED', PENDING: 'PENDING', FAILED: 'FAILED', REFUNDED: 'REFUNDED', PARTIALLY_REFUNDED: 'PARTIALLY_REFUNDED', VOIDED: 'CANCELLED' }[o.paymentStatus] ?? 'SUCCEEDED';
+    const status = { PENDING: 'PENDING', FAILED: 'FAILED', VOIDED: 'CANCELLED' }[paymentStates.get(o.id)] ?? 'SUCCEEDED';
     const provider = o.paymentMethod === 'PAYPAL' ? 'PayPal' : o.paymentMethod === 'BANK_TRANSFER' || o.paymentMethod === 'TRADE_INVOICE' ? 'Bank transfer' : 'Stripe';
     return {
       id: mockId('0106', i + 1),
@@ -343,7 +389,7 @@ export const payments = orders
       method: o.paymentMethod,
       cardLast4: provider === 'Stripe' ? String(s.int(1000, 9999)) : null,
       amount: o.totalIncVat,
-      refundedAmount: status === 'REFUNDED' ? o.totalIncVat : status === 'PARTIALLY_REFUNDED' ? fromPennies(Math.round(pennies(o.totalIncVat) * 0.3)) : '0.00',
+      refundedAmount: o.refundStatus === 'REFUNDED' ? o.totalIncVat : o.refundStatus === 'PARTIALLY_REFUNDED' ? fromPennies(Math.round(pennies(o.totalIncVat) * 0.3)) : '0.00',
       status,
       verification: status === 'SUCCEEDED' ? s.weighted([['VERIFIED', 9], ['NEEDS_REVIEW', 1]]) : status === 'FAILED' ? 'NEEDS_REVIEW' : status === 'PENDING' ? 'UNVERIFIED' : 'VERIFIED',
       failureReason: status === 'FAILED' ? s.pick(['Card declined (insufficient funds)', '3D Secure authentication failed', 'Card expired']) : null,
@@ -351,6 +397,15 @@ export const payments = orders
       lastSyncedAt: o.placedAt,
     };
   });
+
+// Money taken that does not pay an order: held until staff refund it whole.
+[
+  ['DUPLICATE', 'Second payment for an order that was already paid.'],
+  ['AMOUNT_MISMATCH', 'The provider took a different amount from the order total.'],
+].forEach(([status, failureReason], i) => {
+  const original = payments.filter((p) => p.provider === 'Stripe' && p.status === 'SUCCEEDED' && p.refundedAmount === '0.00')[i + 1];
+  payments.splice(i * 3 + 2, 0, { ...original, id: mockId('0106', 900 + i), reference: `${original.reference}H`, status, verification: 'NEEDS_REVIEW', failureReason });
+});
 
 // --------------------------------------------------------------------------- Quotations
 
@@ -484,12 +539,19 @@ export const returns = deliveredOrders.slice(0, 22).map((o, i) => {
   };
 });
 
-const REFUND_STATUS_WEIGHTS = [['PENDING', 6], ['APPROVED', 4], ['PROCESSING', 3], ['COMPLETED', 8], ['REJECTED', 2], ['FAILED', 1]];
+/**
+ * Refund statuses follow the API: PENDING, SUCCEEDED, FAILED. `approval` (AWAITING,
+ * APPROVED, PROCESSING) and the REJECTED status are mock-only: the designs' finance
+ * sign-off (120–124, 166), which the API does not have.
+ */
+const REFUND_STATUS_OF = { PENDING: 'PENDING', APPROVED: 'PENDING', PROCESSING: 'PENDING', COMPLETED: 'SUCCEEDED', REJECTED: 'REJECTED', FAILED: 'FAILED' };
+const REFUND_APPROVAL_OF = { PENDING: 'AWAITING', APPROVED: 'APPROVED', PROCESSING: 'PROCESSING' };
+const REFUND_STAGE_WEIGHTS = [['PENDING', 6], ['APPROVED', 4], ['PROCESSING', 3], ['COMPLETED', 8], ['REJECTED', 2], ['FAILED', 1]];
 
 export const refunds = Array.from({ length: 26 }, (_, i) => {
   const rma = returns[i % returns.length];
-  const order = i < returns.length ? orderByNumber(rma.orderNumber) : s.pick(orders.filter((o) => o.paymentStatus === 'PAID'));
-  const status = s.weighted(REFUND_STATUS_WEIGHTS);
+  const order = i < returns.length ? orderByNumber(rma.orderNumber) : s.pick(orders.filter((o) => o.paymentStatus === 'PAID' && o.refundStatus === 'NONE'));
+  const stage = s.weighted(REFUND_STAGE_WEIGHTS);
   const type = s.chance(0.55) ? 'PARTIAL' : 'FULL';
   const amount = type === 'FULL' ? order.totalIncVat : fromPennies(Math.round(pennies(order.totalIncVat) * s.pick([0.2, 0.35, 0.5])));
   const requestedHours = s.int(2, 400);
@@ -501,7 +563,8 @@ export const refunds = Array.from({ length: 26 }, (_, i) => {
     invoiceNumber: order.invoiceNumber,
     returnNumber: i < returns.length ? rma.number : null,
     customer: order.customer,
-    status,
+    status: REFUND_STATUS_OF[stage],
+    approval: REFUND_APPROVAL_OF[stage] ?? null,
     type,
     amount,
     orderTotal: order.totalIncVat,
@@ -509,13 +572,13 @@ export const refunds = Array.from({ length: 26 }, (_, i) => {
     method: order.paymentMethod === 'TRADE_INVOICE' ? 'ACCOUNT_CREDIT' : s.weighted([['ORIGINAL_PAYMENT', 8], ['BANK_TRANSFER', 2]]),
     requestedAt: s.isoAgo(requestedHours),
     requestedBy: staffName(),
-    approvedBy: ['APPROVED', 'PROCESSING', 'COMPLETED'].includes(status) ? staffName() : null,
-    approvedAt: ['APPROVED', 'PROCESSING', 'COMPLETED'].includes(status) ? s.isoAgo(requestedHours - 3) : null,
-    completedAt: status === 'COMPLETED' ? s.isoAgo(requestedHours - 30) : null,
-    providerReference: ['PROCESSING', 'COMPLETED', 'FAILED'].includes(status) ? `re_3Q${(0x9f00 + i * 977).toString(36).toUpperCase()}` : null,
-    creditNoteNumber: status === 'COMPLETED' ? ref('CN', 42 - i) : null,
-    rejectionReason: status === 'REJECTED' ? 'Return window of 30 days has passed.' : null,
-    failureReason: status === 'FAILED' ? 'Card account closed; refund by bank transfer instead.' : null,
+    approvedBy: ['APPROVED', 'PROCESSING', 'COMPLETED'].includes(stage) ? staffName() : null,
+    approvedAt: ['APPROVED', 'PROCESSING', 'COMPLETED'].includes(stage) ? s.isoAgo(requestedHours - 3) : null,
+    completedAt: stage === 'COMPLETED' ? s.isoAgo(requestedHours - 30) : null,
+    providerReference: ['PROCESSING', 'COMPLETED', 'FAILED'].includes(stage) ? `re_3Q${(0x9f00 + i * 977).toString(36).toUpperCase()}` : null,
+    creditNoteNumber: stage === 'COMPLETED' ? ref('CN', 42 - i) : null,
+    rejectionReason: stage === 'REJECTED' ? 'Return window of 30 days has passed.' : null,
+    failureReason: stage === 'FAILED' ? 'Card account closed; refund by bank transfer instead.' : null,
   };
 });
 

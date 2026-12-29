@@ -42,14 +42,13 @@ const TABS = [
 const inFulfilment = (o) => o.status === 'CONFIRMED' || o.status === 'COMPLETED';
 
 const CARDS = [
-  { id: 'awaiting', label: 'Awaiting fulfilment', tone: 'accent', value: (d) => d.awaiting, caption: () => 'Confirmed, not started', href: '/orders/delivery?tab=AWAITING' },
+  { id: 'awaiting', label: 'Awaiting fulfilment', value: (d) => d.awaiting, caption: () => 'Confirmed, not started', href: '/orders/delivery?tab=AWAITING' },
   { id: 'processing', label: 'Processing', value: (d) => d.processing, caption: () => 'Picking and packing', href: '/orders/delivery?tab=PROCESSING' },
   { id: 'delayed', label: 'Delayed', value: (d) => d.delayed, caption: () => 'Customer emailed about the delay', href: '/orders/delivery?tab=DELAYED' },
   { id: 'dispatched', label: 'Dispatched', value: (d) => d.dispatched, caption: () => 'With UK carriers', href: '/orders/delivery?tab=DISPATCHED' },
   { id: 'ready', label: 'Ready for collection', value: (d) => d.readyForCollection, caption: () => 'Waiting at the trade counter', href: '/orders/delivery?tab=DISPATCHED' },
   { id: 'delivered', label: 'Delivered or collected', value: (d) => d.delivered, caption: () => 'Completed orders', href: '/orders/delivery?tab=DELIVERED' },
   { id: 'missing', label: 'Tracking missing', value: (d) => d.trackingMissing, caption: () => 'Dispatched without tracking' },
-  { id: 'onTime', label: 'UK on-time rate', tone: 'signature', value: (d) => d.onTimePercent, format: (v) => `${v}%`, caption: () => 'Sample figure' },
 ];
 
 const columns = [
@@ -195,7 +194,7 @@ export function DeliveryView() {
               <StatusBadge status={open.fulfilmentStatus} />
             </div>
             <div>
-              <h3 className="mb-2 text-body font-medium text-fg">Fulfilment history</h3>
+              <h3 className="mb-2 text-h5 text-fg">Fulfilment history</h3>
               {loading ? <Skeleton className="h-32" /> : <Timeline label="Fulfilment history" items={fulfilmentEvents(open)} />}
             </div>
             <DefinitionList
@@ -229,7 +228,7 @@ export function DeliveryView() {
 }
 
 /** Fulfilment steps from the order history, newest first. */
-function fulfilmentEvents(o) {
+export function fulfilmentEvents(o) {
   const events = o.timeline.filter((t) => t.label.startsWith('Fulfilment') || t.label.startsWith('Order'));
   return [...events].reverse().map((t, i) => ({
     label: t.label.startsWith('Fulfilment: ') ? humanize(t.label.slice('Fulfilment: '.length).replace(/ /g, '_')) : t.label,

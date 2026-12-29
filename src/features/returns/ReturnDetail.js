@@ -5,6 +5,7 @@ import { useState } from 'react';
 
 import { ActionDialog, useDialogs } from '@/components/screens/ActionDialog';
 import { RecordColumns, RecordHeader, RecordLoader } from '@/components/screens/RecordScreen';
+import { ProductCell } from '@/components/screens/ProductCell';
 import { StatusBadge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
@@ -83,8 +84,7 @@ function ReturnRecord({ rma: r, reload }) {
             <Panel title="Returned items" flush>
               <DataTable
                 columns={[
-                  { key: 'product', header: 'Product', primary: true, cell: (l) => l.name },
-                  { key: 'sku', header: 'SKU', mobile: 'subtitle', cell: (l) => <span className="font-mono text-meta">{l.sku}</span> },
+                  { key: 'product', header: 'Product', primary: true, cell: (l) => <ProductCell name={l.name} sku={l.sku} src={l.imageUrl} /> },
                   { key: 'qty', header: 'Return qty', align: 'right', cell: (l) => `${formatInteger(l.returnQuantity)} of ${formatInteger(l.quantity)}` },
                   { key: 'unit', header: 'Unit ex VAT', align: 'right', cell: (l) => formatMoney(l.unitPriceExVat) },
                   { key: 'condition', header: 'Condition', mobile: 'end', cell: (l) => (l.condition ? <StatusBadge status={l.condition} /> : <span className="text-subtle">Not inspected</span>) },
@@ -205,7 +205,7 @@ function ApproveDialog({ open, onClose, rma: r, onDone }) {
     >
       <SelectField label="Return method" value={method} onChange={(e) => setMethod(e.target.value)} options={Object.entries(RETURN_METHODS).map(([value, label]) => ({ value, label }))} />
       {method === 'COURIER_COLLECTION' && (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <SelectField label="Carrier" value={carrier} onChange={(e) => setCarrier(e.target.value)} options={CARRIERS.map((c) => ({ value: c, label: c }))} />
           <TextField label="Return waybill (optional)" value={tracking} onChange={(e) => setTracking(e.target.value)} />
         </div>

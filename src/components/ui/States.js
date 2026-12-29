@@ -41,7 +41,7 @@ export function EmptyState({ icon: Icon = Inbox, title, description, action, cla
         <Icon aria-hidden className="size-6" />
       </span>
       <div className="flex flex-col gap-1">
-        <p className="font-medium text-fg">{title}</p>
+        <p className="font-semibold text-fg">{title}</p>
         {description && <p className="max-w-sm text-caption text-muted">{description}</p>}
       </div>
       {action}

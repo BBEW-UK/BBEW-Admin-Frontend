@@ -66,7 +66,7 @@ export function TicketCreate() {
           {error}
         </p>
       )}
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <Panel title="Customer">
           <div className="grid gap-4">
             <SelectField label="Customer type" value={form.customerType} onChange={(e) => set({ customerType: e.target.value, customerId: '', email: '', orderNumber: '', quotationNumber: '' })} options={customerTypeOptions.filter((o) => o.value !== 'ALL')} />
@@ -84,7 +84,7 @@ export function TicketCreate() {
           </div>
         </Panel>
         <Panel title="Category and linked records">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <SelectField
               label="Category"
               value={form.categoryId}

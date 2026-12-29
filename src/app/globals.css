@@ -4,10 +4,10 @@
  * BBEW admin design tokens.
  *
  * Layout follows the Stitch "BBEW Admin Portal Design System" (docs/designs/); colours and
- * fonts follow the client's style guide (docs/BBEW_Website_Style_Guide.pdf): a #191A18
- * sidebar, a #F3F3EF panel canvas with white cards, #FFCE20 yellow (#FFDB54 on hover), a
- * #375FC1 focus ring, and Apple-style status colours. Every colour, radius, shadow and font the UI uses comes from the
- * variables below. See docs/design-system.md.
+ * fonts follow the client's admin review (docs/BBEW_Admin_Review.pdf, ADR 0016): a #191A18
+ * sidebar, an oak #F4F3ED page with white cards and top bar, #FFCE20 yellow for revenue and
+ * primary actions, and #375FC1 blue for links, charts, focus and selected information.
+ * Every colour, radius, shadow and font the UI uses comes from the variables below. See docs/design-system.md.
  *
  * House rules: no gradients. Shadows only through the elevation tokens (shadow-card,
  * shadow-pop, shadow-modal), never raw shadow-* values.
@@ -36,12 +36,17 @@
 [data-theme='light'] {
   color-scheme: light;
 
-  /* Surfaces: the style guide's Panels colour is the canvas, cards are white */
-  --bg: #f3f3ef;
+  /*
+   * Surfaces (admin review): the page is oak; cards, tables, dialogs, menus and the top
+   * bar are white. surface-2/-3 are one and two warm steps darker, for hover and pressed
+   * fills, icon tiles and tracks. Form fields are white with a stronger outline.
+   */
+  --bg: #f4f3ed;
   --surface: #ffffff;
-  --surface-2: #ebece6;
-  --surface-3: #e2e3dc;
-  --border: #e3e4dd;
+  --surface-2: #f1f0ea;
+  --surface-3: #e7e6df;
+  --field: #ffffff;
+  --border: #e5e4dc;
   --border-strong: #c8cac1;
 
   /* Text (style guide: main text, captions) */
@@ -53,10 +58,13 @@
   --primary: #ffce20;
   --primary-press: #ffdb54;
   --primary-fg: #191a18;
-  --primary-soft: #fbf3e4;
-  --primary-ink: #7a5c00;
+  --primary-soft: #fff1cc;
+  --primary-ink: #725400;
   /* Outline of yellow-tinted cards (the Stitch designs' "yellow-border") */
   --primary-border: #e5d37a;
+
+  /* Links and other interactive text (review: focus blue) */
+  --link: #375fc1;
 
   /* Sidebar and mobile drawer (always rendered with data-theme='dark') */
   --sidebar: #191a18;
@@ -68,17 +76,17 @@
   --neutral-btn: #ffffff;
   --neutral-btn-press: #c8cac1;
 
-  /* Status */
-  --success: #147a32;
-  --success-soft: #ecfdf3;
-  --warning: #a35700;
-  --warning-soft: #fff6e6;
-  --danger: #c41e14;
+  /* Status (review: text and pale fill; always shown with a label and a dot) */
+  --success: #10704b;
+  --success-soft: #e4f5eb;
+  --warning: #895000;
+  --warning-soft: #fff1cc;
+  --danger: #a42b2b;
   --danger-fg: #ffffff;
-  --danger-press: #9e170f;
-  --danger-soft: #fff1f0;
-  --info: #0056b3;
-  --info-soft: #eaf3ff;
+  --danger-press: #862020;
+  --danger-soft: #fdebe9;
+  --info: #375fc1;
+  --info-soft: #eaf0ff;
 
   /* Modal backdrop (drawer, dialogs) */
   --overlay: rgb(25 26 24 / 0.45);
@@ -89,7 +97,15 @@
   --elev-modal: 0 24px 64px -12px rgb(25 26 24 / 0.28);
 
   /* Charts: single-series mark colour, validated per theme (docs/design-system.md) */
-  --chart-1: #007aff;
+  --chart-1: #375fc1;
+
+  /* Initials circles (review: customers). The colour only tells rows apart; it has no meaning. */
+  --avatar-1: #ffe8a3;
+  --avatar-2: #dfe6ff;
+  --avatar-3: #e3efd8;
+  --avatar-4: #f9e1d3;
+  --avatar-5: #ebe3fb;
+  --avatar-6: #ece8e0;
 }
 
 /*
@@ -106,21 +122,20 @@
   --radius-2xl: 24px;
 
   /*
-   * Type (weights 400 and 500 only; the style guide's heavier weights are for the
-   * customer site). The font variables come from next/font in app/layout.js: Archivo for
-   * UI text and buttons, Fraunces for headings, Poppins for numbers, Cambria for
-   * printable documents.
+   * Type (admin review). The font variables come from next/font in app/layout.js: Fraunces
+   * Variable (Bold) for page titles, section headings, figures and money; Archivo Variable
+   * at 450 and 650 for everything else; Cambria for printable documents. Weights come with
+   * the type roles in @theme below.
    */
   --font-body: var(--font-archivo), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     Arial, sans-serif;
   --font-display: var(--font-fraunces), Georgia, serif;
-  --font-numeric: var(--font-poppins), var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-document: Cambria, Georgia, "Times New Roman", serif;
   --font-code: ui-monospace, SFMono-Regular, "Cascadia Mono", Menlo, Consolas, monospace;
 
   /* Layout */
   --topbar-h: 56px;
-  --desktop-topbar-h: 72px;
+  --desktop-topbar-h: 80px;
   --bottomnav-h: 64px;
   --sidebar-w: 264px;
   --sidebar-rail-w: 76px;
@@ -145,6 +160,7 @@
   --surface: #1c1d1b;
   --surface-2: #262724;
   --surface-3: #30312e;
+  --field: #121311;
   --border: #2e2f2c;
   --border-strong: #4a4c47;
 
@@ -158,6 +174,8 @@
   --primary-soft: #2d2610;
   --primary-ink: #ffce20;
   --primary-border: #5c4a14;
+
+  --link: #9db4f5;
 
   --sidebar: #191a18;
 
@@ -174,8 +192,8 @@
   --danger-fg: #2b0806;
   --danger-press: #e5554d;
   --danger-soft: #351311;
-  --info: #64a8ff;
-  --info-soft: #0e2340;
+  --info: #9db4f5;
+  --info-soft: #1a2440;
 
   --overlay: rgb(0 0 0 / 0.6);
 
@@ -183,7 +201,15 @@
   --elev-pop: 0 12px 32px -8px rgb(0 0 0 / 0.65), 0 0 0 1px rgb(255 255 255 / 0.04);
   --elev-modal: 0 24px 64px -12px rgb(0 0 0 / 0.75);
 
-  --chart-1: #409cff;
+  --chart-1: #86a3ee;
+
+  /* Initials circles (review: customers). The colour only tells rows apart; it has no meaning. */
+  --avatar-1: #4d3d0a;
+  --avatar-2: #27345f;
+  --avatar-3: #2c4221;
+  --avatar-4: #54311f;
+  --avatar-5: #3e3161;
+  --avatar-6: #403c34;
 }
 
 @theme inline {
@@ -191,6 +217,7 @@
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-surface-3: var(--surface-3);
+  --color-field: var(--field);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --color-fg: var(--fg);
@@ -202,6 +229,7 @@
   --color-primary-soft: var(--primary-soft);
   --color-primary-ink: var(--primary-ink);
   --color-primary-border: var(--primary-border);
+  --color-link: var(--link);
   --color-sidebar: var(--sidebar);
   --color-focus: var(--focus);
   --color-neutral-btn: var(--neutral-btn);
@@ -218,6 +246,12 @@
   --color-info-soft: var(--info-soft);
   --color-overlay: var(--overlay);
   --color-chart-1: var(--chart-1);
+  --color-avatar-1: var(--avatar-1);
+  --color-avatar-2: var(--avatar-2);
+  --color-avatar-3: var(--avatar-3);
+  --color-avatar-4: var(--avatar-4);
+  --color-avatar-5: var(--avatar-5);
+  --color-avatar-6: var(--avatar-6);
 
   --shadow-card: var(--elev-card);
   --shadow-pop: var(--elev-pop);
@@ -231,49 +265,143 @@
   --radius-2xl: var(--radius-2xl);
 
   /*
-   * Type roles from the style guide (docs/BBEW_Website_Style_Guide.pdf), with the admin's
-   * weights (400/500, set with font-normal / font-medium). Fluid sizes scale from the
-   * guide's 390px value to its 1440px value and stop there. Nothing is smaller than 14px
-   * (the guide's H6). Font size / line height in px.
+   * Type roles from the admin review (docs/BBEW_Admin_Review.pdf, ADR 0016). Fluid sizes
+   * grow from a 390px phone to 1440px and stop there; the review's sizes are for 1600px.
+   * Nothing is smaller than 14px. Font size in px (phone → desktop), weight.
    *
-   *   text-title    page titles (Fraunces): the guide's H2 Section at its 390px size,
-   *                 kept on desktop so titles stay compact beside tables
-   *   text-h3       KPI figures                              18/20 → 23/26
-   *   text-h4       dialog titles, subheadings               17/23 → 18/24
-   *   text-h5       panel and group titles                   16/22
-   *   text-h6       small headings                           14/20
-   *   text-body     body text, table cells, inputs, menus    16/23
-   *   text-caption  muted helper text and descriptions       16/20 → 16/21
-   *   text-label    form labels                              17/24
-   *   text-button   buttons                                  16/20
-   *   text-meta     pills, badges, table headers, meta lines 14/20 (H6's size)
+   *   Fraunces: add `font-display` (h1 and h2 have it already)
+   *   text-display  the dashboard greeting                           32 → 47, 700
+   *   text-title    page titles                                      30 → 45, 700
+   *   text-figure   highlighted statistics                           28 → 38, 700
+   *   text-kpi      KPI card values: 15% of the card's width (the card is an @container),
+   *                 20 → 40, 700. Equal cards in a row share one size.
+   *   text-kpi-5/-6 the same size for rows of five or six, whose cards are narrower
+   *   text-section  panel, dialog and section headings               20 → 25, 700
+   *   text-amount   money and counts in tables and rows              17 → 19, 700
+   *
+   *   Archivo
+   *   text-h4       subheadings                                      17 → 18, 650
+   *   text-h5       group titles                                     16, 650
+   *   text-h6       small headings                                   14, 650
+   *   text-label    form labels                                      16, 650
+   *   text-button   buttons                                          16, 650
+   *   text-body     body text, table cells, inputs, menus            16
+   *   text-caption  muted helper text and descriptions               16
+   *   text-meta     pills, badges, table headers, meta lines         14
+   *
+   * Body, caption and meta inherit their weight: 450 from <body>, or the emphasis weight
+   * (font-semibold, 650) from a parent.
    */
-  --text-title: 2rem; /* 32 / 33 */
-  --text-title--line-height: 2.0625rem;
-  --text-h3: clamp(1.125rem, 1.0089rem + 0.4762vw, 1.4375rem);
-  --text-h3--line-height: clamp(1.25rem, 1.1107rem + 0.5714vw, 1.625rem);
+  --text-display: clamp(2rem, 1.6518rem + 1.4286vw, 2.9375rem);
+  --text-display--line-height: 1.1;
+  --text-display--font-weight: 700;
+  --text-title: clamp(1.875rem, 1.5268rem + 1.4286vw, 2.8125rem);
+  --text-title--line-height: 1.12;
+  --text-title--font-weight: 700;
+  --text-figure: clamp(1.75rem, 1.5179rem + 0.9524vw, 2.375rem);
+  --text-figure--line-height: 1.12;
+  --text-figure--font-weight: 700;
+  --text-kpi: clamp(1.25rem, 15cqi, 2.5rem);
+  --text-kpi--line-height: 1.15;
+  --text-kpi--font-weight: 700;
+  --text-kpi-5: clamp(1.25rem, 20cqi, 2.5rem);
+  --text-kpi-5--line-height: 1.15;
+  --text-kpi-5--font-weight: 700;
+  --text-kpi-6: clamp(1.25rem, 25cqi, 2.5rem);
+  --text-kpi-6--line-height: 1.15;
+  --text-kpi-6--font-weight: 700;
+  --text-kpi-lg: clamp(1.75rem, 24cqi, 3.5rem);
+  --text-kpi-lg--line-height: 1.1;
+  --text-kpi-lg--font-weight: 700;
+  --text-kpi-compact: clamp(1.5rem, 14.5cqi, clamp(2.125rem, 1.9rem + 0.95vw, 2.625rem));
+  --text-kpi-compact--line-height: 1.15;
+  --text-kpi-compact--font-weight: 700;
+  --text-section: clamp(1.25rem, 1.1339rem + 0.4762vw, 1.5625rem);
+  --text-section--line-height: 1.25;
+  --text-section--font-weight: 700;
+  --text-amount: clamp(1.0625rem, 1.0161rem + 0.1905vw, 1.1875rem);
+  --text-amount--line-height: 1.5rem;
+  --text-amount--font-weight: 700;
   --text-h4: clamp(1.0625rem, 1.0393rem + 0.0952vw, 1.125rem);
   --text-h4--line-height: clamp(1.4375rem, 1.4143rem + 0.0952vw, 1.5rem);
+  --text-h4--font-weight: 650;
   --text-h5: 1rem;
   --text-h5--line-height: 1.375rem;
+  --text-h5--font-weight: 650;
   --text-h6: 0.875rem;
   --text-h6--line-height: 1.25rem;
+  --text-h6--font-weight: 650;
   --text-body: 1rem;
   --text-body--line-height: 1.4375rem;
   --text-caption: 1rem;
   --text-caption--line-height: clamp(1.25rem, 1.2268rem + 0.0952vw, 1.3125rem);
-  --text-label: 1.0625rem;
+  --text-label: 1rem;
   --text-label--line-height: 1.5rem;
+  --text-label--font-weight: 650;
   --text-button: 1rem;
   --text-button--line-height: 1.25rem;
+  --text-button--font-weight: 650;
   --text-meta: 0.875rem;
   --text-meta--line-height: 1.25rem;
 
+  /*
+   * The current stage of a timeline (order lifecycle, refunds, returns): a ring that
+   * expands and fades from the marker, and a gentle pulse of the marker. Use them with
+   * motion-safe: so reduced-motion users get the static marker.
+   */
+  --animate-stage-ring: stage-ring 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+  --animate-stage-pulse: stage-pulse 1.8s ease-in-out infinite;
+
+  /* Horizontal progress (ProgressSteps): a fine ring that expands and fades over two seconds. */
+  --animate-step-ring: step-ring 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  @keyframes step-ring {
+    0% {
+      transform: scale(1);
+      opacity: 0.8;
+    }
+    100% {
+      transform: scale(1.22);
+      opacity: 0;
+    }
+  }
+
+  @keyframes stage-ring {
+    0% {
+      transform: scale(1);
+      opacity: 0.55;
+    }
+    80%,
+    100% {
+      transform: scale(2.1);
+      opacity: 0;
+    }
+  }
+  @keyframes stage-pulse {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.08);
+    }
+  }
+
   --font-sans: var(--font-body);
   --font-display: var(--font-display);
-  --font-numeric: var(--font-numeric);
   --font-document: var(--font-document);
   --font-mono: var(--font-code);
+}
+
+/*
+ * Font weights: only the review's. font-normal is Archivo's body weight (450),
+ * font-semibold its emphasis weight (650), font-bold is for Fraunces only (700).
+ * Headings, labels and buttons get theirs from the text-* role.
+ */
+@theme {
+  --font-weight-*: initial;
+  --font-weight-normal: 450;
+  --font-weight-semibold: 650;
+  --font-weight-bold: 700;
 }
 
 @layer base {
@@ -286,14 +414,26 @@
     background: var(--bg);
     color: var(--fg);
     font-family: var(--font-body);
+    font-weight: 450;
   }
 
-  /* The design uses weights 400 and 500 only; headings default to Fraunces. */
+  /* Review: Fraunces Bold for page titles (h1) and section headings (h2); Archivo below. */
   h1,
-  h2,
-  h3 {
+  h2 {
     font-family: var(--font-display);
-    font-weight: 500;
+    font-weight: 700;
+  }
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: inherit;
+  }
+
+  /* Emphasis uses the review's 650, not the browser's "bolder" (700 from 450). */
+  b,
+  strong {
+    font-weight: 650;
   }
 
   :focus-visible {
@@ -313,6 +453,59 @@ body:has([data-bottom-nav]) {
 @media (min-width: 64rem) {
   body:has([data-bottom-nav]) {
     --toast-offset: 0px;
+  }
+}
+
+@layer components {
+  /* Every checkbox: 20px with 6px corners, a tick or a bar when partly chosen. */
+  .checkbox {
+    appearance: none;
+    display: grid;
+    flex-shrink: 0;
+    place-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    border: 1.5px solid var(--fg-subtle);
+    border-radius: 6px;
+    background: var(--field);
+    cursor: pointer;
+    transition:
+      background-color 120ms ease-out,
+      border-color 120ms ease-out;
+  }
+  .checkbox::before {
+    content: '';
+    width: 0.75rem;
+    height: 0.75rem;
+    background: var(--surface);
+    clip-path: polygon(14% 47%, 3% 60%, 38% 92%, 98% 22%, 85% 10%, 37% 67%);
+    transform: scale(0);
+    transition: transform 120ms ease-out;
+  }
+  .checkbox:checked,
+  .checkbox:indeterminate {
+    border-color: var(--link);
+    background: var(--link);
+  }
+  .checkbox:checked::before,
+  .checkbox:indeterminate::before {
+    transform: scale(1);
+  }
+  .checkbox:indeterminate::before {
+    clip-path: inset(41% 6%);
+  }
+  .checkbox:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+  @media (forced-colors: active) {
+    .checkbox {
+      appearance: auto;
+    }
+    .checkbox::before {
+      content: none;
+    }
   }
 }
 

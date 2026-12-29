@@ -1,6 +1,8 @@
 import { ApiError } from '@/lib/api/errors';
 import { delay } from '@/lib/mock/delay';
-import { addMoney, fromPennies, MOCK_NOW, pennies } from '@/lib/mock/seed';
+import { addMoney, fromPennies, MOCK_NOW, mockId, pennies } from '@/lib/mock/seed';
+import { collectionStores } from '@/lib/mock/collectionStores';
+import { orders } from '@/lib/mock/commerce';
 import {
   businessSettings,
   categorySettings,
@@ -28,7 +30,12 @@ const store = {
   zones: clone(deliveryZones),
   delivery: clone(deliveryOptions),
   events: clone(notificationEvents),
+  stores: clone(collectionStores),
 };
+
+/** Orders still to be collected from a store. */
+const waitingAt = (storeId) =>
+  orders.filter((o) => o.delivery.collectionPoint?.id === storeId && !['COLLECTED', 'CANCELLED'].includes(o.fulfilmentStatus) && o.status !== 'CANCELLED').length;
 
 const MONEY = /^\d+(\.\d{1,2})?$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -124,6 +131,38 @@ const mock = {
     const net = p - discount;
     const vat = Math.round((net * Number(rule.rate)) / 100);
     return { price: fromPennies(p), discount: fromPennies(discount), net: fromPennies(net), vat: fromPennies(vat), rate: rule.rate, total: addMoney(fromPennies(net), fromPennies(vat)) };
+  },
+
+  /** Click & Collect stores, with how many orders are waiting at each. */
+  async collectionStores() {
+    await delay(220);
+    return store.stores.map((x) => ({ ...clone(x), waiting: waitingAt(x.id) }));
+  },
+  async saveCollectionStore(input) {
+    await delay(320);
+    const text = (key) => input[key]?.trim() ?? '';
+    if (!text('name')) throw fail('Enter the store name.');
+    if (!text('addressLine1') || !text('townCity')) throw fail('Enter the address and town.');
+    if (!/^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/i.test(text('postcode'))) throw fail('Enter a UK postcode, like B46 1HT.');
+    if (!text('hours')) throw fail('Enter the opening hours customers see.');
+    if (store.stores.some((x) => x.id !== input.id && x.name.toLowerCase() === text('name').toLowerCase())) throw fail('Another store already has this name.');
+    const next = { name: text('name'), addressLine1: text('addressLine1'), townCity: text('townCity'), postcode: text('postcode').toUpperCase(), phone: text('phone'), hours: text('hours'), instructions: text('instructions'), active: input.active };
+    const existing = store.stores.find((x) => x.id === input.id);
+    if (existing) return clone(Object.assign(existing, next));
+    const created = { id: mockId('0801', 900 + store.stores.length), ...next };
+    store.stores.push(created);
+    return clone(created);
+  },
+  /** A closed store is no longer offered at checkout; orders already placed stay as they are. */
+  async setCollectionStoreActive(id, active) {
+    await delay(260);
+    store.stores.find((x) => x.id === id).active = active;
+  },
+  async removeCollectionStore(id) {
+    await delay(300);
+    const waiting = waitingAt(id);
+    if (waiting) throw fail(`${waiting} ${waiting === 1 ? 'order is' : 'orders are'} still waiting to be collected here. Close the store instead.`);
+    store.stores = store.stores.filter((x) => x.id !== id);
   },
 
   async notifications() {

@@ -9,6 +9,7 @@ import { useToast } from '@/components/feedback/ToastProvider';
 import { useDialogs } from '@/components/screens/ActionDialog';
 import { CustomerTypeBadge } from '@/components/screens/cells';
 import { RecordHeader, RecordLoader } from '@/components/screens/RecordScreen';
+import { ProductCell } from '@/components/screens/ProductCell';
 import { Badge, StatusBadge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
@@ -97,7 +98,7 @@ function Workspace({ initial }) {
           </>
         }
       />
-      <div className="grid items-start gap-4 lg:grid-cols-3 xl:grid-cols-[15rem_minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3 xl:grid-cols-[15rem_minmax(0,1fr)_20rem]">
         <Queue currentId={t.id} />
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-2 xl:col-span-1">
           <Conversation ticket={t} onAttachment={() => dialogs.open('attachments')} />
@@ -128,7 +129,7 @@ function Workspace({ initial }) {
             <DefinitionList
               columns={1}
               items={[
-                { label: 'Agent', value: t.agent ?? 'Unassigned' },
+                { label: 'Resolve By', value: t.agent ?? 'Unassigned' },
                 { label: 'Team', value: t.department },
                 { label: 'Priority', value: PRIORITY_LABELS[t.priority] },
                 { label: 'Category', value: `${t.category.name} › ${t.subcategory}` },
@@ -238,7 +239,7 @@ function Conversation({ ticket: t, onAttachment }) {
           >
             <p className="mb-1 flex flex-wrap items-center gap-1.5 text-meta text-muted">
               {m.kind === 'NOTE' && <Lock aria-hidden className="size-3.5" />}
-              <span className="font-medium text-fg">{m.author}</span>
+              <span className="font-semibold text-fg">{m.author}</span>
               {m.kind === 'NOTE' ? 'Internal note, hidden from the customer' : m.kind === 'AGENT' ? 'Agent' : 'Customer'} · {formatDateTime(m.at)}
             </p>
             <p className="text-body whitespace-pre-line text-fg">{m.body}</p>
@@ -379,7 +380,7 @@ function LinkedRecords({ ticket: t, onOpen }) {
               <button
                 type="button"
                 onClick={() => onOpen(x.kind === 'product' ? 'specs' : `record:${x.kind}`)}
-                className="flex min-h-11 w-full items-center justify-between gap-2 py-2 text-left hover:text-primary-ink"
+                className="flex min-h-11 w-full items-center justify-between gap-2 py-2 text-left hover:text-link"
               >
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate text-body">{x.label}</span>
@@ -416,7 +417,7 @@ function CustomerDrawer({ open, onClose, ticket: t }) {
           ]}
         />
         <div>
-          <h3 className="mb-2 text-body font-medium text-fg">Previous tickets</h3>
+          <h3 className="mb-2 text-h5 text-fg">Previous tickets</h3>
           {c.previousTickets.length ? (
             <ul className="flex flex-col gap-1">
               {c.previousTickets.map((x) => (
@@ -460,10 +461,10 @@ function RecordDrawer({ open, kind, onClose, ticket: t, onInsert, onEscalate }) 
             { label: 'Address', value: [r.order.delivery.address.name, r.order.delivery.address.line1, r.order.delivery.address.line2, r.order.delivery.address.town, r.order.delivery.address.postcode].filter(Boolean).join(', ') },
           ]}
         />
-        <ul className="flex flex-col gap-1 text-body">
+        <ul className="flex flex-col gap-2 text-body">
           {r.order.items.map((i) => (
             <li key={i.sku}>
-              {i.quantity} × {i.name} <span className="font-mono text-meta text-muted">{i.sku}</span>
+              <ProductCell name={`${i.quantity} × ${i.name}`} sku={i.sku} src={i.imageUrl} />
             </li>
           ))}
         </ul>

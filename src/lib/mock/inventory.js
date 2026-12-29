@@ -1,10 +1,12 @@
-import { commerceProducts, staffNames } from './commerce';
+import { catalogueSeed, productSamples } from './catalogue';
+import { staffNames } from './commerce';
 import { createSeed, mockId } from './seed';
 
 /**
  * Inventory in the backend's shape (BBEW-Backend docs/api/inventory.md): warehouses,
  * on-hand and incoming per warehouse, low-stock levels, adjustments and the immutable
- * movement history. Nothing is reserved (backend rule), so "available" = on hand.
+ * movement history. The products are the sample catalogue's, with the same stock as the
+ * product list. `reserved` is a sample figure: the backend reserves nothing (ADR 0016).
  */
 const s = createSeed(20261220);
 
@@ -15,27 +17,60 @@ export const warehouses = [
 
 export const ADJUSTMENT_REASONS = ['GOODS_RECEIVED', 'FOUND', 'CUSTOMER_RETURN', 'DAMAGED', 'LOST', 'SUPPLIER_RETURN', 'CORRECTION', 'OTHER', 'STOCK_COUNT'];
 
-export const stock = commerceProducts.map((p, i) => {
-  const lowStockLevel = s.pick([10, 20, 25, 50, 100]);
-  const profile = s.weighted([['HEALTHY', 80], ['LOW', 12], ['OUT', 8]]);
-  const total = profile === 'OUT' ? 0 : profile === 'LOW' ? s.int(1, lowStockLevel) : s.int(lowStockLevel + 5, lowStockLevel * 12);
-  const man = profile === 'OUT' ? 0 : Math.round(total * s.pick([0.5, 0.6, 0.7, 1]));
-  const incoming = profile === 'HEALTHY' ? (s.chance(0.2) ? s.int(20, 300) : 0) : s.chance(0.7) ? s.int(50, 400) : 0;
+/** The stock record of a catalogue product with this much on hand, split between the warehouses. */
+function record(product, { available = 0, reserved = 0, lowStockLevel = null, share = 1, incoming = 0, incomingExpectedAt = null, bins = [null, null] } = {}) {
+  const onHand = available + reserved;
+  const man = Math.round(onHand * share);
+  const manReserved = Math.min(man, Math.round(reserved * share));
+  const manIncoming = Math.round(incoming * 0.7);
   return {
-    productId: p.id,
-    sku: p.sku,
-    name: p.name,
-    brand: p.brand,
-    category: p.category,
-    unit: p.unit,
+    productId: product.id,
+    sku: product.sku,
+    name: product.name,
+    unit: null,
     lowStockLevel,
-    incomingExpectedAt: incoming ? s.isoAhead(s.int(-48, 24 * 10)) : null,
+    incomingExpectedAt,
     warehouses: [
-      { warehouseId: warehouses[0].id, code: 'MAN', onHand: man, incoming: Math.round(incoming * 0.7), bin: `${'ABCDE'[i % 5]}-${String((i * 3) % 24 + 1).padStart(2, '0')}` },
-      { warehouseId: warehouses[1].id, code: 'BHM', onHand: total - man, incoming: incoming - Math.round(incoming * 0.7), bin: `${'FGH'[i % 3]}-${String((i * 5) % 18 + 1).padStart(2, '0')}` },
+      { warehouseId: warehouses[0].id, code: 'MAN', onHand: man, reserved: manReserved, incoming: manIncoming, bin: bins[0] },
+      { warehouseId: warehouses[1].id, code: 'BHM', onHand: onHand - man, reserved: reserved - manReserved, incoming: incoming - manIncoming, bin: bins[1] },
     ],
   };
+}
+
+const stock = catalogueSeed().products.map((p, i) => {
+  const sample = productSamples[p.sku] ?? {};
+  const { available = 0, lowStockLevel = 0 } = sample;
+  const short = available <= lowStockLevel;
+  const incoming = s.chance(short ? 0.7 : 0.2) ? s.int(20, 300) : 0;
+  return record(p, {
+    ...sample,
+    share: s.pick([0.5, 0.6, 0.7, 1]),
+    incoming,
+    incomingExpectedAt: incoming ? s.isoAhead(s.int(-48, 24 * 10)) : null,
+    bins: [`${'ABCDE'[i % 5]}-${String((i * 3) % 24 + 1).padStart(2, '0')}`, `${'FGH'[i % 3]}-${String((i * 5) % 18 + 1).padStart(2, '0')}`],
+  });
 });
+
+/** A product's stock record; a product added in this session starts with none. */
+export function stockOf(product) {
+  let st = stock.find((x) => x.productId === product.id);
+  if (!st) {
+    st = record(product);
+    stock.push(st);
+  }
+  return st;
+}
+
+/** Quantities and status over every warehouse, or one. Low and out of stock go by what is available. */
+export function stockTotals(st, warehouseId) {
+  const rows = warehouseId ? st.warehouses.filter((w) => w.warehouseId === warehouseId) : st.warehouses;
+  const sum = (field) => rows.reduce((n, w) => n + w[field], 0);
+  const onHand = sum('onHand');
+  const reserved = sum('reserved');
+  const available = Math.max(0, onHand - reserved);
+  const status = available === 0 ? 'OUT_OF_STOCK' : st.lowStockLevel !== null && available <= st.lowStockLevel ? 'LOW_STOCK' : 'IN_STOCK';
+  return { onHand, reserved, available, incoming: sum('incoming'), lowStockLevel: st.lowStockLevel, status };
+}
 
 let adjSeq = 0;
 export const adjustments = [];
@@ -51,7 +86,7 @@ for (let i = 0; i < 46; i += 1) {
   const reference = `ADJ-${String(adjSeq).padStart(6, '0')}`;
   const lines = items.map((st) => {
     const change = reason === 'TRANSFER' ? -s.int(1, 20) : ['DAMAGED', 'LOST', 'SUPPLIER_RETURN'].includes(reason) ? -s.int(1, 6) : reason === 'CORRECTION' ? s.pick([-2, -1, 1, 3]) : reason === 'STOCK_COUNT' ? s.pick([-3, -1, 0, 2]) : s.int(5, 240);
-    const before = Math.max(0, st.warehouses[0].onHand - change);
+    const before = Math.max(0, st.warehouses.find((w) => w.warehouseId === wh.id).onHand - change);
     return { productId: st.productId, sku: st.sku, name: st.name, quantityBefore: before, change, quantityAfter: before + change };
   });
   const note = reason === 'GOODS_RECEIVED' ? `PO-2026-${s.int(800, 999)}` : reason === 'CORRECTION' ? 'Miscount at last cycle count' : reason === 'DAMAGED' ? 'Forklift damage in bay 3' : null;

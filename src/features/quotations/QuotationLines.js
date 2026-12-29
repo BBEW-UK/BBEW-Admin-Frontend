@@ -1,5 +1,6 @@
 'use client';
 
+import { ProductCell } from '@/components/screens/ProductCell';
 import { Trash2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/Button';
@@ -9,7 +10,7 @@ import { useResource } from '@/lib/hooks/useResource';
 import { APPROVAL_DISCOUNT_LIMIT, quotationsService } from '@/lib/services/quotations';
 
 const input =
-  'h-11 rounded-md border border-border-strong bg-surface px-2 text-right text-body tabular-nums outline-none focus:border-focus focus:ring-3 focus:ring-focus/25';
+  'h-11 rounded-md border border-border-strong bg-field px-2 text-right text-body tabular-nums outline-none focus:border-focus focus:ring-3 focus:ring-focus/25';
 
 /**
  * Editable quote lines: quantity, quoted unit price ex VAT and (mock only) a discount %.
@@ -31,7 +32,7 @@ export function QuotationLines({ value, onChange, priced = [], customerType }) {
     const p = byId[productId];
     if (!p || value.some((l) => l.productId === productId)) return;
     const price = customerType === 'TRADE' ? p.tradePriceExVat : p.priceExVat;
-    onChange([...value, { productId, sku: p.sku, name: p.name, quantity: 1, unitPriceExVat: price ?? '', discountPercent: 0 }]);
+    onChange([...value, { productId, sku: p.sku, name: p.name, imageUrl: p.imageUrl, quantity: 1, unitPriceExVat: price ?? '', discountPercent: 0 }]);
   };
   const ownPrice = (l) => pricedById[l.productId]?.regularUnitExVat ?? (byId[l.productId] ? (customerType === 'TRADE' ? byId[l.productId].tradePriceExVat : byId[l.productId].priceExVat) : null);
 
@@ -56,11 +57,11 @@ export function QuotationLines({ value, onChange, priced = [], customerType }) {
             <caption className="sr-only">Quote lines</caption>
             <thead className="bg-surface-2 text-left text-meta text-muted">
               <tr>
-                <th scope="col" className="px-3 py-2 font-medium">Product (requested vs proposed)</th>
-                <th scope="col" className="px-3 py-2 text-right font-medium">Qty</th>
-                <th scope="col" className="px-3 py-2 text-right font-medium">Unit ex VAT (£)</th>
-                {discounts && <th scope="col" className="px-3 py-2 text-right font-medium">Disc %</th>}
-                <th scope="col" className="px-3 py-2 text-right font-medium">Line ex VAT</th>
+                <th scope="col" className="px-3 py-2 font-semibold">Product (requested vs proposed)</th>
+                <th scope="col" className="px-3 py-2 text-right font-semibold">Qty</th>
+                <th scope="col" className="px-3 py-2 text-right font-semibold">Unit ex VAT (£)</th>
+                {discounts && <th scope="col" className="px-3 py-2 text-right font-semibold">Disc %</th>}
+                <th scope="col" className="px-3 py-2 text-right font-semibold">Line ex VAT</th>
                 <th scope="col" className="w-12 px-1 py-2">
                   <span className="sr-only">Remove</span>
                 </th>
@@ -76,12 +77,12 @@ export function QuotationLines({ value, onChange, priced = [], customerType }) {
                 return (
                   <tr key={l.productId}>
                     <td className="px-3 py-2">
-                      <p className="text-fg">{name}</p>
-                      <p className="text-meta text-muted">
-                        <span className="font-mono">{p?.sku ?? l.sku}</span>
-                        {l.requestedQuantity !== undefined && ` · Requested ${formatInteger(l.requestedQuantity)}`}
-                        {own && ` · Account price ${formatMoney(own)}`}
-                      </p>
+                      <ProductCell
+                        name={name}
+                        sku={p?.sku ?? l.sku}
+                        src={p?.imageUrl ?? l.imageUrl}
+                        detail={[l.requestedQuantity !== undefined && `Requested ${formatInteger(l.requestedQuantity)}`, own && `Account price ${formatMoney(own)}`].filter(Boolean).join(' · ')}
+                      />
                     </td>
                     <td className="px-3 py-2 text-right">
                       <input type="number" min={1} inputMode="numeric" aria-label={`Quantity of ${name}`} value={l.quantity} onChange={(e) => set(l.productId, { quantity: Math.max(1, Number(e.target.value) || 1) })} className={`${input} w-20`} />

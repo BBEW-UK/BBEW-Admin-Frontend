@@ -7,6 +7,8 @@
  * service (`lib/services/catalogue.mock.js`) turns them into the API's response shapes.
  */
 
+import { productDrawing } from './productImages';
+
 const BASE = Date.parse('2026-12-11T09:00:00.000Z');
 const HOUR = 3600 * 1000;
 const isoAgo = (hours) => new Date(BASE - hours * HOUR).toISOString();
@@ -96,6 +98,9 @@ const categories = CATEGORIES.map(([key, name, parentKey, isActive = true], i) =
     description: null,
     sortOrder: siblings.findIndex((c) => c[0] === key) * 10,
     isActive,
+    hiddenReason: null,
+    // Sample: the first top-level departments are pinned.
+    isFeatured: isActive && !parentKey && i < 12,
     seoTitle: null,
     seoDescription: null,
     createdAt: isoAgo(24 * 28),
@@ -161,8 +166,8 @@ const brands = BRANDS.map(([name, websiteUrl, isActive = true], i) => ({
 }));
 const brand = (name) => brands.find((b) => b.name === name).id;
 
-const TAGS = ['Best seller', 'Trade essential', '18th Edition', 'Fire rated', 'LSZH', 'Clearance'];
-const tags = TAGS.map((name, i) => ({ id: id('0c03', i + 1), name, slug: slug(name) }));
+const TAGS = [['Best seller', '#ffce20'], ['Trade essential', '#375fc1'], ['18th Edition', '#0f766e'], ['Fire rated', '#a42b2b'], ['LSZH', '#10704b'], ['Clearance', '#c2570c']];
+const tags = TAGS.map(([name, colour], i) => ({ id: id('0c03', i + 1), name, slug: slug(name), colour }));
 const tag = (name) => tags.find((t) => t.name === name).id;
 
 // ---------------------------------------------------------------------------- Restricted ranges
@@ -254,6 +259,26 @@ const PRODUCTS = [
     []],
 ];
 
+/** The drawing for a sample product, by its category and what its name says. */
+function drawingFor(name, primary) {
+  if (primary === 'armoured') return productDrawing('armoured');
+  if (['twin-earth', 'flex'].includes(primary)) return productDrawing('drum', { sheath: /white/i.test(name) ? '#ffffff' : '#8f9499' });
+  if (primary === 'mcbs') return productDrawing('mcb', { accent: /schneider/i.test(name) ? '#2e8b57' : '#2f6fb3' });
+  if (primary === 'rcbos') return productDrawing('mcb', { accent: '#c8402f' });
+  if (primary === 'metal-cu' || /consumer unit/i.test(name)) return productDrawing('board');
+  if (primary === 'sockets') return productDrawing('socket', /nickel/i.test(name) ? { plate: '#5b5d61', insert: '#26282b' } : {});
+  if (primary === 'switches') return productDrawing('switch');
+  if (primary === 'downlights') return productDrawing('downlight');
+  if (primary === 'emergency') return productDrawing('bulkhead');
+  if (primary === 'indoor') return productDrawing('batten');
+  if (/junction/i.test(name)) return productDrawing('junction');
+  return productDrawing('connector', { ways: /5 way/i.test(name) ? 5 : 3 });
+}
+
+/** Merchandising the API does not have yet: promoted products, and a percentage off both prices. */
+const SPONSORED = ['MCB-B32-6KA', 'AU-M6-FR-40'];
+const DISCOUNTS = { 'AU-EN-8W-10PK': 10, 'MK-K4772-WHI': 15, 'AN-BAT-5FT-40': 5 };
+
 const products = PRODUCTS.map(
   ([sku, name, brandName, primary, extra, status, visibility, sellingUnit, [min, step, max], tagNames, values, more = {}], i) => {
     const ageHours = 24 * 26 - i * 17;
@@ -278,12 +303,14 @@ const products = PRODUCTS.map(
       orderIncrement: step,
       maxOrderQuantity: max,
       vatRate: 'STANDARD',
+      sponsored: SPONSORED.includes(sku),
+      discountPercent: DISCOUNTS[sku] ?? null,
       keywords: more.keywords ?? null,
       seoTitle: null,
       seoDescription: null,
       metadata: null,
       values: Object.fromEntries(values),
-      images: [],
+      images: [{ id: id('0c08', i + 1), url: drawingFor(name, primary), altText: name, contentType: 'image/svg+xml', sizeBytes: 1200, sortOrder: 0 }],
       documents: [],
       relations: [],
       version: 1 + (i % 4),
@@ -298,7 +325,11 @@ const product = (sku) => products.find((p) => p.sku === sku);
 product('TE-25-100-GY').relations = [
   { productId: product('WAGO-221-413').id, type: 'ACCESSORY' },
   { productId: product('TE-25-100-WH-LSZH').id, type: 'ALTERNATIVE' },
+  // Other sizes of the same cable, chosen on this product's page.
+  ...['TE-10-100-GY', 'TE-15-100-GY', 'TE-60-50-GY'].map((sku) => ({ productId: product(sku).id, type: 'SUB_PRODUCT' })),
 ];
+product('MCB-B32-6KA').relations = [{ productId: product('MCB-B06-6KA').id, type: 'SUB_PRODUCT' }];
+product('WAGO-221-413').relations = [{ productId: product('WAGO-221-415').id, type: 'SUB_PRODUCT' }];
 product('AU-M6-FR-40').relations = [{ productId: product('AU-EN-8W-10PK').id, type: 'RELATED' }];
 
 // ---------------------------------------------------------------------------- Imports
@@ -449,6 +480,39 @@ const failedSearches = [
   firstSearchedAt: isoAgo(first),
   lastSearchedAt: isoAgo(last),
 }));
+
+/**
+ * Sample retail price (inc. VAT) and stock by SKU, for the product list and details page. The catalogue API
+ * has neither (docs/backend-review.md), so these stay out of the product records.
+ */
+export const productSamples = {
+  'TE-10-100-GY': { priceIncVat: '42.50', available: 86, reserved: 3, lowStockLevel: 20 },
+  'TE-15-100-GY': { priceIncVat: '52.95', available: 142, reserved: 6, lowStockLevel: 25 },
+  'TE-25-100-GY': { priceIncVat: '68.95', available: 0, reserved: 0, lowStockLevel: 25 },
+  'TE-60-50-GY': { priceIncVat: '94.20', available: 37, reserved: 4, lowStockLevel: 10 },
+  'TE-25-100-WH-LSZH': { priceIncVat: '81.40', available: 48, reserved: 7, lowStockLevel: 20 },
+  'SWA-3C-25': { priceIncVat: '3.85', available: 640, reserved: 2, lowStockLevel: 100 },
+  'SWA-4C-16': { priceIncVat: '14.75', available: 9, reserved: 5, lowStockLevel: 50 },
+  'FLEX-3183Y-10-50': { priceIncVat: '33.60', available: 72, reserved: 0, lowStockLevel: 20 },
+  'MCB-B32-6KA': { priceIncVat: '7.45', available: 215, reserved: 3, lowStockLevel: 50 },
+  'MCB-B06-6KA': { priceIncVat: '7.45', available: 188, reserved: 6, lowStockLevel: 50 },
+  'A9-C20-1P': { priceIncVat: '12.90', available: 64, reserved: 1, lowStockLevel: 20 },
+  'RCBO-B40-30': { priceIncVat: '31.80', available: 12, reserved: 4, lowStockLevel: 20 },
+  'CU-10W-DRCD-M': { priceIncVat: '164.00', available: 28, reserved: 7, lowStockLevel: 10 },
+  'CU-6W-GARAGE': { priceIncVat: '58.75', available: 33, reserved: 2, lowStockLevel: 10 },
+  'MK-K2747-WHI': { priceIncVat: '6.85', available: 128, reserved: 5, lowStockLevel: 50 },
+  'DECO-13A-DBN': { priceIncVat: '13.40', available: 76, reserved: 0, lowStockLevel: 20 },
+  'MK-USBC-DBL': { priceIncVat: '21.95', available: 41, reserved: 3, lowStockLevel: 10 },
+  'MK-K4772-WHI': { priceIncVat: '5.60', available: 254, reserved: 6, lowStockLevel: 50 },
+  'CL-20A-DP-N': { priceIncVat: '9.80', available: 95, reserved: 1, lowStockLevel: 20 },
+  'AU-M6-FR-40': { priceIncVat: '11.25', available: 310, reserved: 4, lowStockLevel: 50 },
+  'AU-EN-8W-10PK': { priceIncVat: '89.99', available: 0, reserved: 0, lowStockLevel: 10, packSize: 10 },
+  'AN-EM-BH-3H': { priceIncVat: '46.30', available: 52, reserved: 2, lowStockLevel: 10 },
+  'AN-BAT-5FT-40': { priceIncVat: '38.95', available: 67, reserved: 5, lowStockLevel: 10 },
+  'WAGO-221-413': { priceIncVat: '21.60', available: 118, reserved: 0, lowStockLevel: 25, packSize: 50 },
+  'WAGO-221-415': { priceIncVat: '18.95', available: 8, reserved: 4, lowStockLevel: 10, packSize: 25 },
+  'JB-30A-4T': { priceIncVat: '3.49', available: 164, reserved: 6, lowStockLevel: 25 },
+};
 
 /** A fresh copy of the sample catalogue. */
 export function catalogueSeed() {

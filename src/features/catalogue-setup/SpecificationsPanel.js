@@ -87,7 +87,7 @@ export function SpecificationsPanel() {
             <li key={a.id} className="flex items-center gap-2 rounded-lg border border-border bg-surface py-1 pr-1 pl-3 shadow-card">
               <div className="min-w-0 flex-1 py-1.5">
                 <p className="flex flex-wrap items-center gap-1.5">
-                  <span className="truncate text-body font-medium text-fg">
+                  <span className="truncate text-body font-semibold text-fg">
                     {a.name}
                     {a.unit && <span className="font-normal text-muted"> ({a.unit})</span>}
                   </span>
@@ -272,7 +272,7 @@ function SpecificationDialog({ attribute, onClose, onSaved }) {
 
         {form.dataType === 'OPTION' && (
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1.5 text-label font-medium text-fg">Options</legend>
+            <legend className="mb-1.5 text-label text-fg">Options</legend>
             {form.options.map((option, index) => (
               <div key={option.key} className="flex items-center gap-1">
                 <TextField
@@ -304,7 +304,7 @@ function SpecificationDialog({ attribute, onClose, onSaved }) {
                 </button>
               </div>
             ))}
-            {errors.options && <p className="text-body font-medium text-danger">{errors.options}</p>}
+            {errors.options && <p className="text-body font-semibold text-danger">{errors.options}</p>}
             <Button variant="secondary" size="sm" icon={Plus} className="self-start" onClick={() => setOptions((list) => [...list, withKey({ value: '' })])}>
               Add option
             </Button>

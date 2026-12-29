@@ -13,9 +13,9 @@ Legend: ✅ real API · 🧪 mock only
 (Orders, Approvals, Products, Imports, Customers, Trade applications, Staff),
 `dashboardService.overview()`, `securityService.overview()`, or are counted from the
 whole lists a screen already loads (Categories, Catalogue setup, Roles), plus
-`taxonomyService.categoryExtras()` / `tagExtras()` for figures the API lacks. In live mode,
-paged modules return `null` (no totals in the API) and cards for missing features show
-"Not available yet".
+`taxonomyService.categoryExtras()` / `tagExtras()` for figures the API lacks. In live mode
+`lib/services/reports.js` reads them from `/admin/summaries/:name`; the 15 cards whose feature
+is not built show "Not available yet" ([list](backend-review.md#kpi-summary-endpoints)).
 
 ## Sign-in, password reset, settings ✅
 
@@ -37,16 +37,22 @@ use it. That is UX only: the API checks every request.
 
 `features/dashboard/DashboardView.js`, `services/dashboard.js`
 
-- Eight overview cards (design 16): revenue, customers, Trade accounts, products, orders,
-  quotations, baskets and low stock (`dashboardService.overview()`). Changes against the
-  previous period, quotations and baskets are sample figures.
-- Period tabs (Today / 7 days / 30 days) slide the period KPI panel left or right.
-- KPIs: `orders`, `revenueIncVat` (decimal string), `averageOrderValueIncVat`,
-  `newCustomers`, `tradeShare` (percentage of revenue from trade accounts).
-- The 14-day orders chart is a bar chart with a tooltip per day and an sr-only table.
-- Queue cards: `pendingTradeApplications`, `pendingApprovals` and `lowStockProducts`.
-  Each links to its screen.
-- Recent orders: the latest 5 from the orders service.
+- Layout from the client's admin review (ADR 0016): four headline cards, four compact
+  cards, Trading overview beside Needs attention, then Recent orders.
+- `overview()`: the cards' figures, `asOf` (the date in the header) and `customersTrend`
+  (the small line). Changes against the previous period, quotations and baskets are sample
+  figures.
+- `trading('today' | 'week' | 'month')` (`TradingOverview.js`): `unit` (`hour` or `day`),
+  `points` (`at`, `revenueIncVat`, `orders`, `customers` as a running total,
+  `newCustomers`) and the period's totals. The chart shows revenue, customers or orders;
+  the Total revenue and Total customers cards choose the series too, and scroll to the
+  chart on phones.
+- `queues()`: `pendingTradeApplications`, `ordersToDispatch` and `lowStockProducts` link to
+  their screens; `pendingApprovals` is the number on "Review queue".
+- Recent orders: the latest 6 from the orders service, live where orders are live.
+- In mock mode every trading figure comes from one daily series (`dashboardSeries`), so
+  cards, chart and totals agree. They are the review's example figures and do not match the
+  sample Customers and Orders screens.
 
 There are no margin figures, by design: the dashboard may be shown to roles that must not
 see cost data.
@@ -59,10 +65,11 @@ see cost data.
 BBEW-Backend `docs/api/catalogue.md`, ADR 0006.
 
 The catalogue has **no prices, trade prices, stock or variants** (they come with the
-pricing and inventory phases). The Stitch designs 69 and 70 show them; the owner chose
-to leave them out until the API has them. The Dashboard's low-stock card is still mocked.
+pricing and inventory phases). The client review (ADR 0016) shows stock and price on the
+list: mock mode has samples (`productSamples`, shared with Inventory), live mode hides the columns
+(`PRODUCT_LIST_FEATURES`). The Dashboard's low-stock card is still mocked.
 
-List (`GET /admin/catalogue/products`, newest first, **Load more**):
+List (`GET /admin/catalogue/products`, newest first, numbered pages of 10):
 
 | Field | Notes |
 | ----- | ----- |
@@ -81,6 +88,10 @@ List (`GET /admin/catalogue/products`, newest first, **Load more**):
   import format.
 - **Delete** (`catalogue:DELETE`) is offered only for drafts that were never published;
   it uses the undo toast. Published products are archived instead.
+
+Details: `/products/view?id=…` (`ProductDetail.js`, ADR 0016), opened from the list. Prices
+need `pricing:VIEW` (`GET /admin/pricing/products/:id`) and stock needs `inventory:VIEW`
+(`GET /admin/inventory/stock/:id`); without them the card is left out.
 
 Editor: `/products/new` and `/products/edit?id=…`, a full page with numbered sections
 (design 70): basics, description, categories, specifications, visibility, ordering
@@ -119,11 +130,11 @@ Permission to open: `catalogue:VIEW`; changes need `catalogue:EDIT`.
 
 ## Catalogue setup ✅ (backend Phase 2)
 
-`features/catalogue-setup/` with tabs **Brands**, **Tags**, **Specifications** and
-**Restricted ranges**. Permission to open: `catalogue:VIEW`; changes need `catalogue:EDIT`.
+`features/catalogue-setup/` with tabs **Brands**, **Tags** and **Specifications**. Permission to open: `catalogue:VIEW`; changes need `catalogue:EDIT`.
 
 - Brands: name, slug, website, description, shown or hidden, and a logo (5 MB; upload or
-  remove). Tags: add inline, rename, delete.
+  remove). Tags: add inline, rename, delete, and a colour
+  customers see (mock only).
 - Specifications ("attributes" in the API) are the product spreadsheet's dynamic columns
   (ADR 0012): code (fixed once created; the spreadsheet column header), name, type
   (text, number, yes/no, option), unit and options. The type can't change once products
@@ -132,10 +143,7 @@ Permission to open: `catalogue:VIEW`; changes need `catalogue:EDIT`.
 - Deleting a specification opens a dialog with its usage; when in use, the admin types
   its name. It is taken off its categories and deleted; in live mode one with product
   values is refused until the backend can delete values (see ADR 0012).
-- Restricted ranges: name, description and the customer accounts that can see and buy
-  `RESTRICTED` products in the range (adding accounts searches customers and needs
-  `customers:VIEW`).
-- A brand or range still in use can't be deleted (`IN_USE`). Deleting a tag removes it
+- A brand still in use can't be deleted (`IN_USE`). Deleting a tag removes it
   from its products. These deletes use the undo toast.
 
 ## Imports ✅ (backend Phase 2)
@@ -172,24 +180,44 @@ results**) and `ImportReview.js` at `/imports/review?id=…`. Permission to open
   `READY_FOR_COLLECTION`, `DELIVERED`, `COLLECTED`, `CANCELLED`) and `paymentStatus` are
   separate. `orderActions(order)` reads the API's `actions` (confirm, cancel, next
   fulfilment steps). `orderNumber` is the API's `reference`; money fields are the API's
-  decimal strings, `amountPaid`/`outstanding` are null until payments exist.
+  decimal strings, `amountPaid`/`outstanding` are null for staff without `payments:VIEW`.
+  Only a paid order can be confirmed; `refundStatus` is separate.
+- **Click & Collect** (`/orders/collection`): confirmed and completed orders with
+  `deliveryMethod` `COLLECTION`, by counter step. "Mark collected" asks who collected and
+  saves it as the fulfilment note ("Collected by …"), which the customer can see.
 - **Quotes:** `status` from the API, `effectiveStatus` adds `EXPIRED` after `validUntil`.
   `quotationActions(quote)` follows the backend's transitions. Lines are the current
   version's items, or the request items (no prices) before the first version.
 - **Baskets:** the live list is the abandoned-basket report (idle 24 hours); value and
   lines are null.
 - **Inventory:** stock rows carry per-warehouse quantities; movements carry `type` and the
-  adjustment `reason`; alerts are stock rows with `LOW_STOCK` or `OUT_OF_STOCK`.
+  adjustment `reason`; alerts are stock rows with `LOW_STOCK` or `OUT_OF_STOCK`. `/inventory`
+  has the stock table (`?tab=`, `?q=`) with the figures and charts; `/inventory/stock` adds a
+  column per warehouse. Mock stock is one record per catalogue product (`stockOf`), so an
+  adjustment also shows on Products. `reserved` is mock only (`INVENTORY_FEATURES`).
 - **Pricing:** price sources `ACCOUNT_OVERRIDE`, `ACCOUNT_LIST`, `GROUP_LIST`,
   `TRADE_LIST`, `RETAIL_LIST` (and `QUOTE`); list prices are ex VAT only (`gross: null`);
   promotion targets are `{ kind, id, exclude }`.
+
+## Payments, refunds, invoices and credit notes ✅ (backend Phase 6)
+
+`features/payments`, `features/refunds`, `features/invoices`, `features/creditNotes`;
+services of the same names. Decisions in ADR 0015.
+
+- **Payments:** one row per attempt. `AMOUNT_MISMATCH` and `DUPLICATE` are held until
+  refunded whole. Refunds show in `refundedAmount`, not in the status.
+- **Refunds:** `status` from the API; `approval` is mock only (`REFUND_FEATURES`). `kind` is
+  `ORDER` (lines and delivery) or `PAYMENT` (a held payment).
+- **Invoices and credit notes:** snapshots; every figure is shown as given. No status in
+  the API: live invoices are always paid. `INVOICE_FEATURES.manual` and
+  `CREDIT_NOTE_FEATURES.manual` switch the mock-only actions.
 
 ## Customers ✅ (backend Phase 1c)
 
 `features/customers/CustomersView.js`, `CustomerDetail.js`, `services/customers.js`.
 Permission to open: `customers:VIEW`.
 
-List (`GET /admin/customer-accounts`, newest first, 25 per page with **Load more**):
+List (`GET /admin/customer-accounts`, newest first, numbered pages of 10):
 
 | Field | Notes |
 | ----- | ----- |
@@ -204,13 +232,15 @@ List (`GET /admin/customer-accounts`, newest first, 25 per page with **Load more
 The four statuses are independent and are always shown separately.
 
 - The search box sends `q` (part of the name), or `memberEmail` when the text is a full
-  email address. Filters: Trade application and credit dropdowns, account type pill tabs
-  (All accounts / Trade / Retail), and account status underline tabs (All / Active /
-  Pending / Suspended / Closed), like the Orders tabs (owner's choice, 18 Dec 2026: both
-  tab rows kept). The status tabs show counts from `statusCounts()` under the other
-  filters; in live mode the API has no totals, so they show none.
-- There's no sorting: the API returns newest first. The old lifetime value, last order
-  and email fields were mock-only and were removed (they return with orders, Phase 5).
+  email address; in mock mode it also finds account numbers. `?q=` starts with a search.
+- Filters: account type pill tabs (All accounts / Trade / Retail), Trade application and
+  credit dropdowns, and full-width account status underline tabs. Counts come from
+  `typeCounts()` and `statusCounts()`; in live mode the API has no totals, so they show none.
+- List or cards (`ViewToggle`): a table with 10 rows per page, or 9 cards. The status column
+  shows the account status, plus the Trade application when it is open, rejected or suspended.
+- `code` (account number), `orderCount` and `totalSpend` are mock only. In live mode the
+  figures show "—", and the company number or joining date replaces the account number.
+- There's no sorting: the API returns newest first.
 
 Detail (`GET /admin/customer-accounts/:id`, a large dialog) adds `allowedStatusChanges`,
 `members[] { userId, email, firstName, lastName, role, joinedAt }`, `addresses[]` and the 20
@@ -259,18 +289,19 @@ Permission to open: `staff:VIEW`.
 
 List (`GET /admin/staff`, 25 per page): `user { id, email, firstName, lastName,
 emailVerified, invitationPending, disabled, createdAt }`, `isOwner` and
-`roles[] { id, name, templateKey, grantedAt, expiresAt, active }`. Expired grants show as
-"expired", and temporary ones as "until <date>".
+`roles[] { id, name, templateKey, grantedAt, expiresAt, active }`. The panel never sets an
+end date (ADR 0017).
 
 | Action | Permission | Rules |
 | ------ | ---------- | ----- |
-| Invite staff | `staff:CREATE` | Name, work email, at least one role, and an optional end date for all of them. A new email gets an invitation (201). An existing user gets the roles and a notice (200); the toast says which. |
-| Resend invitation | `staff:CREATE` | While `invitationPending`. |
+| Add staff | Owner only | Name, work email, password and at least one role. No email is sent. Mock only: the API can only invite. |
+| Change password | Owner only | For anyone but yourself. Mock only. |
 | Grant or remove a role | `staff:EDIT` | Not on yourself. The Owner role can't be temporary. The last owner can't be removed. Removal uses the undo toast. Picking roles needs `roles:VIEW`. |
 
 ## Roles & permissions ✅ (backend Phase 1b)
 
-`features/roles/RolesView.js`, `services/administration.js` (`rolesService`).
+`features/roles/RolesView.js` (list, selection, unsaved drafts), `RolePanel.js` (details and
+permission table); `services/administration.js` (`rolesService`).
 Permission to open: `roles:VIEW`.
 
 Role: `id`, `name`, `description`, `templateKey`, `isOwner`, `isTemplate`,
@@ -280,29 +311,45 @@ Role: `id`, `name`, `description`, `templateKey`, `isOwner`, `isTemplate`,
 - **Owner** holds every permission and is read-only.
 - **Templates** (Supervisor, Sales / Account, Product / Content) keep their names and
   can't be deleted. They start with no permissions until BBEW decides (open question 2),
-  and their cards say so.
+  and the panel says so.
 - **Custom roles** can be created (`roles:CREATE`), edited (`roles:EDIT`) and deleted
   (`roles:DELETE`) once nobody holds them. Deleting uses the undo toast.
-- The editor groups permissions by area. Ticking an action also ticks View for that
+- The table has a row per area and a column per action; a row's name opens the descriptions.
+  Unsaved changes are kept per role until saved, cancelled or the page is reloaded.
+- Ticking an action also ticks View for that
   area, and unticking View clears the area. Permissions you don't hold are disabled (the
   API refuses them with `PERMISSION_ESCALATION`).
 - After a save, the signed-in user's access is re-read, in case they hold the role.
 
 ## Approval queue 🧪 (backend Phase 7: approvals)
 
-`features/approvals/ApprovalsView.js`, `services/approvals.js`
+`features/approvals/ApprovalsView.js`, `services/approvals.js`. Permission to open:
+`approvals:VIEW`.
 
-A priority-ordered queue of change requests (for example price changes, credit limits and
-product publishing).
+A priority-ordered queue of changes sub-admins made to prices, discounts, products and
+refunds (ADR 0017). The Owner's own changes never wait here.
 
 - Reorder by dragging the handle, or with the keyboard (focus the handle, press Space, use
   the arrow keys, then press Space again). The new order is saved with
   `approvalsService.reorder(ids)`.
 - Each request expands to show a before → after diff of the changed fields.
-- **Approve**, or **Reject** with a required reason. The card animates out of the queue.
+- **Approve**, or **Reject** with a required reason, one at a time or for every ticked
+  request (`decideMany`). The card animates out of the queue.
 
 Fields: `type`, `title`, `submittedBy`, `submittedAt`, `priority`,
 `changes[] { field, before, after }`.
+
+## Added by the client change list 🧪 (ADR 0017)
+
+| Screen | Where | Service |
+| ------ | ----- | ------- |
+| News: `/news`, `/news/new`, `/news/edit`, `/news/publication` | `features/blog` with `kind="news"` | `services/blog.js` |
+| News subscribers: `/news/subscribers` | `features/marketing/SubscribersView.js` | `newsletterService` |
+| Email campaigns: `/campaigns`, `/campaigns/new` (`?accounts=id,id`), `/campaigns/view?id=` | `features/marketing` | `campaignsService` |
+| Collection stores: `/settings/collection-stores` | `features/settings/CollectionStores.js` | mock store |
+| Customer page preview: `/products/preview?id=` | `features/products` | products services |
+| Trending products and categories | dashboard, products and categories | product analytics |
+| Revenue by category and product | `/revenue` | `revenueService.breakdown()` |
 
 ## UI kit (development only)
 

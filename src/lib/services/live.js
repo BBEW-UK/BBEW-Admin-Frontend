@@ -30,6 +30,38 @@ export async function countOf(path, params = {}) {
   return data.total;
 }
 
+const LOOKUP_TTL_MS = 60_000;
+let orderLookupCache = null;
+
+/**
+ * Customer and invoice by order id. Payments and refunds from the API carry only the
+ * order's id and reference, so their lists read names and invoice numbers from the latest
+ * orders and invoices (LIVE_LIST_LIMIT each). Best effort: without orders:VIEW or
+ * invoices:VIEW, or for older orders, the entry is missing and screens show "—". Kept for
+ * a minute; `fresh` skips that.
+ * @param {{ fresh?: boolean }} [options]
+ * @returns {Promise<Map<string, { customer?: object, invoice?: { id: string, reference: string } }>>}
+ */
+export function orderLookup({ fresh = false } = {}) {
+  if (!fresh && orderLookupCache && Date.now() - orderLookupCache.at < LOOKUP_TTL_MS) return orderLookupCache.promise;
+  const promise = (async () => {
+    const [orders, invoices] = await Promise.all([collectPages('/admin/orders').catch(() => []), collectPages('/admin/invoices').catch(() => [])]);
+    const map = new Map(orders.map((o) => [o.id, { customer: liveCustomer(o) }]));
+    for (const i of invoices) {
+      const entry = map.get(i.orderId) ?? { customer: liveCustomer(i) };
+      map.set(i.orderId, { ...entry, invoice: { id: i.id, reference: i.reference } });
+    }
+    return map;
+  })();
+  orderLookupCache = { at: Date.now(), promise };
+  return promise;
+}
+
+/** The account on an API row, in the screens' customer shape. `type` is null when the API gives none. */
+export function liveCustomer({ accountId, accountName, accountType }) {
+  return { id: accountId, name: accountName, company: null, code: null, email: null, type: accountType ? (accountType === 'TRADE' ? 'TRADE' : 'REGULAR') : null, accountType: accountType ?? null };
+}
+
 let staffNames = null;
 
 /**

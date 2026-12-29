@@ -42,6 +42,9 @@ export const VAT_LABELS = {
   EXEMPT: 'Exempt',
 };
 
+/** UK VAT percentages by category, for display. */
+export const VAT_PERCENTS = { STANDARD: '20%', REDUCED: '5%', ZERO: '0%', EXEMPT: 'Exempt' };
+
 export const RELATION_LABELS = {
   ACCESSORY: 'Accessory',
   ALTERNATIVE: 'Alternative',
@@ -145,4 +148,11 @@ export function todayStamp() {
   const d = new Date();
   const pad = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/** What is wrong with a typed discount percentage, or null. Up to two decimals, above 0 and below 100. */
+export function discountError(text) {
+  const value = String(text ?? '').trim();
+  if (!/^\d{1,2}(\.\d{1,2})?$/.test(value) || Number(value) === 0) return 'Type a percentage above 0 and below 100.';
+  return null;
 }

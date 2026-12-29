@@ -42,7 +42,7 @@ export function AdminShell({ children }) {
         <TopBar onOpenSearch={openSearch} />
         {/* Sticks just under the mobile top bar, or under the desktop top bar from lg. */}
         <MockDataStrip className="sticky top-[var(--topbar-h)] z-20 lg:top-[var(--desktop-topbar-h)]" />
-        <div className="mx-auto w-full max-w-6xl px-4 pt-5 sm:px-6 lg:px-8 lg:pt-8">{children}</div>
+        <div className="mx-auto w-full max-w-7xl px-4 pt-5 sm:px-6 lg:px-8 lg:pt-8">{children}</div>
       </main>
       <CommandPalette open={searchOpen} onClose={closeSearch} />
     </div>

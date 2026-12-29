@@ -1,6 +1,6 @@
 'use client';
 
-import { Archive, ArrowLeft, CircleAlert, CircleCheck, RefreshCw, Save, Send, Trash2, Undo2 } from 'lucide-react';
+import { Archive, ArrowLeft, CircleAlert, CircleCheck, Eye, RefreshCw, Save, Send, Trash2, Undo2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -13,6 +13,7 @@ import { ChipPicker } from '@/components/ui/ChipPicker';
 import { Dialog } from '@/components/ui/Dialog';
 import { SelectField, TextArea, TextField } from '@/components/ui/Field';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States';
+import { Switch } from '@/components/ui/Switch';
 import { ApiError, errorMessage, fieldErrors } from '@/lib/api/errors';
 import { useAuth } from '@/lib/auth/AuthProvider';
 import { PERMISSIONS } from '@/lib/auth/permissions';
@@ -23,18 +24,20 @@ import {
   SKU_PATTERN,
   SLUG_PATTERN,
   VAT_LABELS,
+  VAT_PERCENTS,
   VAT_RATES,
   VISIBILITIES,
   VISIBILITY_HINTS,
   VISIBILITY_LABELS,
   categoryOptions,
+  discountError,
 } from '@/lib/catalogue';
 import { cn } from '@/lib/cn';
 import { formatDateTime, humanize } from '@/lib/format';
 import { useResource } from '@/lib/hooks/useResource';
 import { useTaxonomy } from '@/lib/hooks/useTaxonomy';
 import { duration, ease } from '@/lib/motion';
-import { productsService } from '@/lib/services/catalogue';
+import { MERCHANDISING_FEATURES, productsService } from '@/lib/services/catalogue';
 
 import { ProductLinks } from './ProductLinks';
 import { ProductDocuments, ProductImages } from './ProductMedia';
@@ -57,6 +60,8 @@ const EMPTY_FORM = {
   orderIncrement: '1',
   maxOrderQuantity: '',
   vatRate: 'STANDARD',
+  sponsored: false,
+  discountPercent: '',
   visibility: 'PUBLIC',
   restrictedRangeId: '',
   tagIds: [],
@@ -82,6 +87,8 @@ function fromProduct(p) {
     orderIncrement: String(p.orderIncrement),
     maxOrderQuantity: p.maxOrderQuantity === null ? '' : String(p.maxOrderQuantity),
     vatRate: p.vatRate,
+    sponsored: Boolean(p.sponsored),
+    discountPercent: p.discountPercent ? String(p.discountPercent) : '',
     visibility: p.visibility,
     restrictedRangeId: p.restrictedRange?.id ?? '',
     tagIds: p.tags.map((t) => t.id),
@@ -97,17 +104,24 @@ const SECTIONS = [
   { id: 'categories', label: 'Categories' },
   { id: 'descriptions', label: 'Descriptions' },
   { id: 'specifications', label: 'Specifications' },
-  { id: 'selling', label: 'Selling & VAT' },
+  { id: 'selling', label: 'Selling, VAT & offers' },
   { id: 'visibility', label: 'Visibility' },
   { id: 'search', label: 'Tags & search' },
   { id: 'images', label: 'Images', saved: true },
   { id: 'documents', label: 'Documents', saved: true },
+  { id: 'sub-products', label: 'Sub-products', saved: true },
   { id: 'links', label: 'Linked products', saved: true },
 ];
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const optional = (text) => (text.trim() ? text.trim() : null);
 const whole = (text) => (/^\d+$/.test(text.trim()) ? Number(text.trim()) : NaN);
+
+/** Sponsoring and the product's own discount, which only the mock stores (MERCHANDISING_FEATURES). */
+const merchandising = (form) => ({
+  ...(MERCHANDISING_FEATURES.sponsored && { sponsored: form.sponsored }),
+  ...(MERCHANDISING_FEATURES.discount && { discountPercent: form.discountPercent.trim() ? Number(form.discountPercent) : null }),
+});
 
 /**
  * Checks the form and turns it into an API body. `baseline` (the saved product's form)
@@ -131,6 +145,7 @@ function toBody(form, baseline, specs, creating) {
     else if (min >= 1 && max < min) errors.maxOrderQuantity = 'Must be at least the minimum.';
     else if (step >= 1 && max % step !== 0) errors.maxOrderQuantity = `Must be a multiple of the increment (${step}).`;
   }
+  if (form.discountPercent.trim() && discountError(form.discountPercent)) errors.discountPercent = discountError(form.discountPercent);
   if (form.visibility === 'RESTRICTED' && !form.restrictedRangeId) errors.restrictedRangeId = 'Choose the range of accounts.';
 
   const attributes = [];
@@ -158,6 +173,7 @@ function toBody(form, baseline, specs, creating) {
     orderIncrement: step,
     maxOrderQuantity: max,
     vatRate: form.vatRate,
+    ...merchandising(form),
     visibility: form.visibility,
     restrictedRangeId: form.visibility === 'RESTRICTED' ? form.restrictedRangeId : null,
     tagIds: form.tagIds,
@@ -185,6 +201,7 @@ function toBody(form, baseline, specs, creating) {
     orderIncrement: whole(baseline.orderIncrement),
     maxOrderQuantity: baseline.maxOrderQuantity ? whole(baseline.maxOrderQuantity) : null,
     vatRate: baseline.vatRate,
+    ...merchandising(baseline),
     visibility: baseline.visibility,
     restrictedRangeId: baseline.visibility === 'RESTRICTED' ? baseline.restrictedRangeId : null,
     tagIds: baseline.tagIds,
@@ -221,6 +238,10 @@ function errorsFromApi(error, specs) {
     case 'SLUG_TAKEN':
     case 'SLUG_REQUIRED':
       return { slug: message };
+    case 'INVALID_DISCOUNT':
+      return { discountPercent: error.message };
+    case 'SUB_PRODUCT_CATEGORY':
+      return { primaryCategoryId: error.message };
     case 'INVALID_QUANTITY_RULES':
       return { minOrderQuantity: error.message };
     case 'RESTRICTED_RANGE_REQUIRED':
@@ -274,7 +295,7 @@ export function ProductEditor({ productId }) {
   const canDelete = can(PERMISSIONS.CATALOGUE_DELETE);
   const readOnly = !canEdit;
 
-  const lookups = useTaxonomy({ categories: true, brands: true, tags: true, ranges: true, attributes: true });
+  const lookups = useTaxonomy({ categories: true, brands: true, tags: true, attributes: true });
   const loaded = useResource(() => (productId ? productsService.get(productId) : Promise.resolve(null)), [productId ?? '']);
 
   const [product, setProduct] = useState(null);
@@ -433,10 +454,10 @@ export function ProductEditor({ productId }) {
 
   return (
     <>
-      <BackLink />
+      <BackLink productId={productId} />
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3 lg:mb-7">
         <div className="min-w-0 flex-1 basis-64">
-          <h1 className="font-display text-title font-medium tracking-[-0.3px] text-fg lg:tracking-[-0.5px]">
+          <h1 className="font-display text-title tracking-[-0.3px] text-fg lg:tracking-[-0.5px]">
             {creating ? 'Add product' : product.name}
           </h1>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-caption text-muted">
@@ -541,6 +562,7 @@ export function ProductEditor({ productId }) {
             <div className="flex flex-col gap-4">
               <SelectField
                 label="Primary category"
+                error={errors.primaryCategoryId}
                 value={form.primaryCategoryId}
                 onChange={(e) =>
                   update({
@@ -591,14 +613,54 @@ export function ProductEditor({ productId }) {
             />
           </Section>
 
-          <Section n={5} id="selling" title="Selling & VAT" description="Quantities are whole selling units. The minimum and maximum must be multiples of the increment (sold in boxes of 10: increment 10).">
+          <Section n={5} id="selling" title="Selling, VAT & offers" description="Quantities are whole selling units. The minimum and maximum must be multiples of the increment (sold in boxes of 10: increment 10).">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <SelectField label="Selling unit" value={form.sellingUnit} onChange={set('sellingUnit')} disabled={readOnly} options={SELLING_UNITS.map((u) => ({ value: u, label: humanize(u) }))} />
-              <SelectField label="VAT rate" value={form.vatRate} onChange={set('vatRate')} disabled={readOnly} options={VAT_RATES.map((v) => ({ value: v, label: VAT_LABELS[v] }))} />
-              <span className="hidden lg:block" />
               <TextField label="Minimum order" inputMode="numeric" value={form.minOrderQuantity} onChange={set('minOrderQuantity')} error={errors.minOrderQuantity} disabled={readOnly} />
               <TextField label="Order increment" inputMode="numeric" value={form.orderIncrement} onChange={set('orderIncrement')} error={errors.orderIncrement} disabled={readOnly} />
               <TextField label="Maximum order" inputMode="numeric" value={form.maxOrderQuantity} onChange={set('maxOrderQuantity')} error={errors.maxOrderQuantity} disabled={readOnly} placeholder="No maximum" />
+            </div>
+            <div className="mt-5 grid grid-cols-1 gap-x-6 gap-y-3 border-t border-border pt-4 sm:grid-cols-2">
+              <div>
+                <Switch
+                  label="Charge VAT"
+                  description="Off for products sold without VAT (exempt)."
+                  checked={form.vatRate !== 'EXEMPT'}
+                  onChange={(on) => update({ vatRate: on ? (baseline.vatRate === 'EXEMPT' ? 'STANDARD' : baseline.vatRate) : 'EXEMPT' })}
+                  disabled={readOnly}
+                />
+                {form.vatRate !== 'EXEMPT' && (
+                  <SelectField
+                    label="VAT rate"
+                    className="mt-2"
+                    value={form.vatRate}
+                    onChange={set('vatRate')}
+                    disabled={readOnly}
+                    options={VAT_RATES.filter((v) => v !== 'EXEMPT').map((v) => ({ value: v, label: `${VAT_LABELS[v]} (${VAT_PERCENTS[v]})` }))}
+                  />
+                )}
+              </div>
+              {MERCHANDISING_FEATURES.discount && (
+                <TextField
+                  label="Discount (%)"
+                  inputMode="decimal"
+                  value={form.discountPercent}
+                  onChange={set('discountPercent')}
+                  error={errors.discountPercent}
+                  disabled={readOnly}
+                  placeholder="No discount"
+                  hint="Off both the retail and the Trade price. Customers see the usual price struck through."
+                />
+              )}
+              {MERCHANDISING_FEATURES.sponsored && (
+                <Switch
+                  label="Sponsored"
+                  description="Promoted on the storefront and marked “Sponsored”."
+                  checked={form.sponsored}
+                  onChange={(sponsored) => update({ sponsored })}
+                  disabled={readOnly}
+                />
+              )}
             </div>
           </Section>
 
@@ -606,7 +668,8 @@ export function ProductEditor({ productId }) {
             <fieldset className="flex flex-col gap-3" disabled={readOnly}>
               <legend className="sr-only">Visibility</legend>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {VISIBILITIES.map((v) => (
+                {/* Restricted ranges are no longer set up here; a product that already has one keeps it until changed. */}
+                {VISIBILITIES.filter((v) => v !== 'RESTRICTED' || baseline.visibility === 'RESTRICTED').map((v) => (
                   <label
                     key={v}
                     className={cn(
@@ -619,28 +682,20 @@ export function ProductEditor({ productId }) {
                       name="visibility"
                       value={v}
                       checked={form.visibility === v}
-                      onChange={() => update({ visibility: v, restrictedRangeId: v === 'RESTRICTED' ? form.restrictedRangeId : '' })}
-                      className="mt-0.5 size-4 shrink-0 accent-fg"
+                      onChange={() => update({ visibility: v, restrictedRangeId: v === 'RESTRICTED' ? baseline.restrictedRangeId : '' })}
+                      className="mt-0.5 size-4 shrink-0 accent-link"
                     />
                     <span>
-                      <span className="block text-body font-medium text-fg">{VISIBILITY_LABELS[v]}</span>
+                      <span className="block text-body font-semibold text-fg">{VISIBILITY_LABELS[v]}</span>
                       <span className="block text-meta text-muted">{VISIBILITY_HINTS[v]}</span>
                     </span>
                   </label>
                 ))}
               </div>
-              {form.visibility === 'RESTRICTED' && (
-                <SelectField
-                  label="Restricted range"
-                  value={form.restrictedRangeId}
-                  onChange={set('restrictedRangeId')}
-                  error={errors.restrictedRangeId}
-                  options={[
-                    { value: '', label: lookups.ranges.data ? 'Choose a range…' : 'Loading ranges…', disabled: true },
-                    ...(lookups.ranges.data ?? []).map((r) => ({ value: r.id, label: `${r.name} (${r.accountCount} accounts)` })),
-                  ]}
-                  hint="Manage ranges and their accounts under Catalogue setup."
-                />
+              {form.visibility === 'RESTRICTED' && product?.restrictedRange && (
+                <p className="text-caption text-muted">
+                  Range: <span className="font-semibold text-fg">{product.restrictedRange.name}</span>
+                </p>
               )}
             </fieldset>
           </Section>
@@ -654,7 +709,7 @@ export function ProductEditor({ productId }) {
                 value={form.tagIds}
                 onChange={(tagIds) => update({ tagIds })}
                 disabled={readOnly}
-                options={(lookups.tags.data ?? []).map((t) => ({ value: t.id, label: t.name }))}
+                options={(lookups.tags.data ?? []).map((t) => ({ value: t.id, label: t.name, colour: t.colour }))}
                 placeholder="Add a tag…"
                 emptyText="No tags."
               />
@@ -680,7 +735,10 @@ export function ProductEditor({ productId }) {
               <Section n={9} id="documents" title="Documents" description="Saved as you go.">
                 <ProductDocuments product={product} canEdit={canEdit} onChange={onMediaChange} />
               </Section>
-              <Section n={10} id="links" title="Linked products" description="Saved as you go, in the order shown.">
+              <Section n={10} id="sub-products" title="Sub-products" description="Other sizes, colours or packs of this product. Customers choose between them on this product’s page, each with its own price. Only products from the same category.">
+                <ProductLinks kind="sub" product={product} canEdit={canEdit} onSaved={onLinksSaved} />
+              </Section>
+              <Section n={11} id="links" title="Linked products" description="Accessories, alternatives and related products. Saved as you go, in the order shown.">
                 <ProductLinks product={product} canEdit={canEdit} onSaved={onLinksSaved} />
               </Section>
             </>
@@ -698,6 +756,14 @@ export function ProductEditor({ productId }) {
               <Button type="submit" form="product-form" icon={Save} fullWidth className="mt-4" loading={saving} disabled={!creating && !dirty}>
                 {creating ? 'Create draft' : 'Save changes'}
               </Button>
+            )}
+            {!creating && (
+              <>
+                <Button variant="secondary" icon={Eye} fullWidth className="mt-2" href={`/products/preview?id=${product.id}`}>
+                  Preview customer page
+                </Button>
+                {dirty && <p className="mt-1.5 text-meta text-muted">The preview shows the last saved version.</p>}
+              </>
             )}
             {!creating && canPublish && (
               <div className="mt-2 flex flex-col gap-2">
@@ -801,11 +867,12 @@ export function ProductEditor({ productId }) {
   );
 }
 
-function BackLink() {
+/** Back to the product's details page, or to the list from a new product. */
+function BackLink({ productId }) {
   return (
-    <Link href="/products" className="-ml-2 mb-2 inline-flex h-11 items-center gap-1.5 rounded-md px-2 text-caption text-muted hover:text-fg">
+    <Link href={productId ? `/products/view?id=${productId}` : '/products'} className="-ml-2 mb-2 inline-flex h-11 items-center gap-1.5 rounded-md px-2 text-caption text-muted hover:text-fg">
       <ArrowLeft aria-hidden className="size-4" />
-      Products
+      {productId ? 'Product details' : 'Products'}
     </Link>
   );
 }
@@ -813,7 +880,7 @@ function BackLink() {
 function Section({ n, id, title, description, children }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 rounded-lg border border-border bg-surface p-4 shadow-card sm:p-5 lg:scroll-mt-28">
-      <h2 id={`${id}-title`} className="flex items-baseline gap-2 text-h5 font-medium text-fg">
+      <h2 id={`${id}-title`} className="flex items-baseline gap-2 text-section text-fg">
         <span className="text-caption tabular-nums text-subtle">{n}.</span>
         {title}
       </h2>
@@ -829,11 +896,11 @@ function PublishPanel({ product, dirty }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-body font-medium text-fg">Status</p>
+        <p className="text-body font-semibold text-fg">Status</p>
         <StatusBadge status={product.status} />
       </div>
       <div>
-        <p className="mb-1.5 text-body font-medium text-fg">Ready to publish</p>
+        <p className="mb-1.5 text-body font-semibold text-fg">Ready to publish</p>
         {problems.length === 0 ? (
           <p className="flex items-start gap-2 text-body text-success">
             <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0" />

@@ -47,14 +47,21 @@ the top of every screen, including sign-in, whenever it is on.
 | Abandoned baskets | `GET /carts/abandoned?inactiveHours=24&page=&pageSize=` | `services/baskets.js` |
 | Inventory | `GET /inventory/warehouses`, `GET /inventory/stock?q=&status=&warehouseId=&page=`, `GET …/stock/:productId`, `GET`/`POST /inventory/adjustments`, `POST …/transfers`, `PUT …/thresholds`, `PUT …/incoming`, `GET …/movements?type=&cursor=` | `services/inventory.js` |
 | Pricing | `GET`/`POST /pricing/price-lists`, `PATCH …/:id`, `GET`/`PUT …/:id/prices`, `POST …/:id/prices/remove`; `GET`/`POST /pricing/customer-groups`, `GET`/`PATCH …/:id`, `PUT`/`DELETE …/:id/members/:accountId`; `GET /pricing/accounts/:id`, `PUT …/price-list`, `POST …/agreed-prices`, `DELETE /pricing/agreed-prices/:id`; `GET`/`POST /pricing/promotions`, `PATCH …/:id`; `POST /pricing/preview` | `services/pricing.js` |
+| Payments | `GET /payments?status=&page=`, `GET …/:id`, `POST …/:id/sync`, `POST …/:id/refund` (held payments), `GET /payments/orders/:orderId`, `GET /payments/reconciliation?from=&to=`, `GET /payments/events?state=FAILED`, `POST …/events/:id/retry` | `services/payments.js` |
+| Refunds | `GET`/`POST /refunds`, `GET …/:id`, `POST …/:id/sync` | `services/refunds.js` |
+| Invoices, credit notes | `GET /invoices?search=&page=`, `GET …/:id`, `GET …/:id/pdf`, `POST …/:id/resend`, `GET /invoices/export?from=&to=`; the same under `/credit-notes`; `GET /orders/export` | `services/invoices.js`, `services/creditNotes.js`, `services/orders.js` |
 | Customer 360 activity | `GET /orders?accountId=`, `GET /quotes?accountId=&status=` | `services/customers.js` |
 
 Lists are cursor-paginated: services return `{ items, nextCursor }` (from
-`meta.nextCursor`) and screens use `usePagedResource` with a **Load more** button.
+`meta.nextCursor`) and screens use `usePagedResource` with `useCursorPages` and
+numbered pages (**Load more** on the import review and the Trade applications board).
 Document downloads use `apiDownload()`, which returns a Blob with the same refresh and CSRF
 handling as `apiRequest`; `saveBlob()` saves it. The API doesn't expose
 `Content-Disposition` through CORS, so CSV file names are made in the panel
 (`bbew-products-<date>.csv`).
+
+Refunds send an `Idempotency-Key` header (`apiRequest(path, { headers })`, key from
+`useIdempotencyKey`), so repeating a request never refunds twice.
 
 Uploads pass a `FormData` body (`fileBody(file)`, field `file`): `apiRequest` then leaves
 out the JSON `Content-Type` so the browser sets the multipart boundary. Media URLs in
@@ -122,7 +129,7 @@ declare a `permission`, and buttons check theirs. A user who loses their last ro
 
 ## Wiring a module to the real API
 
-When a backend module ships (e.g. Invoices):
+When a backend module ships (e.g. Marketing):
 
 1. Read its OpenAPI schema in Swagger UI.
 2. Add a `live` object next to `mock` in `src/lib/services/<module>.js` with the same

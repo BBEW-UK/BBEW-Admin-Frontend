@@ -1,23 +1,25 @@
 import { ApiError, ApiNotAvailableError } from '@/lib/api/errors';
-import { apiRequest } from '@/lib/api/http';
+import { apiDownload, apiRequest, toQuery } from '@/lib/api/http';
+import { IS_MOCK } from '@/lib/config';
 import { createCollection } from '@/lib/mock/collection';
-import { commerceProducts, orders as seed, parties } from '@/lib/mock/commerce';
+import { commerceProducts, creditNotes as mockCreditNotes, invoices as mockInvoices, orders as seed, parties, payments as mockPayments } from '@/lib/mock/commerce';
+import { formatDayMonth } from '@/lib/format';
 import { delay } from '@/lib/mock/delay';
 import { addMoney, fromPennies, MOCK_NOW, mockId, mulMoney, pennies, sumMoney, vatOf } from '@/lib/mock/seed';
 
 import { actorName, collectPages, countOf, staffNameLookup } from './live';
+import { summaryOf } from './reports';
 import { clone, defineService } from './service';
 
 /**
  * Orders (BBEW-Backend docs/api/orders.md, ADR 0009). An order has separate statuses:
- * the order itself, fulfilment and payment (refund status arrives with payments in
- * Phase 6). The status tabs follow the API, not the Stitch designs (decision 19 Dec 2026).
+ * the order itself, fulfilment, payment and refund. The status tabs follow the API, not the Stitch designs (decision 19 Dec 2026).
  */
 export const ORDER_STATUSES = ['PLACED', 'CONFIRMED', 'COMPLETED', 'CANCELLED'];
 export const FULFILMENT_STATUSES = ['PENDING', 'PROCESSING', 'DELAYED', 'DISPATCHED', 'READY_FOR_COLLECTION', 'DELIVERED', 'COLLECTED', 'CANCELLED'];
 export const FULFILMENT_METHODS = ['DELIVERY', 'COLLECTION'];
-/** Payment statuses: the mock's until payments ship (Phase 6); live orders are AWAITING_PAYMENT. */
-export const PAYMENT_STATUSES = ['AWAITING_PAYMENT', 'PAID', 'PENDING', 'INVOICED', 'OVERDUE', 'FAILED', 'REFUNDED', 'PARTIALLY_REFUNDED', 'VOIDED'];
+/** Payment statuses. INVOICED and OVERDUE are mock only: Trade orders on terms, which the API does not have. */
+export const PAYMENT_STATUSES = ['AWAITING_PAYMENT', 'PAID', 'CANCELLED', ...(IS_MOCK ? ['INVOICED', 'OVERDUE'] : [])];
 export const CUSTOMER_TYPES = ['REGULAR', 'TRADE', 'GUEST'];
 export const CARRIERS = ['DPD UK', 'Royal Mail', 'DHL Parcel UK', 'UPS UK', 'Parcelforce'];
 export const CANCEL_REASONS = ['Customer requested cancellation', 'Duplicate order', 'Stock shortage', 'Payment failed', 'Suspected fraud'];
@@ -31,20 +33,28 @@ const GOODS_RELEASED = ['DISPATCHED', 'READY_FOR_COLLECTION', 'DELIVERED', 'COLL
 
 /**
  * What staff may do next, by the backend's rules. Live order details carry `actions`
- * from the API; list rows and mock orders work it out here.
- * @returns {{ canConfirm: boolean, canCancel: boolean, nextFulfilmentSteps: string[] }}
+ * from the API; list rows and mock orders work it out here. An order can be confirmed
+ * only once it is paid (or, in the mock, sold on Trade terms).
+ * @returns {{ canConfirm: boolean, canCancel: boolean, canSetTracking: boolean, nextFulfilmentSteps: string[] }}
  */
 export function orderActions(order) {
   if (order.actions) return order.actions;
   return {
-    canConfirm: order.status === 'PLACED',
+    canConfirm: order.status === 'PLACED' && ['PAID', 'INVOICED'].includes(order.paymentStatus),
     canCancel: ['PLACED', 'CONFIRMED'].includes(order.status) && !GOODS_RELEASED.includes(order.fulfilmentStatus),
+    canSetTracking: order.deliveryMethod === 'DELIVERY' && ['DISPATCHED', 'DELIVERED'].includes(order.fulfilmentStatus),
     nextFulfilmentSteps: order.status === 'CONFIRMED' ? (FULFILMENT_NEXT[order.deliveryMethod]?.[order.fulfilmentStatus] ?? []) : [],
   };
 }
 
-/** Staff edits to lines (design 48) are mock-only: the API has none yet. */
-export const canEditLines = (order) => ['PLACED', 'CONFIRMED'].includes(order.status) && !GOODS_RELEASED.includes(order.fulfilmentStatus);
+/** Orders staff placed for a customer; the rest came from the customer (website or accepted quote). */
+export const isAdminOrder = (order) => order.channel === 'MANUAL';
+
+/**
+ * Staff may change the lines of orders staff created, until the goods leave; an order the
+ * customer placed is never edited for them (ADR 0017). Mock-only: the API has no edits yet.
+ */
+export const canEditLines = (order) => isAdminOrder(order) && ['PLACED', 'CONFIRMED'].includes(order.status) && !GOODS_RELEASED.includes(order.fulfilmentStatus);
 
 const orders = createCollection(seed, {
   tabs: Object.fromEntries(ORDER_STATUSES.map((s) => [s, (o) => o.status === s])),
@@ -54,7 +64,18 @@ const orders = createCollection(seed, {
 const now = () => new Date(MOCK_NOW).toISOString();
 let manualSeq = 10482;
 const ACTOR = 'Eleanor Wright';
-const withActions = (o) => ({ ...o, lineCount: o.lines.length, actions: orderActions({ ...o, actions: undefined }) });
+const withActions = (o) => ({ ...o, lineCount: o.lines.length, actions: orderActions({ ...o, actions: undefined }), documents: mockDocuments(o) });
+
+/** The order's invoice, payment and credit notes, as the live detail gets from the payments API. */
+function mockDocuments(o) {
+  const invoice = mockInvoices.find((i) => i.orderId === o.id);
+  return {
+    invoice: invoice ? { id: invoice.id, number: invoice.number } : null,
+    paymentId: mockPayments.find((p) => p.orderId === o.id && p.status === 'SUCCEEDED')?.id ?? null,
+    creditNotes: mockCreditNotes.filter((c) => c.orderNumber === o.orderNumber && ['ISSUED', 'APPLIED'].includes(c.status)).map((c) => ({ id: c.id, number: c.number, totalIncVat: c.totalIncVat })),
+    canRefund: o.paymentStatus === 'PAID' && o.refundStatus !== 'REFUNDED',
+  };
+}
 const deliverySettings = { flatRateNet: '9.95', freeOverNet: '150.00', vatRate: 'STANDARD', updatedAt: '2026-12-01T09:00:00.000Z' };
 
 function refuse(message) {
@@ -90,7 +111,7 @@ function bucketByDay(list, days, nowMs) {
     const age = Math.floor((nowMs - Date.parse(o.placedAt)) / 86_400_000);
     if (age >= 0 && age < days) buckets[days - 1 - age] += 1;
   }
-  return buckets.map((value, i) => ({ label: i === days - 1 ? 'Today' : `${days - 1 - i}d ago`, value }));
+  return buckets.map((value, i) => ({ label: formatDayMonth(new Date(nowMs - (days - 1 - i) * 86_400_000)), value }));
 }
 
 const mock = {
@@ -109,23 +130,7 @@ const mock = {
 
   async trend(days = 30, { customerType } = {}) {
     await delay(250);
-    return bucketByDay(orders.items.filter((x) => !customerType || x.customer.type === customerType), days, Date.parse(MOCK_NOW));
-  },
-
-  /** Payment figures (design 49). */
-  async paymentSummary() {
-    await delay(250);
-    const all = orders.items;
-    const count = (statuses) => all.filter((o) => statuses.includes(o.paymentStatus)).length;
-    return {
-      paid: count(['PAID']),
-      pending: count(['PENDING', 'INVOICED']),
-      failed: count(['FAILED']),
-      overdue: count(['OVERDUE']),
-      collected: sumMoney(all.filter((o) => o.paymentStatus === 'PAID').map((o) => o.totalIncVat)),
-      invoices: all.filter((o) => o.invoiceNumber).length,
-      refunded: count(['REFUNDED', 'PARTIALLY_REFUNDED']),
-    };
+    return bucketByDay(orders.items.filter((x) => !customerType || x.customer.type === customerType), days, MOCK_NOW);
   },
 
   /** Fulfilment figures (design 50). */
@@ -141,23 +146,33 @@ const mock = {
       readyForCollection: count(['READY_FOR_COLLECTION']),
       delivered: count(['DELIVERED', 'COLLECTED']),
       trackingMissing: all.filter((o) => o.fulfilmentStatus === 'DISPATCHED' && !o.delivery.trackingNumber).length,
-      onTimePercent: 97.8,
     };
+  },
+
+  /** Click & Collect figures: collection orders by counter step. */
+  async collectionSummary() {
+    await delay(250);
+    const all = orders.items.filter((o) => o.deliveryMethod === 'COLLECTION' && ['CONFIRMED', 'COMPLETED'].includes(o.status));
+    const count = (statuses) => all.filter((o) => statuses.includes(o.fulfilmentStatus)).length;
+    return { toPrepare: count(['PENDING', 'PROCESSING']), delayed: count(['DELAYED']), ready: count(['READY_FOR_COLLECTION']), collected: count(['COLLECTED']) };
   },
 
   async confirm(id, note) {
     const current = await orders.get(id);
-    if (!orderActions(current).canConfirm) throw refuse('Only a placed order can be confirmed.');
+    if (!orderActions(current).canConfirm) throw refuse(current.status === 'PLACED' ? 'This order has not been paid yet.' : 'Only a placed order can be confirmed.');
     return withActions(
       await orders.update(id, (o) => ({ status: 'CONFIRMED', timeline: [...o.timeline, { label: 'Order confirmed', at: now(), by: ACTOR, note: note || undefined }] })),
     );
   },
 
-  /** Move fulfilment one step (designs 46 and 50). Reaching delivered or collected completes the order. */
+  /**
+   * Move fulfilment one step (designs 46 and 50). Delivered or collected
+   * completes the order.
+   */
   async fulfil(id, status, note, extra = {}) {
     const current = await orders.get(id);
     if (!orderActions(current).nextFulfilmentSteps.includes(status)) throw refuse(`This order cannot move to ${status.toLowerCase().replace(/_/g, ' ')} now.`);
-    const done = ['DELIVERED', 'COLLECTED'].includes(status);
+    const done = status === 'DELIVERED' || status === 'COLLECTED';
     return withActions(
       await orders.update(id, (o) => ({
         fulfilmentStatus: status,
@@ -172,12 +187,16 @@ const mock = {
     );
   },
 
-  /** Dispatch with carrier details (designs 50 and 173). Carrier and tracking are mock-only fields. */
+  /** Dispatch with carrier details (designs 50 and 173). The API does not keep the parcel count. */
   async dispatch(id, { carrier, trackingNumber, parcels, note }) {
     const current = await orders.get(id);
     return mock.fulfil(id, 'DISPATCHED', note || `${carrier} · ${trackingNumber}`, {
       delivery: { ...current.delivery, carrier, trackingNumber, parcels: Number(parcels) || current.delivery.parcels },
     });
+  },
+  /** Adds or corrects the tracking of a dispatched delivery. */
+  async setTracking(id, { carrier, trackingNumber }) {
+    return withActions(await orders.update(id, (o) => ({ delivery: { ...o.delivery, carrier, trackingNumber } })));
   },
 
   async cancel(id, reason) {
@@ -189,7 +208,8 @@ const mock = {
         status: 'CANCELLED',
         fulfilmentStatus: 'CANCELLED',
         cancelReason: reason,
-        paymentStatus: o.paymentStatus === 'PAID' ? 'REFUNDED' : 'VOIDED',
+        // Cancelling never refunds a paid order: staff do that from Refunds.
+        paymentStatus: o.paymentStatus === 'PAID' ? 'PAID' : 'CANCELLED',
         timeline: [...o.timeline, { label: 'Order cancelled', at: now(), by: ACTOR, note: reason }],
       })),
     );
@@ -204,6 +224,7 @@ const mock = {
    * recalculated here, standing in for the backend.
    */
   async editLines(id, lines, reason) {
+    if (!canEditLines(await orders.get(id))) throw refuse('Only an order created by staff can be edited, until it is dispatched.');
     return withActions(
       await orders.update(id, (o) => {
         const next = o.lines
@@ -216,7 +237,7 @@ const mock = {
         const totals = totalsFor(next, o.deliveryExVat);
         return {
           lines: next,
-          items: next.map((l) => ({ sku: l.sku, name: l.name, sellingUnit: l.unit, quantity: l.quantity, unitPriceExVat: l.unitPriceExVat, lineTotalExVat: l.lineTotalExVat })),
+          items: next.map((l) => ({ sku: l.sku, name: l.name, imageUrl: l.imageUrl, sellingUnit: l.unit, quantity: l.quantity, unitPriceExVat: l.unitPriceExVat, lineTotalExVat: l.lineTotalExVat })),
           ...totals,
           outstanding: fromPennies(Math.max(0, pennies(totals.totalIncVat) - pennies(o.amountPaid))),
           timeline: [...o.timeline, { label: 'Order edited', at: now(), by: ACTOR, note: reason }],
@@ -252,13 +273,14 @@ const mock = {
       placedAt: now(),
       status: 'PLACED',
       fulfilmentStatus: 'PENDING',
-      paymentStatus: paymentMethod === 'TRADE_INVOICE' ? 'INVOICED' : 'PENDING',
+      paymentStatus: paymentMethod === 'TRADE_INVOICE' ? 'INVOICED' : 'AWAITING_PAYMENT',
+      refundStatus: 'NONE',
       paymentMethod,
       deliveryMethod,
       delivery: { carrier: deliveryMethod === 'DELIVERY' ? carrier : null, service: deliveryMethod === 'DELIVERY' ? 'Standard' : 'Trade counter collection', trackingNumber: null, parcels: 1, estimatedAt: null, address: { name: party.company ?? party.name, ...party.address } },
       poReference: poReference || null,
-      lines: draft.lines.map(({ productId, sku, name, brand, unit, quantity, regularUnitExVat, unitPriceExVat, discountExVat, lineTotalExVat }) => ({ productId, sku, name, brand, unit, quantity, regularUnitExVat, unitPriceExVat, discountExVat, lineTotalExVat })),
-      items: draft.lines.map((l) => ({ sku: l.sku, name: l.name, sellingUnit: l.unit, quantity: l.quantity, unitPriceExVat: l.unitPriceExVat, lineTotalExVat: l.lineTotalExVat })),
+      lines: draft.lines.map(({ productId, sku, name, imageUrl, brand, unit, quantity, regularUnitExVat, unitPriceExVat, discountExVat, lineTotalExVat }) => ({ productId, sku, name, imageUrl, brand, unit, quantity, regularUnitExVat, unitPriceExVat, discountExVat, lineTotalExVat })),
+      items: draft.lines.map((l) => ({ sku: l.sku, name: l.name, imageUrl: l.imageUrl, sellingUnit: l.unit, quantity: l.quantity, unitPriceExVat: l.unitPriceExVat, lineTotalExVat: l.lineTotalExVat })),
       subtotalExVat: draft.subtotalExVat,
       discountExVat: draft.discountExVat,
       deliveryExVat: draft.deliveryExVat,
@@ -328,7 +350,7 @@ function fromSummary(o) {
     paymentStatus: o.paymentStatus,
     paymentMethod: null,
     deliveryMethod: o.fulfilmentMethod,
-    delivery: { carrier: null, service: null, trackingNumber: null, parcels: null, estimatedAt: null, address: null },
+    delivery: { carrier: o.carrier ?? null, service: null, trackingNumber: o.trackingNumber ?? null, parcels: null, estimatedAt: null, address: null },
     poReference: o.poReference,
     lines: null,
     lineCount: o.lineCount,
@@ -337,6 +359,7 @@ function fromSummary(o) {
   };
 }
 
+const DIMENSION_LABELS = { FULFILMENT: 'Fulfilment', PAYMENT: 'Payment', REFUND: 'Refund' };
 const HISTORY_LABELS = { PLACED: 'Order placed', CONFIRMED: 'Order confirmed', COMPLETED: 'Order completed', CANCELLED: 'Order cancelled' };
 
 function addressOf(a) {
@@ -344,8 +367,29 @@ function addressOf(a) {
   return { name: a.companyName || a.contactName, contact: a.contactName, line1: a.line1, line2: a.line2, town: a.townCity, county: a.county, postcode: a.postcode, phone: a.phone };
 }
 
+const PROVIDER_METHOD = { STRIPE: 'STRIPE', PAYPAL: 'PAYPAL', FAKE: 'TEST_PAYMENT' };
+
+/** An order's payment figures and documents, from GET /admin/payments/orders/:id. */
+function paymentDetails(money) {
+  if (!money) return { paymentMethod: null, invoiceNumber: null, amountPaid: null, outstanding: null, documents: { invoice: null, paymentId: null, creditNotes: [], canRefund: false, unavailable: true } };
+  const paid = money.payments.find((p) => p.status === 'SUCCEEDED');
+  return {
+    paymentMethod: paid ? PROVIDER_METHOD[paid.provider] : null,
+    invoiceNumber: money.invoice?.reference ?? null,
+    amountPaid: paid?.amount ?? '0.00',
+    // An order is paid in full or not at all.
+    outstanding: money.paymentStatus === 'AWAITING_PAYMENT' ? money.totalGross : '0.00',
+    documents: {
+      invoice: money.invoice ? { id: money.invoice.id, number: money.invoice.reference } : null,
+      paymentId: paid?.id ?? null,
+      creditNotes: money.creditNotes.map((c) => ({ id: c.id, number: c.reference, totalIncVat: c.totalGross })),
+      canRefund: Boolean(money.refundable) && Number(money.refundable.remainingAmount) > 0,
+    },
+  };
+}
+
 /** An order detail from the API, in the screens' shape. */
-function fromDetail(o, names) {
+function fromDetail(o, names, money) {
   const delivery = addressOf(o.deliveryAddress) ?? addressOf(o.billingAddress);
   const history = [...(o.history ?? [])].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
   return {
@@ -368,9 +412,9 @@ function fromDetail(o, names) {
     couponCode: o.couponCode,
     cancelReason: o.cancelReason,
     delivery: {
-      carrier: null,
+      carrier: o.carrier ?? null,
       service: o.fulfilmentMethod === 'COLLECTION' ? 'Collection' : 'Delivery',
-      trackingNumber: null,
+      trackingNumber: o.trackingNumber ?? null,
       parcels: null,
       estimatedAt: null,
       collectionPoint: o.collectionPoint,
@@ -401,10 +445,10 @@ function fromDetail(o, names) {
     vatAmount: o.totals.totalVat,
     totalIncVat: o.totals.totalGross,
     vatBreakdown: o.totals.vatBreakdown,
-    amountPaid: null,
-    outstanding: null,
+    paymentDueAt: o.paymentDueAt,
+    ...paymentDetails(money),
     timeline: history.map((h) => ({
-      label: h.dimension === 'ORDER' ? (HISTORY_LABELS[h.toStatus] ?? `Order ${h.toStatus.toLowerCase()}`) : `${h.dimension === 'FULFILMENT' ? 'Fulfilment' : 'Payment'}: ${h.toStatus.toLowerCase().replace(/_/g, ' ')}`,
+      label: h.dimension === 'ORDER' ? (HISTORY_LABELS[h.toStatus] ?? `Order ${h.toStatus.toLowerCase()}`) : `${DIMENSION_LABELS[h.dimension] ?? 'Status'}: ${h.toStatus.toLowerCase().replace(/_/g, ' ')}`,
       at: h.createdAt,
       by: actorName(names, h, o.accountName),
       note: h.note ?? undefined,
@@ -414,7 +458,12 @@ function fromDetail(o, names) {
   };
 }
 
-const detail = async (promise) => fromDetail(await promise, await staffNameLookup());
+/** Payment details need payments:VIEW; without it the order still opens, showing "—". */
+const detail = async (promise) => {
+  const order = await promise;
+  const [names, money] = await Promise.all([staffNameLookup(), apiRequest(`/admin/payments/orders/${order.id}`).catch(() => null)]);
+  return fromDetail(order, names, money);
+};
 
 /** API query from the list screen's tab, search and filters. */
 function liveQuery({ tab, q, filters = {} } = {}) {
@@ -443,11 +492,12 @@ const live = {
   },
   get: (id) => detail(apiRequest(`/admin/orders/${id}`)),
 
-  /** Counts only: the API has no order totals, and money is never added up here. */
+  /** The split by type and the values cover every order, so they are left out for one customer type. */
   async summary({ customerType: type } = {}) {
     if (type === 'GUEST') throw guestsNotYet();
     const count = (params) => countOf('/admin/orders', params);
-    const [total, placed, confirmed, completed, cancelled, processing, dispatched, ready, delayed] = await Promise.all([
+    const [all, total, placed, confirmed, completed, cancelled, processing, dispatched, ready, delayed] = await Promise.all([
+      !type || type === 'ALL' ? summaryOf('orders') : null,
       count({}),
       count({ status: 'PLACED' }),
       count({ status: 'CONFIRMED' }),
@@ -458,7 +508,7 @@ const live = {
       count({ fulfilmentStatus: 'READY_FOR_COLLECTION' }),
       count({ fulfilmentStatus: 'DELAYED' }),
     ]);
-    return { total, placed, confirmed, completed, cancelled, processing, dispatched: dispatched + ready, delayed, retail: null, trade: null, guest: null, totalValueIncVat: null, averageOrderValueIncVat: null };
+    return { total, placed, confirmed, completed, cancelled, processing, dispatched: dispatched + ready, delayed, retail: all?.retail ?? null, trade: all?.trade ?? null, guest: null, totalValueIncVat: all?.totalValueIncVat ?? null, averageOrderValueIncVat: all?.averageOrderValueIncVat ?? null };
   },
   async trend(days = 30, { customerType: type } = {}) {
     if (type === 'GUEST') throw guestsNotYet();
@@ -467,10 +517,12 @@ const live = {
     const rows = await collectPages('/admin/orders', { from: from.toISOString(), to: to.toISOString() });
     return bucketByDay(rows, days, to.getTime());
   },
-  paymentSummary: notYet('Payments', 'Phase 6'),
+  /** One row per order, with every total (the list rows have only the gross). */
+  exportCsv: (period) => apiDownload(`/admin/orders/export${toQuery(period)}`),
   async deliverySummary() {
     const count = (params) => countOf('/admin/orders', params);
-    const [awaiting, processing, delayed, dispatched, readyForCollection, delivered, collected] = await Promise.all([
+    const [all, awaiting, processing, delayed, dispatched, readyForCollection, delivered, collected] = await Promise.all([
+      summaryOf('orders'),
       count({ status: 'CONFIRMED', fulfilmentStatus: 'PENDING' }),
       count({ status: 'CONFIRMED', fulfilmentStatus: 'PROCESSING' }),
       count({ fulfilmentStatus: 'DELAYED' }),
@@ -479,14 +531,26 @@ const live = {
       count({ fulfilmentStatus: 'DELIVERED' }),
       count({ fulfilmentStatus: 'COLLECTED' }),
     ]);
-    return { awaiting, processing, delayed, dispatched, readyForCollection, delivered: delivered + collected, trackingMissing: null, onTimePercent: null };
+    return { awaiting, processing, delayed, dispatched, readyForCollection, delivered: delivered + collected, trackingMissing: all?.trackingMissing ?? null };
+  },
+  async collectionSummary() {
+    const count = (params) => countOf('/admin/orders', { method: 'COLLECTION', ...params });
+    const [pending, processing, delayed, ready, collected] = await Promise.all([
+      count({ status: 'CONFIRMED', fulfilmentStatus: 'PENDING' }),
+      count({ status: 'CONFIRMED', fulfilmentStatus: 'PROCESSING' }),
+      count({ fulfilmentStatus: 'DELAYED' }),
+      count({ fulfilmentStatus: 'READY_FOR_COLLECTION' }),
+      count({ fulfilmentStatus: 'COLLECTED' }),
+    ]);
+    return { toPrepare: pending + processing, delayed, ready, collected };
   },
 
   confirm: (id, note) => detail(apiRequest(`/admin/orders/${id}/confirm`, { method: 'POST', body: note ? { note } : {} })),
-  fulfil: (id, status, note) => detail(apiRequest(`/admin/orders/${id}/fulfilment`, { method: 'POST', body: { status, ...(note ? { note } : {}) } })),
-  /** The API keeps no carrier or tracking fields yet: they go into the history note. */
+  fulfil: (id, status, note, extra = {}) => detail(apiRequest(`/admin/orders/${id}/fulfilment`, { method: 'POST', body: { status, ...(note ? { note } : {}), ...extra } })),
   dispatch: (id, { carrier, trackingNumber, note }) =>
-    live.fulfil(id, 'DISPATCHED', [note, carrier && trackingNumber ? `${carrier} · ${trackingNumber}` : carrier || trackingNumber].filter(Boolean).join(' · ') || undefined),
+    live.fulfil(id, 'DISPATCHED', note, { carrier: carrier || null, trackingNumber: trackingNumber || null }),
+  setTracking: (id, { carrier, trackingNumber }) =>
+    detail(apiRequest(`/admin/orders/${id}/tracking`, { method: 'PUT', body: { carrier: carrier || null, trackingNumber: trackingNumber || null } })),
   cancel: (id, reason) => detail(apiRequest(`/admin/orders/${id}/cancel`, { method: 'POST', body: { reason } })),
   addNote: (id, text) => detail(apiRequest(`/admin/orders/${id}/notes`, { method: 'POST', body: { body: text } })),
 

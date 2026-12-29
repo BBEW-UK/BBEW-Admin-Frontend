@@ -132,7 +132,7 @@ function Editor({ quotation: q }) {
           {q.requestMessage}
         </p>
       )}
-      <div className="grid items-start gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
         <div className="flex flex-col gap-4 lg:col-span-2">
           <Panel title="1. Trade account" description={q ? 'The account that asked for this quote.' : 'Quotes are for approved, active Trade accounts only.'}>
             {q ? null : parties.data ? (
@@ -159,7 +159,7 @@ function Editor({ quotation: q }) {
             )}
           </Panel>
           <Panel title="2. Validity and delivery">
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <TextField label="Valid until" type="date" value={validUntil} onChange={(e) => setValidUntil(e.target.value)} hint={`Blank: ${DEFAULT_VALIDITY_DAYS} days from sending`} />
               <SelectField label="Delivery" value={delivery} onChange={(e) => setDelivery(e.target.value)} options={DELIVERY} />
               <TextField label="Project name" value={projectName} onChange={(e) => setProjectName(e.target.value)} placeholder="Optional" />
@@ -169,7 +169,7 @@ function Editor({ quotation: q }) {
             {party ? <QuotationLines value={lines} onChange={setLines} priced={priced.data?.lines} customerType={party.type} /> : <p className="text-caption text-muted">Choose the Trade account first.</p>}
           </Panel>
           <Panel title="4. Notes">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <TextArea label="Note to the customer (optional)" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Prices include next-day delivery to site." />
               <TextArea label="Internal note (optional)" rows={3} value={internalNote} onChange={(e) => setInternalNote(e.target.value)} placeholder="Margin checked against supplier price list." />
             </div>

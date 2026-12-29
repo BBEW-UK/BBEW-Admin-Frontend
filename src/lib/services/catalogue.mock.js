@@ -12,7 +12,11 @@ import {
   VISIBILITIES,
   slugify,
 } from '@/lib/catalogue';
+import { productSamples } from '@/lib/mock/catalogue';
 import { delay } from '@/lib/mock/delay';
+import { TAG_COLOUR_PATTERN } from '@/lib/tagColours';
+import { stockOf, stockTotals } from '@/lib/mock/inventory';
+import { fromPennies, pennies } from '@/lib/mock/seed';
 import { MOCK_STAFF_USER, mockStore } from '@/lib/mock/store';
 
 import { clone, paginate } from './service';
@@ -81,6 +85,8 @@ function categoryDto(c) {
     depth: depthOf(c),
     sortOrder: c.sortOrder,
     isActive: c.isActive,
+    hiddenReason: c.hiddenReason ?? null,
+    isFeatured: Boolean(c.isFeatured),
     seoTitle: c.seoTitle,
     seoDescription: c.seoDescription,
     productCount: db().products.filter((p) => productCategoryIds(p).includes(c.id)).length,
@@ -255,6 +261,25 @@ const ref = (x) => (x ? { id: x.id, name: x.name } : null);
 const sluggedRef = (x) => (x ? { id: x.id, name: x.name, slug: x.slug } : null);
 const sortedImages = (p) => [...p.images].sort((a, b) => a.sortOrder - b.sortOrder);
 
+const VAT_MULTIPLIER = { STANDARD: 1.2, REDUCED: 1.05, ZERO: 1, EXEMPT: 1 };
+
+/** A price in pennies with VAT, and the same price after the product's own discount. */
+function priced(netPennies, p) {
+  const rate = VAT_MULTIPLIER[p.vatRate];
+  const price = (net) => ({ net: fromPennies(Math.round(net)), gross: fromPennies(Math.round(net * rate)) });
+  return { ...price(netPennies), sale: p.discountPercent ? price(netPennies * (1 - p.discountPercent / 100)) : null };
+}
+
+/** Sample prices are kept with 20% VAT; the price without VAT is what stays fixed. */
+const retailNet = (p) => (productSamples[p.sku] ? pennies(productSamples[p.sku].priceIncVat) / 1.2 : null);
+
+/** Sample price, and the stock Inventory shows; a product added in this session has neither. */
+function commercial(p) {
+  const net = retailNet(p);
+  const price = net === null ? null : priced(net, p);
+  return { priceIncVat: price?.gross ?? null, salePriceIncVat: price?.sale?.gross ?? null, stock: stockTotals(stockOf(p)) };
+}
+
 function summary(p) {
   return {
     id: p.id,
@@ -266,9 +291,33 @@ function summary(p) {
     brand: ref(db().brands.find((b) => b.id === p.brandId)),
     primaryCategory: sluggedRef(categoryById(p.primaryCategoryId)),
     mainImageUrl: sortedImages(p)[0]?.url ?? null,
+    sponsored: Boolean(p.sponsored),
+    discountPercent: p.discountPercent ?? null,
+    vatRate: p.vatRate,
     version: p.version,
     updatedAt: p.updatedAt,
+    ...commercial(p),
   };
+}
+
+/** A linked product: enough to show it as a card with its own price. */
+const linkedDto = (p) => {
+  const { id, sku, name, slug, status, visibility, primaryCategory, mainImageUrl, priceIncVat, salePriceIncVat } = summary(p);
+  return { id, sku, name, slug, status, visibility, primaryCategory, mainImageUrl, priceIncVat, salePriceIncVat };
+};
+
+const subProductIds = (p) => p.relations.filter((r) => r.type === 'SUB_PRODUCT').map((r) => r.productId);
+
+/** Sub-products are shown on their parent's page, so all of them share its category. */
+function assertSubProductCategory(p) {
+  const stranger = subProductIds(p).map(productById).find((x) => x && x.primaryCategoryId !== p.primaryCategoryId);
+  if (stranger) {
+    throw fail('SUB_PRODUCT_CATEGORY', `“${stranger.name}” is in another category, so it can’t be a sub-product of “${p.name}”.`, 409);
+  }
+  const parent = db().products.find((x) => x.id !== p.id && subProductIds(x).includes(p.id));
+  if (parent && parent.primaryCategoryId !== p.primaryCategoryId) {
+    throw fail('SUB_PRODUCT_CATEGORY', `This is a sub-product of “${parent.name}”, so it must stay in the same category. Take it off that product first.`, 409);
+  }
 }
 
 function detail(p) {
@@ -316,6 +365,8 @@ function detail(p) {
     orderIncrement: p.orderIncrement,
     maxOrderQuantity: p.maxOrderQuantity,
     vatRate: p.vatRate,
+    sponsored: Boolean(p.sponsored),
+    discountPercent: p.discountPercent ?? null,
     keywords: p.keywords,
     seoTitle: p.seoTitle,
     seoDescription: p.seoDescription,
@@ -323,7 +374,7 @@ function detail(p) {
     tags: p.tagIds
       .map((id) => db().tags.find((t) => t.id === id))
       .filter(Boolean)
-      .map(sluggedRef)
+      .map((t) => ({ ...sluggedRef(t), colour: t.colour }))
       .sort((a, b) => a.name.localeCompare(b.name)),
     specifications,
     images: sortedImages(p),
@@ -333,7 +384,7 @@ function detail(p) {
       .filter((r) => r.product)
       .map((r) => ({
         type: r.type,
-        product: { id: r.product.id, sku: r.product.sku, name: r.product.name, slug: r.product.slug, status: r.product.status, visibility: r.product.visibility },
+        product: linkedDto(r.product),
       })),
     publishProblems: publishProblems(p),
     version: p.version,
@@ -376,6 +427,8 @@ function applyFields(p, body) {
   set('metadata');
   set('sellingUnit');
   set('vatRate');
+  set('sponsored', Boolean);
+  set('discountPercent');
   set('visibility');
   set('restrictedRangeId');
   set('minOrderQuantity');
@@ -411,6 +464,10 @@ function applyFields(p, body) {
   if (!SELLING_UNITS.includes(next.sellingUnit) || !VAT_RATES.includes(next.vatRate) || !VISIBILITIES.includes(next.visibility)) {
     throw fail('VALIDATION_ERROR', 'Choose a valid selling unit, VAT rate and visibility.');
   }
+  if (next.discountPercent && !(next.discountPercent > 0 && next.discountPercent < 100)) {
+    throw fail('INVALID_DISCOUNT', 'The discount must be more than 0% and less than 100%.');
+  }
+  if (body.primaryCategoryId !== undefined) assertSubProductCategory(next);
   assertQuantities(next);
   if ((next.visibility === 'RESTRICTED') !== Boolean(next.restrictedRangeId)) {
     throw fail(
@@ -500,6 +557,8 @@ function createProduct(body) {
     orderIncrement: 1,
     maxOrderQuantity: null,
     vatRate: 'STANDARD',
+    sponsored: false,
+    discountPercent: null,
     keywords: null,
     seoTitle: null,
     seoDescription: null,
@@ -548,6 +607,15 @@ function touchMedia(p) {
   p.updatedAt = now();
 }
 
+/** Sample prices: Trade is 12% under retail; the product's own discount comes off both. */
+function pricesOf(p) {
+  const { packSize = null } = productSamples[p.sku] ?? {};
+  const net = retailNet(p);
+  if (net === null) return { retail: null, trade: null, packSize, retailPerItem: null };
+  const retail = priced(net, p);
+  return { retail, trade: priced(net * 0.88, p), packSize, retailPerItem: packSize ? fromPennies(Math.round(pennies((retail.sale ?? retail).gross) / packSize)) : null };
+}
+
 const products = {
   async list({ q, status, visibility, brandId, categoryId, tagId, rangeId, limit = 25, cursor } = {}) {
     await delay();
@@ -574,17 +642,43 @@ const products = {
     return detail(find(db().products, id, 'Product'));
   },
 
+  async pricing(id) {
+    await delay(250);
+    const p = find(db().products, id, 'Product');
+    return pricesOf(p);
+  },
   /**
-   * KPI figures. Status, visibility and category counts follow the data; sub-products,
-   * stock, offers, sponsorship and the 10,000-listing capacity are not in the API yet, so
-   * they are deterministic sample figures (every nth product).
+   * What the storefront's product page shows (admin preview): the product, its prices and
+   * stock, and its family — the parent and its sub-products, each with its own price.
+   */
+  async preview(id) {
+    await delay(300);
+    const p = find(db().products, id, 'Product');
+    const parent = subProductIds(p).length ? p : db().products.find((x) => subProductIds(x).includes(p.id));
+    const family = parent ? [parent, ...subProductIds(parent).map(productById).filter(Boolean)] : [];
+    const card = (x) => ({ ...linkedDto(x), pricing: pricesOf(x), stock: commercial(x).stock });
+    const shown = (x) => x.status === 'PUBLISHED' || x.id === p.id;
+    return {
+      product: detail(p),
+      pricing: pricesOf(p),
+      stock: commercial(p).stock,
+      family: clone(family.filter(shown).map(card)),
+      related: clone(p.relations.filter((r) => r.type !== 'SUB_PRODUCT').map((r) => productById(r.productId)).filter((x) => x && shown(x)).map(card)),
+    };
+  },
+  async stock(id) {
+    await delay(250);
+    return commercial(find(db().products, id, 'Product')).stock;
+  },
+
+  /**
+   * KPI figures. Status, visibility and category counts follow the data; stock
+   * counts follow the list's sample stock. The 10,000-listing capacity is a sample figure.
    */
   async summary() {
     await delay(300);
     const list = db().products;
     const count = (test) => list.filter(test).length;
-    const every = (n, offset = 0) => list.filter((_, i) => i % n === offset).length;
-    const withSubProducts = every(5, 1);
     return {
       total: list.length,
       published: count((p) => p.status === 'PUBLISHED'),
@@ -593,12 +687,12 @@ const products = {
       archived: count((p) => p.status === 'ARCHIVED'),
       tradeEnabled: count((p) => p.visibility === 'TRADE_ONLY' || p.visibility === 'TRADE_HIDDEN'),
       uncategorised: count((p) => !p.primaryCategoryId),
-      lowStock: every(9, 2),
-      outOfStock: every(17, 4),
-      withSubProducts,
-      subProducts: withSubProducts * 3,
-      onOffer: every(7, 3),
-      sponsored: every(11, 5),
+      lowStock: count((p) => commercial(p).stock.status === 'LOW_STOCK'),
+      outOfStock: count((p) => commercial(p).stock.status === 'OUT_OF_STOCK'),
+      withSubProducts: count((p) => subProductIds(p).length > 0),
+      subProducts: new Set(list.flatMap(subProductIds)).size,
+      onOffer: count((p) => Boolean(p.discountPercent)),
+      sponsored: count((p) => p.sponsored),
       capacity: 10000,
     };
   },
@@ -636,7 +730,9 @@ const products = {
       if (r.productId === id) throw fail('INVALID_RELATION', 'A product cannot be linked to itself.');
       if (!productById(r.productId)) throw unknown('relations', 'linked product');
     }
-    p.relations = relations.map(({ productId, type }) => ({ productId, type }));
+    const next = { ...p, relations: relations.map(({ productId, type }) => ({ productId, type })) };
+    assertSubProductCategory(next);
+    p.relations = next.relations;
     touchMedia(p);
     return detail(p);
   },
@@ -733,6 +829,12 @@ const products = {
           return updateProduct(p.id, { visibility: action.visibility, restrictedRangeId: action.restrictedRangeId ?? null });
         case 'SET_BRAND':
           return updateProduct(p.id, { brandId: action.brandId });
+        case 'SET_SPONSORED':
+          return updateProduct(p.id, { sponsored: action.sponsored });
+        case 'SET_DISCOUNT':
+          return updateProduct(p.id, { discountPercent: action.discountPercent });
+        case 'SET_VAT':
+          return updateProduct(p.id, { vatRate: action.vatRate });
         case 'ADD_TAGS':
           return updateProduct(p.id, { tagIds: [...p.tagIds, ...action.tagIds] });
         case 'REMOVE_TAGS':
@@ -1212,6 +1314,12 @@ function inUse(what, message, counts) {
 const brandDto = (b) => clone({ ...b, productCount: db().products.filter((p) => p.brandId === b.id).length });
 const tagDto = (t) => clone({ ...t, productCount: db().products.filter((p) => p.tagIds.includes(t.id)).length });
 
+function tagColour(value) {
+  if (!value) return null;
+  if (!TAG_COLOUR_PATTERN.test(value)) throw fail('VALIDATION_ERROR', 'Choose a colour for the tag.', 400, [{ path: 'colour', message: 'Use a colour like #375fc1.' }]);
+  return value.toLowerCase();
+}
+
 function rangeDto(r) {
   const { accountIds, ...rest } = r;
   return clone({
@@ -1240,12 +1348,9 @@ const taxonomy = {
   // ---- KPI figures the API has no data for (sample figures; nulls in live mode)
   async categoryExtras() {
     await delay(250);
-    const { categories, products: list } = db();
+    const { products: list } = db();
     const categorised = list.filter((p) => p.primaryCategoryId).length;
     return {
-      draft: categories.filter((_, i) => i % 9 === 4).length,
-      archived: categories.filter((_, i) => i % 13 === 6).length,
-      featured: Math.min(6, categories.filter((c) => !c.parentId && c.isActive).length),
       categorisedProducts: categorised,
       uncategorisedProducts: list.length - categorised,
     };
@@ -1279,6 +1384,8 @@ const taxonomy = {
       description: text(body.description),
       sortOrder: body.sortOrder ?? 0,
       isActive: body.isActive ?? true,
+      hiddenReason: body.hiddenReason ?? null,
+      isFeatured: body.isFeatured ?? false,
       seoTitle: text(body.seoTitle),
       seoDescription: text(body.seoDescription),
       createdAt: now(),
@@ -1296,7 +1403,8 @@ const taxonomy = {
     const current = find(db().categories, id, 'Category');
     const next = { ...current };
     if (body.parentId !== undefined) placeCategory(next, body.parentId);
-    for (const field of ['name', 'sortOrder', 'isActive']) if (body[field] !== undefined) next[field] = body[field];
+    for (const field of ['name', 'sortOrder', 'isActive', 'hiddenReason', 'isFeatured']) if (body[field] !== undefined) next[field] = body[field];
+    if (next.isActive) next.hiddenReason = null;
     for (const field of ['description', 'seoTitle', 'seoDescription']) if (body[field] !== undefined) next[field] = text(body[field]);
     if (body.slug !== undefined) next.slug = slugFor(body.slug, next.name);
     next.name = next.name.trim();
@@ -1426,7 +1534,7 @@ const taxonomy = {
 
   async createTag(body) {
     await delay(400);
-    const tag = { id: newId(), name: String(body.name ?? '').trim(), slug: slugFor(body.slug, body.name) };
+    const tag = { id: newId(), name: String(body.name ?? '').trim(), slug: slugFor(body.slug, body.name), colour: tagColour(body.colour) };
     assertUniqueName(db().tags, tag.name, null, 'tag');
     assertUniqueSlug(db().tags, tag.slug);
     db().tags.push(tag);
@@ -1439,6 +1547,7 @@ const taxonomy = {
     const next = { ...current };
     if (body.name !== undefined) next.name = body.name.trim();
     if (body.slug !== undefined) next.slug = slugFor(body.slug, next.name);
+    if (body.colour !== undefined) next.colour = tagColour(body.colour);
     assertUniqueName(db().tags, next.name, id, 'tag');
     assertUniqueSlug(db().tags, next.slug, id);
     Object.assign(current, next);

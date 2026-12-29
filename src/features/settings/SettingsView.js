@@ -64,7 +64,7 @@ export function SettingsView() {
       id: 'password',
       label: 'Password status',
       value: () => 'Set',
-      caption: () => 'Change it under Security',
+      caption: () => (access && !access.isOwner ? 'Changed by the main admin' : 'Change it under Security'),
       captionTone: 'success',
       onSelect: () => setTab('security'),
     },
@@ -105,7 +105,7 @@ export function SettingsView() {
 function Panel({ title, description, children }) {
   return (
     <section className="mb-4 rounded-lg border border-border bg-surface p-4 shadow-card sm:p-5">
-      <h2 className="font-medium text-fg">{title}</h2>
+      <h2 className="text-section text-fg">{title}</h2>
       {description && <p className="mt-1 mb-4 text-caption text-muted">{description}</p>}
       {children}
     </section>
@@ -118,11 +118,11 @@ function ProfilePanel() {
     <>
     <Panel title="Profile" description="Profile editing arrives with the user-management API.">
       <div className="flex items-center gap-4">
-        <span className="grid size-14 place-items-center rounded-full bg-primary-soft text-h4 font-medium text-primary-ink">
+        <span className="grid size-14 place-items-center rounded-full bg-primary-soft text-h4 text-primary-ink">
           {initials(user.firstName, user.lastName)}
         </span>
         <div className="min-w-0">
-          <p className="truncate font-medium text-fg">
+          <p className="truncate font-semibold text-fg">
             {user.firstName} {user.lastName}
           </p>
           <p className="truncate text-caption text-muted">{user.email}</p>
@@ -216,7 +216,7 @@ function AppearancePanel() {
                   />
                 )}
                 <ThemePreview theme={option.value} />
-                <span className="flex items-center gap-1.5 px-0.5 text-body font-medium text-fg">
+                <span className="flex items-center gap-1.5 px-0.5 text-body font-semibold text-fg">
                   <Icon aria-hidden className={cn('size-4 shrink-0', selected ? 'text-primary-ink' : 'text-muted')} />
                   {option.label}
                 </span>
@@ -265,7 +265,7 @@ function MiniApp({ theme }) {
 }
 
 function SecurityPanel() {
-  const { changePassword, logoutAll } = useAuth();
+  const { access, changePassword, logoutAll } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
   const [form, setForm] = useState({ current: '', next: '', confirm: '' });
@@ -313,6 +313,10 @@ function SecurityPanel() {
 
   return (
     <>
+      {/* Only the main admin changes passwords: their own here, everyone else's under Staff. */}
+      {access && !access.isOwner ? (
+        <Panel title="Password" description="Only the main admin can change your password. Ask them if you need a new one." />
+      ) : (
       <Panel title="Change password" description="Changing it signs you out on every other device.">
         <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
           <TextField label="Current password" type="password" autoComplete="current-password" value={form.current} onChange={set('current')} error={errors.current} />
@@ -333,6 +337,7 @@ function SecurityPanel() {
           </div>
         </form>
       </Panel>
+      )}
 
       <Panel title="Sessions" description="End every admin session for your account, including this one.">
         <Button variant="danger" icon={LogOut} onClick={() => setConfirmOpen(true)}>
@@ -378,7 +383,7 @@ function SystemPanel() {
 
   return (
     <Panel title="Connection" description="Where this app sends requests.">
-      <dl className="grid gap-4 text-body sm:grid-cols-2">
+      <dl className="grid grid-cols-1 gap-4 text-body sm:grid-cols-2">
         <div>
           <dt className="text-meta text-muted">API mode</dt>
           <dd className="mt-1">

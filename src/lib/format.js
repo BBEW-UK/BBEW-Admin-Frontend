@@ -11,13 +11,22 @@ const gbpCompact = new Intl.NumberFormat('en-GB', {
   notation: 'compact',
   maximumFractionDigits: 1,
 });
+const gbpShort = new Intl.NumberFormat('en-GB', {
+  style: 'currency',
+  currency: 'GBP',
+  notation: 'compact',
+  maximumFractionDigits: 2,
+});
 const integer = new Intl.NumberFormat('en-GB');
+const integerCompact = new Intl.NumberFormat('en-GB', { notation: 'compact', maximumFractionDigits: 1 });
 const dateFmt = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric',
   month: 'short',
   year: 'numeric',
   timeZone: 'Europe/London',
 });
+const dayMonthFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' });
+const timeFmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' });
 const dateTimeFmt = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric',
   month: 'short',
@@ -39,23 +48,44 @@ export function formatMoneyCompact(value) {
   return Number.isFinite(n) ? gbpCompact.format(n) : '—';
 }
 
+/**
+ * Money for cards and tables, where long amounts would overflow: whole up to £999.99,
+ * then "£1.23K", "£45.6K", "£1.2M". Documents (invoices, receipts), totals and price
+ * fields keep formatMoney, which is exact; show the exact amount as a tooltip beside
+ * this one.
+ */
+export function formatMoneyShort(value) {
+  if (value === null || value === undefined || value === '') return '—';
+  const n = Number(value);
+  if (!Number.isFinite(n)) return '—';
+  const size = Math.abs(n);
+  if (size < 1000) return gbp.format(n);
+  return (size < 10_000 ? gbpShort : gbpCompact).format(n);
+}
+
 export function formatInteger(value) {
   const n = Number(value);
   return Number.isFinite(n) ? integer.format(Math.round(n)) : '—';
 }
 
-/**
- * `part` as a share of `whole`, e.g. "82.4%" (one decimal, trailing ".0" dropped). For
- * counts only: money is never divided in the UI.
- */
-export function formatPercent(part, whole) {
-  if (!whole) return '0%';
-  const value = Math.round((Number(part) / Number(whole)) * 1000) / 10;
-  return `${Number.isFinite(value) ? value : 0}%`;
+/** Counts for cards: "9,480", then "12.3K", "1.2M". */
+export function formatIntegerShort(value) {
+  const n = Number(value);
+  return Number.isFinite(n) && Math.abs(n) >= 10_000 ? integerCompact.format(n) : formatInteger(value);
 }
 
 export function formatDate(iso) {
   return iso ? dateFmt.format(new Date(iso)) : '—';
+}
+
+/** "18 Dec": chart axes and other places where the year is obvious. */
+export function formatDayMonth(iso) {
+  return iso ? dayMonthFmt.format(new Date(iso)) : '—';
+}
+
+/** "08:00": hourly chart axes. */
+export function formatTime(iso) {
+  return iso ? timeFmt.format(new Date(iso)) : '—';
 }
 
 export function formatDateTime(iso) {

@@ -39,7 +39,7 @@ export function FileDrop({ onFiles, accept, multiple = false, title, hint, busy 
         take(e.dataTransfer.files);
       }}
       className={cn(
-        'relative flex items-center gap-3 rounded-lg border border-dashed bg-surface text-left transition-colors',
+        'relative flex items-center gap-3 rounded-lg border border-dashed bg-field text-left transition-colors',
         compact ? 'p-3' : 'flex-col justify-center px-6 py-8 text-center',
         over ? 'border-primary bg-primary-soft' : 'border-border-strong',
         off && 'opacity-60',
@@ -50,7 +50,7 @@ export function FileDrop({ onFiles, accept, multiple = false, title, hint, busy 
         {busy ? <Spinner className="size-5" /> : <UploadCloud aria-hidden className={compact ? 'size-5' : 'size-6'} />}
       </span>
       <span className="min-w-0 flex-1">
-        <label htmlFor={inputId} className={cn('block font-medium text-fg', !off && 'cursor-pointer underline-offset-2 hover:underline')}>
+        <label htmlFor={inputId} className={cn('block font-semibold text-fg', !off && 'cursor-pointer underline-offset-2 hover:underline')}>
           {busy ? 'Uploading…' : title}
         </label>
         {hint && <span className="mt-0.5 block text-meta text-muted">{hint}</span>}

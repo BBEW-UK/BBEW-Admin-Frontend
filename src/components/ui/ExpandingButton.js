@@ -15,9 +15,9 @@ import { spring } from '@/lib/motion';
  */
 
 const TONES = {
-  neutral: 'bg-surface text-fg border-border-strong hover:bg-surface-2',
+  neutral: 'bg-neutral-btn text-fg border-border-strong hover:bg-surface-2',
   primary: 'bg-primary text-primary-fg border-primary',
-  danger: 'bg-surface text-danger border-border-strong hover:bg-danger-soft hover:border-danger',
+  danger: 'bg-neutral-btn text-danger border-border-strong hover:bg-danger-soft hover:border-danger',
 };
 
 export function ExpandingButton({
@@ -52,7 +52,7 @@ export function ExpandingButton({
       onBlur={() => setActive(false)}
       whileTap={{ scale: 0.96 }}
       className={cn(
-        'inline-flex items-center justify-center overflow-hidden rounded-full border px-2.5 text-body font-medium',
+        'inline-flex items-center justify-center overflow-hidden rounded-full border px-2.5 text-body font-semibold',
         'disabled:cursor-not-allowed disabled:opacity-50',
         height,
         TONES[tone],

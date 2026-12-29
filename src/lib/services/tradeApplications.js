@@ -3,6 +3,7 @@ import { apiDownload, apiRequest, toQuery } from '@/lib/api/http';
 import { delay } from '@/lib/mock/delay';
 import { MOCK_STAFF_USER, accountSummary, mockStore } from '@/lib/mock/store';
 
+import { summaryOf } from './reports';
 import { clone, defineService, paginate, toPage, withinDays } from './service';
 
 /**
@@ -10,7 +11,8 @@ import { clone, defineService, paginate, toPage, withinDays } from './service';
  *
  * Methods:
  *   list({ status, accountId, limit, cursor }) → { items: Summary[], nextCursor }  (oldest first)
- *   summary()                                 → KPI counts, or null in live mode (no totals in the API)
+ *   summary()                                 → KPI counts
+ *   pendingCount()                            → number | null, for the sidebar (live: up to a minute old)
  *   get(applicationId)                        → Review (account, submittedBy, documents, decisions)
  *   decide(applicationId, { decision, message, internalNote }) → Review
  *   downloadDocument(applicationId, documentId) → Blob
@@ -37,13 +39,21 @@ export function canDecide(status, decision) {
 }
 
 const base = '/admin/trade-applications';
+let pendingCache = null;
 
 const live = {
   async list(query = {}) {
     return toPage(await apiRequest(`${base}${toQuery(query)}`, { withMeta: true }));
   },
-  /** The API pages applications without totals and has no summary endpoint yet. */
-  summary: async () => null,
+  summary: () => summaryOf('trade-applications'),
+  /** The sidebar's count: read on every navigation, so it may be a minute old. */
+  async pendingCount() {
+    if (!pendingCache || Date.now() - pendingCache.at > 60_000) {
+      const summary = await summaryOf('trade-applications');
+      pendingCache = { at: Date.now(), count: summary?.pending ?? null };
+    }
+    return pendingCache.count;
+  },
   get: (applicationId) => apiRequest(`${base}/${applicationId}`),
   decide: (applicationId, { decision, message, internalNote }) =>
     apiRequest(`${base}/${applicationId}/decisions`, {
@@ -128,6 +138,9 @@ const mock = {
     return { items: page.items.map(summary), nextCursor: page.nextCursor };
   },
 
+  async pendingCount() {
+    return (await mock.summary()).pending;
+  },
   async summary() {
     await delay(300);
     const now = Date.now();

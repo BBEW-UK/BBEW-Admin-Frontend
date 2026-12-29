@@ -61,7 +61,7 @@ export const Button = forwardRef(function Button(
   );
 
   const shared = cn(
-    'relative inline-flex shrink-0 select-none items-center justify-center rounded-md font-sans font-medium whitespace-nowrap outline-offset-2',
+    'relative inline-flex shrink-0 select-none items-center justify-center rounded-md font-sans font-semibold whitespace-nowrap outline-offset-2',
     'scale-100 transition-[transform,background-color] duration-100 ease-out',
     !isDisabled && 'active:scale-[0.96] data-[pressed=true]:scale-[0.96]',
     SIZES[size],

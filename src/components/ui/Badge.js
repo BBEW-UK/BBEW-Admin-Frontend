@@ -38,9 +38,9 @@ const STATUS_TONES = {
   // orders / payments / fulfilment
   PLACED: 'info',
   CONFIRMED: 'info',
-  PROCESSING: 'primary',
+  PROCESSING: 'warning',
   READY_FOR_COLLECTION: 'primary',
-  DISPATCHED: 'primary',
+  DISPATCHED: 'info',
   DELAYED: 'warning',
   DELIVERED: 'success',
   CANCELLED: 'neutral',
@@ -71,6 +71,8 @@ const STATUS_TONES = {
   VOIDED: 'neutral',
   PARTIALLY_REFUNDED: 'warning',
   SUCCEEDED: 'success',
+  AMOUNT_MISMATCH: 'danger',
+  DUPLICATE: 'warning',
   VERIFIED: 'success',
   NEEDS_REVIEW: 'warning',
   UNVERIFIED: 'neutral',
@@ -134,11 +136,13 @@ const STATUS_TONES = {
   REVOKED: 'neutral',
 };
 
-export function Badge({ tone = 'neutral', className, children }) {
+/** `wrap` lets long text break onto a second line in narrow places (KPI cards on phones). */
+export function Badge({ tone = 'neutral', wrap = false, className, children }) {
   return (
     <span
       className={cn(
-        'inline-flex h-6 items-center gap-1 whitespace-nowrap rounded-full border px-2 text-meta font-medium',
+        'inline-flex items-center gap-1 border px-2 text-meta font-semibold',
+        wrap ? 'max-w-full min-h-6 rounded-lg py-0.5' : 'h-6 whitespace-nowrap rounded-full',
         TONES[tone],
         className,
       )}
@@ -148,10 +152,17 @@ export function Badge({ tone = 'neutral', className, children }) {
   );
 }
 
-/** Badge for a backend enum value; label is the humanised value unless given. */
+/** Kinds, not statuses: these badges carry no dot. */
+const KINDS = new Set(['TRADE', 'RETAIL', 'REGULAR', 'GUEST', 'PUBLIC', 'TRADE_ONLY', 'TRADE_HIDDEN', 'RESTRICTED', 'HIDDEN']);
+
+/**
+ * Badge for a backend enum value; label is the humanised value unless given. Statuses show
+ * a dot before the label (admin review: "a label and a dot with every status colour").
+ */
 export function StatusBadge({ status, label, className }) {
   return (
-    <Badge tone={STATUS_TONES[status] ?? 'neutral'} className={className}>
+    <Badge tone={STATUS_TONES[status] ?? 'neutral'} className={cn('gap-1.5', className)}>
+      {!KINDS.has(status) && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-current" />}
       {label ?? humanize(status)}
     </Badge>
   );

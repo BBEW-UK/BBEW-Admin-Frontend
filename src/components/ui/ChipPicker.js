@@ -16,6 +16,7 @@ import { Select } from './Select';
  * @param {{ label: string, options: Array<{ value: string, label: string }>, value: string[],
  *   onChange: (value: string[]) => void, max?: number, placeholder?: string, hint?: string,
  *   error?: string, disabled?: boolean, emptyText?: string }} props
+ *   An option may have a `colour` (product tags): its chip shows a dot in it.
  */
 export function ChipPicker({ label, options, value, onChange, max, placeholder = 'Add…', hint, error, disabled = false, emptyText, className }) {
   const id = useId();
@@ -25,7 +26,7 @@ export function ChipPicker({ label, options, value, onChange, max, placeholder =
 
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
-      <label htmlFor={id} className="text-label font-medium text-fg">
+      <label htmlFor={id} className="text-label text-fg">
         {label}
       </label>
       <ul className="flex min-h-6 flex-wrap gap-1.5" aria-label={`${label}: chosen`}>
@@ -39,6 +40,7 @@ export function ChipPicker({ label, options, value, onChange, max, placeholder =
               transition={{ duration: duration.fast }}
               className="flex h-8 items-center gap-1 rounded-full border border-border bg-surface-2 pr-1 pl-3 text-body text-fg"
             >
+              {byValue.get(v)?.colour && <span aria-hidden className="mr-1 size-2.5 shrink-0 rounded-full" style={{ backgroundColor: byValue.get(v).colour }} />}
               <span className="max-w-56 truncate">{byValue.get(v)?.label ?? 'Unknown'}</span>
               {!disabled && (
                 <button
@@ -70,12 +72,12 @@ export function ChipPicker({ label, options, value, onChange, max, placeholder =
               label: full ? `Maximum of ${max} reached` : remaining.length === 0 ? 'Nothing more to add' : placeholder,
               disabled: true,
             },
-            ...remaining,
+            ...remaining.map(({ colour: _colour, ...option }) => option),
           ]}
         />
       )}
       {(error || hint) && (
-        <p id={`${id}-note`} className={cn('text-caption', error ? 'font-medium text-danger' : 'text-muted')}>
+        <p id={`${id}-note`} className={cn('text-caption', error ? 'font-semibold text-danger' : 'text-muted')}>
           {error ?? hint}
         </p>
       )}

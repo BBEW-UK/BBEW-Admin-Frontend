@@ -7,6 +7,7 @@ import { COMPANY, DocumentSheet } from '@/components/screens/DocumentSheet';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { TextArea, TextField } from '@/components/ui/Field';
+import { IS_MOCK } from '@/lib/config';
 import { errorMessage } from '@/lib/api/errors';
 import { formatDate, formatMoney } from '@/lib/format';
 
@@ -22,7 +23,7 @@ export function QuotationDocument({ quotation: q }) {
         { label: 'Valid until', value: q.validUntil ? formatDate(q.validUntil) : '30 days from sending' },
         { label: 'Currency', value: 'GBP (£)' },
       ]}
-      lines={q.lines.map((l) => ({ key: l.lineNumber ?? l.productId, name: l.discountPercent ? `${l.name} (−${l.discountPercent}%)` : l.name, sku: l.sku, quantity: l.quantity, unitPriceExVat: l.unitPriceExVat, lineTotalExVat: l.lineTotalExVat }))}
+      lines={q.lines.map((l) => ({ key: l.lineNumber ?? l.productId, name: l.discountPercent ? `${l.name} (−${l.discountPercent}%)` : l.name, sku: l.sku, imageUrl: l.imageUrl, quantity: l.quantity, unitPriceExVat: l.unitPriceExVat, lineTotalExVat: l.lineTotalExVat }))}
       totals={[
         { label: 'Subtotal ex VAT', value: formatMoney(q.subtotalExVat) },
         ...(q.discountExVat ? [{ label: 'Discounts', value: `−${formatMoney(q.discountExVat)}` }] : []),
@@ -30,7 +31,7 @@ export function QuotationDocument({ quotation: q }) {
         { label: 'UK VAT', value: formatMoney(q.vatAmount) },
         { label: 'Total inc VAT', value: formatMoney(q.totalIncVat), emphasis: true },
       ]}
-      note={`Prices are for this quotation only and do not change catalogue or account prices. Stock is not reserved until an order is placed. ${COMPANY.email}`}
+      note={`Prices are for this quotation only and do not change catalogue or account prices. Stock is not reserved until an order is placed.${IS_MOCK ? ` ${COMPANY.email}` : ''}`}
     />
   );
 }

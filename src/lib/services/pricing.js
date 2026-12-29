@@ -1,11 +1,12 @@
 import { ApiError, ApiNotAvailableError } from '@/lib/api/errors';
-import { apiRequest, toQuery } from '@/lib/api/http';
+import { apiRequest, mediaUrl, toQuery } from '@/lib/api/http';
 import { parties } from '@/lib/mock/commerce';
 import { delay } from '@/lib/mock/delay';
 import { accountPricing as accountSeed, agreedPrices as agreedSeed, customerGroups as groupSeed, priceLists as listSeed, prices as priceSeed, pricingProducts, promotions as promoSeed } from '@/lib/mock/pricing';
 import { fromPennies, MOCK_NOW, mockId, pennies } from '@/lib/mock/seed';
 
 import { collectPages, countOf } from './live';
+import { summaryOf } from './reports';
 import { clone, defineService } from './service';
 
 /**
@@ -82,7 +83,7 @@ const mock = {
       .map(product)
       .filter((p) => p && (!term || `${p.sku} ${p.name}`.toLowerCase().includes(term)))
       .map((p) => ({
-        product: { id: p.id, sku: p.sku, name: p.name, category: p.category },
+        product: { id: p.id, sku: p.sku, name: p.name, category: p.category, imageUrl: p.imageUrl },
         breaks: prices
           .filter((x) => x.listId === listId && x.productId === p.id)
           .sort((a, b) => a.minQuantity - b.minQuantity)
@@ -115,6 +116,32 @@ const mock = {
     if (l.kind !== 'CUSTOM') throw fail('STANDARD_PRICE_LIST', 'Retail and Trade lists always stay active.', 409);
     if (!isActive && (groups.some((g) => g.priceListId === id) || accounts.some((a) => a.priceListId === id))) throw fail('IN_USE', 'Groups or accounts use this list. Move them first.', 409);
     l.isActive = isActive;
+  },
+  /** Only a custom list that is switched off and unused can go, with its prices. */
+  async deleteList(id) {
+    await delay(320);
+    const index = lists.findIndex((x) => x.id === id);
+    if (index === -1) throw fail('NOT_FOUND', 'That price list no longer exists.', 404);
+    const l = lists[index];
+    if (l.kind !== 'CUSTOM') throw fail('STANDARD_PRICE_LIST', 'The Retail and Trade lists cannot be removed.', 409);
+    if (l.isActive) throw fail('PRICE_LIST_ACTIVE', 'Deactivate the list before you remove it.', 409);
+    if (groups.some((g) => g.priceListId === id) || accounts.some((a) => a.priceListId === id)) throw fail('IN_USE', 'Groups or accounts use this list. Move them first.', 409);
+    lists.splice(index, 1);
+    prices = prices.filter((x) => x.listId !== id);
+  },
+  /** Trade and Retail list prices side by side, for a quantity. */
+  async compare({ productId, quantity = 1 }) {
+    await delay(200);
+    const p = product(productId);
+    if (!p) return null;
+    const qty = Math.max(1, Number(quantity) || 1);
+    const [retail, tradeRow] = [lists[0].id, lists[1].id].map((listId) => breakPrice(listId, productId, qty));
+    const side = (row) => (row ? { ...pair(row.unitPrice), breakQuantity: row.minQuantity } : null);
+    return {
+      product: { id: p.id, sku: p.sku, name: p.name, imageUrl: p.imageUrl },
+      retail: side(retail),
+      trade: side(tradeRow),
+    };
   },
   products: async (q = '') => {
     const term = q.toLowerCase();
@@ -208,7 +235,7 @@ const mock = {
       group: group ? { id: group.id, name: group.name, priceList: lists.find((l) => l.id === group.priceListId) ?? null } : null,
       agreedPrices: agreed
         .filter((a) => a.accountId === accountId)
-        .map((a) => ({ ...clone(a), product: { id: a.productId, sku: product(a.productId)?.sku, name: product(a.productId)?.name }, unitPrice: pair(a.unitPrice), status: a.validTo && Date.parse(a.validTo) <= MOCK_NOW ? 'EXPIRED' : Date.parse(a.validFrom) > MOCK_NOW ? 'SCHEDULED' : 'ACTIVE' })),
+        .map((a) => ({ ...clone(a), product: { id: a.productId, sku: product(a.productId)?.sku, name: product(a.productId)?.name, imageUrl: product(a.productId)?.imageUrl }, unitPrice: pair(a.unitPrice), status: a.validTo && Date.parse(a.validTo) <= MOCK_NOW ? 'EXPIRED' : Date.parse(a.validFrom) > MOCK_NOW ? 'SCHEDULED' : 'ACTIVE' })),
     };
   },
   async setAccountList(accountId, priceListId) {
@@ -393,24 +420,24 @@ async function listItems(listId, params = {}) {
 }
 
 const live = {
-  /** Counts the API can give; agreed prices, breaks, coupons and accounts need a summary endpoint. */
   async summary() {
-    const [lists, groupRows, running, scheduled] = await Promise.all([
+    const [lists, groupRows, running, scheduled, counts] = await Promise.all([
       apiRequest(`${base}/price-lists`),
       apiRequest(`${base}/customer-groups`),
       countOf(`${base}/promotions`, { status: 'RUNNING' }),
       countOf(`${base}/promotions`, { status: 'SCHEDULED' }),
+      summaryOf('pricing'),
     ]);
     return {
       lists: lists.filter((l) => l.isActive).length,
       customLists: lists.filter((l) => l.kind === 'CUSTOM').length,
       groups: groupRows.length,
-      accountsWithPricing: null,
-      agreedPrices: null,
-      breaks: null,
+      accountsWithPricing: counts?.accountsWithOwnPricing ?? null,
+      agreedPrices: counts?.agreedPrices ?? null,
+      breaks: counts?.quantityBreaks ?? null,
       running,
       scheduled,
-      coupons: null,
+      coupons: counts?.coupons ?? null,
     };
   },
 
@@ -430,6 +457,17 @@ const live = {
   createList: ({ name, description }) =>
     apiRequest(`${base}/price-lists`, { method: 'POST', body: { name: name?.trim(), description: description || undefined } }),
   setListActive: (id, isActive) => apiRequest(`${base}/price-lists/${id}`, { method: 'PATCH', body: { isActive } }),
+  deleteList: (id) => apiRequest(`${base}/price-lists/${id}`, { method: 'DELETE' }),
+  /** Both list prices for a quantity. */
+  async compare({ productId, quantity = 1 }) {
+    const [data, item] = await Promise.all([apiRequest(`${base}/products/${productId}`), apiRequest(`/admin/catalogue/products/${productId}`)]);
+    const qty = Math.max(1, Number(quantity) || 1);
+    const side = (kind) => {
+      const row = (data.priceLists.find((l) => l.priceList.kind === kind)?.prices ?? []).filter((p) => p.minQuantity <= qty).sort((a, b) => b.minQuantity - a.minQuantity)[0];
+      return row ? { ...netOnly(row.unitPrice), breakQuantity: row.minQuantity } : null;
+    };
+    return { product: { id: item.id, sku: item.sku, name: item.name, imageUrl: mediaUrl(item.images?.[0]?.url) }, retail: side('RETAIL'), trade: side('TRADE') };
+  },
   async products(q = '') {
     const { data } = await apiRequest(`/admin/catalogue/products${toQuery({ q: q || undefined, limit: 10 })}`, { withMeta: true });
     return (data ?? []).map(({ id, sku, name }) => ({ id, sku, name }));

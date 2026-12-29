@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  BookOpenText,
   Boxes,
   ClipboardCheck,
   CreditCard,
@@ -11,11 +12,11 @@ import {
   LayoutDashboard,
   LifeBuoy,
   ListChecks,
+  Megaphone,
   Newspaper,
   Package,
   PanelsTopLeft,
   Palette,
-  PoundSterling,
   Receipt,
   RotateCcw,
   ScrollText,
@@ -25,6 +26,7 @@ import {
   ShoppingBasket,
   ShoppingCart,
   SlidersHorizontal,
+  Store,
   Undo2,
   UserCog,
   UserRound,
@@ -33,6 +35,8 @@ import {
 
 import { useAuth } from '@/lib/auth/AuthProvider';
 import { PERMISSIONS } from '@/lib/auth/permissions';
+import { useResource } from '@/lib/hooks/useResource';
+import { tradeApplicationsService } from '@/lib/services/tradeApplications';
 
 /**
  * Navigation. `mobile: true` items appear in the bottom bar (max 4; the 5th slot is
@@ -75,6 +79,7 @@ export const NAV_ITEMS = [
   { href: '/quotations', label: 'Quotations', icon: ScrollText, section: 'sales', permission: PERMISSIONS.QUOTES_VIEW },
   { href: '/baskets', label: 'Baskets', icon: ShoppingBasket, section: 'sales', permission: PERMISSIONS.CARTS_VIEW },
   { href: '/returns', label: 'Returns', icon: Undo2, section: 'sales' },
+  { href: '/orders/collection', label: 'Click & Collect', icon: Store, section: 'sales', permission: PERMISSIONS.ORDERS_VIEW },
 
   {
     href: '/products',
@@ -96,15 +101,16 @@ export const NAV_ITEMS = [
   },
   { href: '/imports', label: 'Imports', icon: FileUp, section: 'catalogue', permission: PERMISSIONS.CATALOGUE_VIEW },
 
-  { href: '/invoices', label: 'Invoices', icon: FileText, section: 'finance' },
-  { href: '/payments', label: 'Payments', icon: CreditCard, section: 'finance' },
-  { href: '/refunds', label: 'Refunds', icon: RotateCcw, section: 'finance' },
-  { href: '/credit-notes', label: 'Credit notes', icon: FileMinus, section: 'finance' },
+  { href: '/invoices', label: 'Invoices', icon: FileText, section: 'finance', permission: PERMISSIONS.INVOICES_VIEW },
+  { href: '/payments', label: 'Payments', icon: CreditCard, section: 'finance', permission: PERMISSIONS.PAYMENTS_VIEW },
+  { href: '/refunds', label: 'Refunds', icon: RotateCcw, section: 'finance', permission: PERMISSIONS.PAYMENTS_VIEW },
+  { href: '/credit-notes', label: 'Credit notes', icon: FileMinus, section: 'finance', permission: PERMISSIONS.INVOICES_VIEW },
   { href: '/revenue', label: 'Revenue', icon: BarChart3, section: 'finance' },
-  { href: '/revenue-entries', label: 'Revenue entries', icon: PoundSterling, section: 'finance' },
 
   { href: '/cms', label: 'Website content', shortLabel: 'CMS', icon: PanelsTopLeft, section: 'content' },
-  { href: '/blog', label: 'Blogs & news', icon: Newspaper, section: 'content' },
+  { href: '/blog', label: 'Blogs', icon: BookOpenText, section: 'content' },
+  { href: '/news', label: 'News', icon: Newspaper, section: 'content' },
+  { href: '/campaigns', label: 'Email campaigns', shortLabel: 'Campaigns', icon: Megaphone, section: 'content' },
 
   { href: '/support', label: 'Support & tickets', shortLabel: 'Support', icon: LifeBuoy, section: 'support' },
 
@@ -115,6 +121,7 @@ export const NAV_ITEMS = [
     icon: ListChecks,
     mobile: true,
     section: 'operations',
+    permission: PERMISSIONS.APPROVALS_VIEW,
   },
 
   { href: '/staff', label: 'Staff', icon: UserCog, section: 'administration', permission: PERMISSIONS.STAFF_VIEW },
@@ -164,8 +171,21 @@ export function useNavGroups() {
   return navGroups(useNavCan());
 }
 
+/**
+ * Work waiting per nav item, by href (the yellow count in the sidebar). Re-read on
+ * navigation.
+ */
+export function useNavCounts(pathname) {
+  const allowed = useNavCan()(PERMISSIONS.TRADE_APPLICATIONS_VIEW);
+  const { data } = useResource(() => (allowed ? tradeApplicationsService.pendingCount() : Promise.resolve(null)), [pathname, allowed]);
+  return { '/trade-applications': data ?? undefined };
+}
+
+const isWithin = (pathname, href) => pathname === href || pathname.startsWith(`${href}/`);
+
+/** One item is active at a time: on /orders/collection that is Click & Collect, not Orders. */
 export function isActive(pathname, href) {
-  return pathname === href || pathname.startsWith(`${href}/`);
+  return isWithin(pathname, href) && !ALL_ITEMS.some((item) => item.href.length > href.length && isWithin(pathname, item.href));
 }
 
 /** The nav item for the current page (used by the breadcrumb), or undefined. */

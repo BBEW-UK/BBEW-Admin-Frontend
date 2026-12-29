@@ -5,6 +5,7 @@ import { delay } from '@/lib/mock/delay';
 import { addMoney, MOCK_NOW, mulMoney, sumMoney, vatOf } from '@/lib/mock/seed';
 
 import { collectPages } from './live';
+import { summaryOf } from './reports';
 import { defineService } from './service';
 
 /** Basket states (designs 102–107, 60). A basket is not an order. */
@@ -121,21 +122,25 @@ const live = {
     const rows = await live.list({ q, filters });
     return { ALL: rows.length, ACTIVE: 0, ABANDONED: rows.length, CONVERTED: 0, EXPIRED: 0, REGULAR: rows.filter(typeFilter('REGULAR')).length, TRADE: rows.filter(typeFilter('TRADE')).length };
   },
-  /** Counts of abandoned baskets only: the API has no active or recovered baskets, or values. */
+  /**
+   * Totals and values cover every basket: the API does not split them by customer type.
+   * Recovered = ordered within seven days of a basket reminder.
+   */
   async summary({ customerType } = {}) {
-    const rows = await live.list({ filters: { 'customer.type': customerType } });
+    const allTypes = !customerType || customerType === 'ALL';
+    const [rows, totals] = await Promise.all([live.list({ filters: { 'customer.type': customerType } }), allTypes ? summaryOf('baskets') : null]);
     return {
-      total: null,
-      active: null,
+      total: totals?.total ?? null,
+      active: totals?.active ?? null,
       abandoned: rows.length,
-      converted: null,
+      converted: totals?.recovered ?? null,
       expired: null,
       regular: rows.filter(typeFilter('REGULAR')).length,
       trade: rows.filter(typeFilter('TRADE')).length,
       guest: null,
-      activeValue: null,
-      abandonedValue: null,
-      recoveredValue: null,
+      activeValue: totals?.activeValue ?? null,
+      abandonedValue: totals?.abandonedValue ?? null,
+      recoveredValue: totals?.recoveredValue ?? null,
       identifiable: rows.filter((b) => b.customer.email).length,
     };
   },

@@ -1,53 +1,76 @@
 'use client';
 
-import { CheckCircle2, Copy, FileText, PackageOpen, Pencil, Printer, Receipt, RotateCcw, Send, Truck, User, XCircle } from 'lucide-react';
+import { CheckCircle2, ClipboardCheck, Copy, FileMinus, FileText, House, PackageOpen, Pencil, Printer, Receipt, RotateCcw, Send, ShoppingCart, Store, Truck, User, XCircle } from 'lucide-react';
 import { useState } from 'react';
 
 import { useToast } from '@/components/feedback/ToastProvider';
 import { ActionDialog, useDialogs } from '@/components/screens/ActionDialog';
 import { CustomerTypeBadge } from '@/components/screens/cells';
+import { ProductCell } from '@/components/screens/ProductCell';
 import { RecordColumns, RecordHeader, RecordLoader } from '@/components/screens/RecordScreen';
-import { StatusBadge } from '@/components/ui/Badge';
+import { Badge, StatusBadge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { SelectField, TextArea, TextField } from '@/components/ui/Field';
 import { KpiCard } from '@/components/ui/KpiCards';
 import { DefinitionList, MetaLine, Panel, Timeline, TotalsList } from '@/components/ui/Panel';
+import { ProgressSteps } from '@/components/ui/ProgressSteps';
 import { errorMessage } from '@/lib/api/errors';
-import { formatDateTime, formatInteger, formatMoney, humanize } from '@/lib/format';
-import { CANCEL_REASONS, canEditLines, CARRIERS, orderActions, ordersService } from '@/lib/services/orders';
+import { useAuth } from '@/lib/auth/AuthProvider';
+import { PERMISSIONS } from '@/lib/auth/permissions';
+import { formatDateTime, formatInteger, formatMoney, formatMoneyShort, humanize } from '@/lib/format';
+import { CANCEL_REASONS, canEditLines, CARRIERS, orderActions, isAdminOrder, ordersService } from '@/lib/services/orders';
 
 /** Delivery note number from the order reference: O-000042 → DN-000042, BBEW-10482 → DN-10482. */
 export const deliveryNoteNumber = (order) => `DN-${order.orderNumber.replace(/^[A-Z]+-/, '')}`;
 
-/** The order's path: placed → confirmed → processing → dispatched/ready → delivered/collected. */
-function lifecycleOf(order) {
-  if (order.status === 'CANCELLED') return null;
+/**
+ * The order's path for the progress bar: placed → confirmed → processing → dispatched or
+ * ready → delivered or collected. A cancelled order shows the stages it reached, then where
+ * it stopped.
+ */
+function progressOf(order) {
   const collection = order.deliveryMethod === 'COLLECTION';
-  const steps = [
-    { label: 'Placed', match: 'Order placed' },
-    { label: 'Confirmed', match: 'Order confirmed' },
-    { label: 'Processing', match: 'Fulfilment: processing' },
-    collection ? { label: 'Ready for collection', match: 'Fulfilment: ready for collection' } : { label: 'Dispatched', match: 'Fulfilment: dispatched' },
-    collection ? { label: 'Collected', match: 'Fulfilment: collected' } : { label: 'Delivered', match: 'Fulfilment: delivered' },
-  ];
   const f = order.fulfilmentStatus;
+  const delayed = f === 'DELAYED';
+  const latest = (match) => [...order.timeline].reverse().find((t) => t.label.startsWith(match));
+  const steps = [
+    { label: 'Placed', icon: ShoppingCart, match: 'Order placed', now: order.paymentStatus === 'AWAITING_PAYMENT' ? 'Waiting for payment' : 'Waiting for confirmation' },
+    { label: 'Confirmed', icon: ClipboardCheck, match: 'Order confirmed', now: 'Ready to pick' },
+    { label: delayed ? 'Delayed' : 'Processing', icon: PackageOpen, match: delayed ? 'Fulfilment: delayed' : 'Fulfilment: processing', now: delayed ? (latest('Fulfilment: delayed')?.note ?? 'Held up in the warehouse') : 'Picking and packing' },
+    collection
+      ? { label: 'Ready for collection', icon: Store, match: 'Fulfilment: ready for collection', now: 'Waiting for the customer' }
+      : { label: 'Dispatched', icon: Truck, match: 'Fulfilment: dispatched', now: 'On its way' },
+    { label: collection ? 'Collected' : 'Delivered', icon: House, match: collection ? 'Fulfilment: collected' : 'Fulfilment: delivered' },
+  ];
+
+  if (order.status === 'CANCELLED') {
+    const cancelled = [...order.timeline].reverse().find((t) => /cancelled/i.test(t.label));
+    const reached = steps.filter((step, i) => i === 0 || latest(step.match));
+    return [
+      ...reached.map(({ label, icon, match }) => ({ label, icon, state: 'done', meta: formatDateTime(latest(match)?.at ?? order.placedAt) })),
+      { label: 'Cancelled', icon: XCircle, state: 'stopped', detail: order.cancelReason ?? undefined, meta: cancelled ? formatDateTime(cancelled.at) : undefined },
+    ];
+  }
+
   const reached =
     order.status === 'PLACED' ? 0
       : ['DELIVERED', 'COLLECTED'].includes(f) ? 4
         : ['DISPATCHED', 'READY_FOR_COLLECTION'].includes(f) ? 3
           : ['PROCESSING', 'DELAYED'].includes(f) ? 2
             : 1;
-  return steps.map((step, i) => {
-    const event = [...order.timeline].reverse().find((t) => t.label.startsWith(step.match));
-    const delayed = f === 'DELAYED' && i === 2;
-    return {
-      label: delayed ? 'Delayed' : step.label,
-      state: i < reached || (i === reached && i === 4) ? 'done' : i === reached ? 'current' : 'upcoming',
-      meta: i <= reached ? (event ? formatDateTime(event.at) : 'Done') : 'Upcoming',
-      detail: delayed ? [...order.timeline].reverse().find((t) => t.label === 'Fulfilment: delayed')?.note : undefined,
-    };
+  return steps.map(({ label, icon, match, now }, i) => {
+    const state = i < reached || (i === reached && i === 4) ? 'done' : i === reached ? 'current' : 'upcoming';
+    const at = latest(match)?.at ?? (i === 0 ? order.placedAt : null);
+    return { label, icon, state, detail: state === 'current' ? now : undefined, meta: state === 'upcoming' ? 'Waiting' : at ? formatDateTime(at) : state === 'done' ? 'Done' : undefined };
   });
+}
+
+/** "Stage 3 of 5", "Complete" or "Cancelled", beside the progress title. */
+function StageBadge({ steps }) {
+  if (steps.some((s) => s.state === 'stopped')) return <Badge tone="danger">Cancelled</Badge>;
+  const current = steps.findIndex((s) => s.state === 'current');
+  return current === -1 ? <Badge tone="success">Complete</Badge> : <Badge tone="info">{`Stage ${current + 1} of ${steps.length}`}</Badge>;
 }
 
 export function OrderDetail() {
@@ -61,11 +84,14 @@ export function OrderDetail() {
 function OrderRecord({ order, onChange }) {
   const dialogs = useDialogs();
   const { toast } = useToast();
+  const { can } = useAuth();
+  const { documents } = order;
+  const refunded = order.refundStatus && order.refundStatus !== 'NONE';
   const lineCount = order.lines.reduce((n, l) => n + l.quantity, 0);
   const actions = orderActions(order);
   const editable = canEditLines(order);
   const update = (promise) => promise.then((next) => onChange(next));
-  const lifecycle = lifecycleOf(order) ?? order.timeline.map((t) => ({ label: t.label, meta: `${formatDateTime(t.at)} · ${t.by}`, detail: t.note }));
+  const progress = progressOf(order);
   const address = order.delivery.address;
   const paid = order.amountPaid !== null && order.amountPaid !== undefined;
 
@@ -75,12 +101,14 @@ function OrderRecord({ order, onChange }) {
         backHref="/orders"
         backLabel="Back to orders"
         eyebrow={order.channel === 'QUOTATION' ? `From quote ${order.quotationNumber}` : order.channel === 'MANUAL' ? 'Manual order' : 'Website order'}
-        title={`Order #${order.orderNumber}`}
+        title={`Order ${order.orderNumber}`}
         badges={
           <>
+            {isAdminOrder(order) && <Badge tone="info">Created by admin</Badge>}
             <StatusBadge status={order.status} />
             <StatusBadge status={order.fulfilmentStatus} label={`Fulfilment: ${humanize(order.fulfilmentStatus)}`} />
             <StatusBadge status={order.paymentStatus} label={`Payment: ${humanize(order.paymentStatus)}`} />
+            {refunded && <StatusBadge status={order.refundStatus} label={humanize(order.refundStatus)} />}
           </>
         }
         meta={
@@ -94,7 +122,8 @@ function OrderRecord({ order, onChange }) {
           />
         }
         actions={
-          <>
+          // Phones: the buttons share the full width.
+          <div className="flex w-full flex-wrap gap-2 *:flex-1 sm:w-auto sm:*:flex-none">
             {editable && (
               <Button variant="secondary" icon={Pencil} onClick={() => dialogs.open('edit')}>
                 Edit order
@@ -110,21 +139,41 @@ function OrderRecord({ order, onChange }) {
                 Dispatch
               </Button>
             )}
+            {actions.canSetTracking && (
+              <Button variant="secondary" icon={Truck} onClick={() => dialogs.open('tracking')}>
+                {order.delivery.trackingNumber ? 'Edit tracking' : 'Add tracking'}
+              </Button>
+            )}
             {actions.canConfirm && (
               <Button icon={CheckCircle2} onClick={() => dialogs.open('confirm')}>
                 Confirm order
               </Button>
             )}
-          </>
+          </div>
         }
       />
 
-      <section aria-label="Order figures" className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 lg:mb-6 lg:grid-cols-6">
+      {order.status === 'PLACED' && order.paymentStatus === 'AWAITING_PAYMENT' && (
+        <p role="status" className="mb-5 rounded-md border border-warning/40 bg-warning-soft p-3 text-body text-fg">
+          Waiting for payment. The order can be confirmed once it is paid{order.paymentDueAt ? `; unpaid, it is cancelled on ${formatDateTime(order.paymentDueAt)}` : ''}.
+        </p>
+      )}
+      {order.status === 'CANCELLED' && order.paymentStatus === 'PAID' && order.refundStatus !== 'REFUNDED' && (
+        <p role="status" className="mb-5 rounded-md border border-warning/40 bg-warning-soft p-3 text-body text-fg">
+          This order was paid before it was cancelled. Refund it to give the money back.
+        </p>
+      )}
+
+      <Panel title="Order progress" actions={<StageBadge steps={progress} />} className="mb-4 lg:mb-5" bodyClassName="px-0 pt-2 sm:px-2 sm:pt-3">
+        <ProgressSteps label="Order progress" items={progress} />
+      </Panel>
+
+      <section aria-label="Order figures" className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:mb-6 xl:grid-cols-6">
         {[
-          { id: 'total', label: 'Order total', value: () => order.totalIncVat, format: formatMoney, tone: 'accent' },
+          { id: 'total', label: 'Order total', value: () => order.totalIncVat, format: formatMoney },
           { id: 'skus', label: 'Products', value: () => `${order.lines.length} SKUs` },
           { id: 'qty', label: 'Total quantity', value: () => lineCount },
-          { id: 'discount', label: 'Discount', value: () => `-${formatMoney(order.discountExVat)}` },
+          { id: 'discount', label: 'Discount', value: () => `-${formatMoneyShort(order.discountExVat)}` },
           { id: 'vat', label: 'VAT', value: () => order.vatAmount, format: formatMoney },
           { id: 'paid', label: 'Amount paid', value: () => order.amountPaid, format: formatMoney },
         ].map((card) => (
@@ -135,34 +184,44 @@ function OrderRecord({ order, onChange }) {
       <RecordColumns
         main={
           <>
-            <Panel title="Order lifecycle">
-              <Timeline label="Order lifecycle" items={lifecycle} />
-            </Panel>
-
             <Panel title="Ordered products" description="Prices as charged when the order was placed" flush>
-              <div className="relative overflow-x-auto">
+              {/* Phones: one block per product, so nothing scrolls sideways. */}
+              <ul aria-label="Ordered products" className="divide-y divide-border sm:hidden">
+                {order.lines.map((l) => (
+                  <li key={l.lineNumber ?? l.productId} className="px-4 py-3">
+                    <ProductCell name={l.name} sku={l.sku} src={l.imageUrl} detail={[l.brand, l.promotionLabel].filter(Boolean).join(' · ')} className="text-body" />
+                    <div className="mt-1.5 flex items-baseline justify-between gap-3 tabular-nums">
+                      <p className="text-body text-muted">
+                        {formatInteger(l.quantity)} × {formatMoney(l.unitPriceExVat)}
+                      </p>
+                      <p className="text-body font-semibold text-fg">{formatMoney(l.lineTotalExVat)}</p>
+                    </div>
+                    {Number(l.discountExVat) > 0 && (
+                      <p className="text-meta text-muted tabular-nums">
+                        List {formatMoney(l.regularUnitExVat)} · discount -{formatMoney(l.discountExVat)}
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <div className="relative hidden overflow-x-auto sm:block">
                 <table className="w-full min-w-[40rem] text-body">
                   <caption className="sr-only">Ordered products</caption>
                   <thead>
                     <tr className="border-b border-border text-left text-meta text-muted">
-                      <th scope="col" className="px-4 py-2.5 font-medium sm:px-5">Product</th>
-                      <th scope="col" className="px-3 py-2.5 text-right font-medium">Qty</th>
-                      <th scope="col" className="px-3 py-2.5 text-right font-medium">List</th>
-                      <th scope="col" className="px-3 py-2.5 text-right font-medium">Unit</th>
-                      <th scope="col" className="px-3 py-2.5 text-right font-medium">Discount</th>
-                      <th scope="col" className="px-4 py-2.5 text-right font-medium sm:px-5">Line ex. VAT</th>
+                      <th scope="col" className="px-4 py-2.5 font-semibold sm:px-5">Product</th>
+                      <th scope="col" className="px-3 py-2.5 text-right font-semibold">Qty</th>
+                      <th scope="col" className="px-3 py-2.5 text-right font-semibold">List</th>
+                      <th scope="col" className="px-3 py-2.5 text-right font-semibold">Unit</th>
+                      <th scope="col" className="px-3 py-2.5 text-right font-semibold">Discount</th>
+                      <th scope="col" className="px-4 py-2.5 text-right font-semibold sm:px-5">Line ex. VAT</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
                     {order.lines.map((l) => (
                       <tr key={l.lineNumber ?? l.productId}>
                         <td className="px-4 py-3 sm:px-5">
-                          <span className="block text-fg">{l.name}</span>
-                          <span className="text-meta text-muted">
-                            <span className="font-mono">{l.sku}</span>
-                            {l.brand && ` · ${l.brand}`}
-                            {l.promotionLabel && ` · ${l.promotionLabel}`}
-                          </span>
+                          <ProductCell name={l.name} sku={l.sku} src={l.imageUrl} detail={[l.brand, l.promotionLabel].filter(Boolean).join(' · ')} />
                         </td>
                         <td className="px-3 py-3 text-right tabular-nums">{formatInteger(l.quantity)}</td>
                         <td className="px-3 py-3 text-right tabular-nums text-muted">{formatMoney(l.regularUnitExVat)}</td>
@@ -186,7 +245,7 @@ function OrderRecord({ order, onChange }) {
                   { label: 'Total inc. VAT', value: formatMoney(order.totalIncVat), emphasis: true },
                   ...(paid
                     ? [
-                        { label: `Paid (${humanize(order.paymentMethod)})`, value: formatMoney(order.amountPaid), tone: 'success' },
+                        { label: order.paymentMethod ? `Paid (${humanize(order.paymentMethod)})` : 'Paid', value: formatMoney(order.amountPaid), tone: 'success' },
                         { label: 'Outstanding balance', value: formatMoney(order.outstanding), tone: Number(order.outstanding) > 0 ? 'danger' : undefined },
                       ]
                     : []),
@@ -203,8 +262,11 @@ function OrderRecord({ order, onChange }) {
           <>
             <Panel title="Documents">
               <ul className="flex flex-col gap-2">
-                <DocumentRow icon={FileText} title={order.invoiceNumber ? `VAT invoice · ${order.invoiceNumber}` : 'VAT invoice'} detail={order.invoiceNumber ? `${humanize(order.paymentStatus)} · ${formatMoney(order.totalIncVat)}` : 'Not issued yet'} href={order.invoiceNumber ? `/invoices?q=${order.invoiceNumber}` : undefined} />
-                <DocumentRow icon={Receipt} title="Payment receipt" detail={paid && order.amountPaid !== '0.00' ? `${humanize(order.paymentMethod)} · ${formatMoney(order.amountPaid)}` : 'No payment yet'} href={paid ? '/payments' : undefined} />
+                <DocumentRow icon={FileText} title={documents.invoice ? `VAT invoice · ${documents.invoice.number}` : 'VAT invoice'} detail={documents.invoice ? `${humanize(order.paymentStatus)} · ${formatMoney(order.totalIncVat)}` : documents.unavailable ? 'Not available to your role' : 'Issued when the order is paid'} href={documents.invoice ? `/invoices/view?id=${documents.invoice.id}` : undefined} />
+                <DocumentRow icon={Receipt} title="Payment receipt" detail={documents.unavailable ? 'Not available to your role' : paid && order.amountPaid !== '0.00' ? `${humanize(order.paymentMethod)} · ${formatMoney(order.amountPaid)}` : 'No payment yet'} href={documents.paymentId ? `/payments/receipt?id=${documents.paymentId}` : undefined} />
+                {documents.creditNotes.map((c) => (
+                  <DocumentRow key={c.id} icon={FileMinus} title={`Credit note · ${c.number}`} detail={`−${formatMoney(c.totalIncVat)}`} href={`/credit-notes/view?id=${c.id}`} />
+                ))}
                 <DocumentRow
                   icon={PackageOpen}
                   title={`Delivery note · ${deliveryNoteNumber(order)}`}
@@ -220,9 +282,9 @@ function OrderRecord({ order, onChange }) {
                     Raise return
                   </Button>
                 )}
-                {order.invoiceNumber && (
-                  <Button variant="secondary" size="sm" href={`/credit-notes/new?order=${order.orderNumber}`}>
-                    Issue credit note
+                {documents.canRefund && can(PERMISSIONS.REFUNDS_CREATE) && (
+                  <Button variant="secondary" size="sm" href={`/refunds/new?order=${order.id}`}>
+                    Refund
                   </Button>
                 )}
                 {actions.canCancel && (
@@ -328,10 +390,11 @@ function OrderRecord({ order, onChange }) {
       <EditOrderDialog open={dialogs.is('edit')} onClose={dialogs.close} order={order} onSaved={onChange} />
       <FulfilmentDialog key={`${order.status}-${order.fulfilmentStatus}`} open={dialogs.is('status')} onClose={dialogs.close} order={order} onSaved={onChange} onDispatch={() => dialogs.open('dispatch')} />
       <DispatchDialog open={dialogs.is('dispatch')} onClose={dialogs.close} order={order} onSaved={onChange} />
+      <TrackingDialog open={dialogs.is('tracking')} onClose={dialogs.close} order={order} onSaved={onChange} />
       <ActionDialog
         open={dialogs.is('confirm')}
         onClose={dialogs.close}
-        title={`Confirm order #${order.orderNumber}`}
+        title={`Confirm order ${order.orderNumber}`}
         description="Confirming accepts the order and starts fulfilment. The customer can no longer cancel it themselves."
         confirmLabel="Confirm order"
         noteLabel="Note for the history (optional)"
@@ -341,8 +404,8 @@ function OrderRecord({ order, onChange }) {
       <ActionDialog
         open={dialogs.is('cancel')}
         onClose={dialogs.close}
-        title={`Cancel order #${order.orderNumber}`}
-        description="Cancelling puts the stock back on the shelf and emails the customer. A paid order is refunded through the refund workflow."
+        title={`Cancel order ${order.orderNumber}`}
+        description="Cancelling puts the stock back on the shelf and emails the customer. It does not refund a paid order: do that from Refunds."
         confirmLabel="Cancel order"
         tone="danger"
         reasons={CANCEL_REASONS}
@@ -363,8 +426,8 @@ function DocumentRow({ icon: Icon, title, detail, href, onClick, actionIcon: Act
         <Icon aria-hidden className="size-4" />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-body text-fg">{title}</p>
-        <p className="truncate text-meta text-muted">{detail}</p>
+        <p className="text-body break-words text-fg">{title}</p>
+        <p className="text-meta break-words text-muted">{detail}</p>
       </div>
       {(href || onClick) && (
         <Button variant="ghost" size="sm" href={href} onClick={onClick} icon={ActionIcon}>
@@ -443,7 +506,7 @@ function EditOrderDialog({ open, onClose, order, onSaved }) {
       open={open}
       onClose={() => !busy && onClose()}
       size="drawer-lg"
-      title={`Edit order #${order.orderNumber}`}
+      title={`Edit order ${order.orderNumber}`}
       description={`${humanize(order.status)} · ${humanize(order.paymentStatus)}. Product and price edits lock once an order is dispatched; use returns or credit notes after that.`}
       footer={
         <>
@@ -460,12 +523,7 @@ function EditOrderDialog({ open, onClose, order, onSaved }) {
         <ul className="flex flex-col divide-y divide-border rounded-md border border-border">
           {order.lines.map((l) => (
             <li key={l.productId} className="flex items-center gap-3 p-3">
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-body text-fg">{l.name}</p>
-                <p className="text-meta text-muted">
-                  {formatMoney(l.unitPriceExVat)} each · <span className="font-mono">{l.sku}</span>
-                </p>
-              </div>
+              <ProductCell name={l.name} sku={l.sku} src={l.imageUrl} detail={`${formatMoney(l.unitPriceExVat)} each`} truncate className="flex-1 text-body" />
               <TextField
                 label={`Quantity of ${l.name}`}
                 className="w-24 [&_label]:sr-only"
@@ -493,7 +551,7 @@ function FulfilmentDialog({ open, onClose, order, onSaved, onDispatch }) {
     <ActionDialog
       open={open}
       onClose={onClose}
-      title={`Update fulfilment · #${order.orderNumber}`}
+      title={`Update fulfilment · ${order.orderNumber}`}
       description={
         collection
           ? 'Collection orders move Pending → Processing → Ready for collection → Collected. The customer is emailed when it is ready, delayed or collected.'
@@ -517,6 +575,31 @@ function FulfilmentDialog({ open, onClose, order, onSaved, onDispatch }) {
   );
 }
 
+/** Carriers to choose from, with the order's own when it is another one. */
+const carrierOptions = (current) => [...new Set([...CARRIERS, current].filter(Boolean))].map((c) => ({ value: c, label: c }));
+
+function TrackingDialog({ open, onClose, order, onSaved }) {
+  const [carrier, setCarrier] = useState(order.delivery.carrier ?? CARRIERS[0]);
+  const [tracking, setTracking] = useState(order.delivery.trackingNumber ?? '');
+  return (
+    <ActionDialog
+      open={open}
+      onClose={onClose}
+      title={`Tracking · ${order.orderNumber}`}
+      description="The customer sees this on their order. No email is sent."
+      confirmLabel="Save tracking"
+      onConfirm={async () => {
+        if (!tracking.trim()) throw new Error('Enter the tracking number.');
+        onSaved(await ordersService.setTracking(order.id, { carrier, trackingNumber: tracking.trim() }));
+      }}
+      successMessage="Tracking saved"
+    >
+      <SelectField label="Carrier" value={carrier} onChange={(e) => setCarrier(e.target.value)} options={carrierOptions(order.delivery.carrier)} />
+      <TextField label="Tracking number" value={tracking} onChange={(e) => setTracking(e.target.value)} maxLength={80} />
+    </ActionDialog>
+  );
+}
+
 export function DispatchDialog({ open, onClose, order, onSaved }) {
   const [carrier, setCarrier] = useState(order.delivery.carrier ?? CARRIERS[0]);
   const [tracking, setTracking] = useState('');
@@ -526,8 +609,8 @@ export function DispatchDialog({ open, onClose, order, onSaved }) {
       open={open}
       onClose={onClose}
       size="drawer"
-      title={`Create shipment · #${order.orderNumber}`}
-      description="The customer is emailed that the order is on its way. Carrier and tracking are kept in the order history."
+      title={`Create shipment · ${order.orderNumber}`}
+      description="The customer is emailed that the order is on its way. The tracking number is kept on the order."
       confirmLabel="Confirm dispatch and notify customer"
       onConfirm={async () => {
         if (!tracking.trim()) throw new Error('Enter the tracking number.');
@@ -535,7 +618,7 @@ export function DispatchDialog({ open, onClose, order, onSaved }) {
       }}
       successMessage="Order dispatched"
     >
-      <SelectField label="UK delivery carrier" value={carrier} onChange={(e) => setCarrier(e.target.value)} options={CARRIERS.map((c) => ({ value: c, label: c }))} />
+      <SelectField label="UK delivery carrier" value={carrier} onChange={(e) => setCarrier(e.target.value)} options={carrierOptions(order.delivery.carrier)} />
       <TextField label="Tracking number" value={tracking} onChange={(e) => setTracking(e.target.value)} placeholder="1550 8492 0199 8" />
       <TextField label="Parcels" type="number" min={1} value={parcels} onChange={(e) => setParcels(e.target.value)} />
       <ul className="flex flex-col divide-y divide-border rounded-md border border-border text-body">
@@ -583,16 +666,16 @@ export function PackingSlipDialog({ open, onClose, order }) {
           <caption className="sr-only">Items to pack</caption>
           <thead>
             <tr className="border-b border-border text-left text-meta text-muted">
-              <th scope="col" className="py-2 font-medium">SKU</th>
-              <th scope="col" className="py-2 font-medium">Product</th>
-              <th scope="col" className="py-2 text-right font-medium">Qty</th>
+              <th scope="col" className="py-2 font-semibold">SKU</th>
+              <th scope="col" className="py-2 font-semibold">Product</th>
+              <th scope="col" className="py-2 text-right font-semibold">Qty</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
             {order.lines.map((l) => (
               <tr key={l.lineNumber ?? l.productId}>
                 <td className="py-2 font-mono text-meta">{l.sku}</td>
-                <td className="py-2">{l.name}</td>
+                <td className="py-2"><ProductCell name={l.name} src={l.imageUrl} /></td>
                 <td className="py-2 text-right tabular-nums">{formatInteger(l.quantity)}</td>
               </tr>
             ))}
@@ -600,7 +683,7 @@ export function PackingSlipDialog({ open, onClose, order }) {
         </table>
         <p className="text-caption text-muted">
           {order.deliveryMethod === 'COLLECTION' ? 'Trade counter collection' : `Courier: ${order.delivery.carrier ?? 'not recorded'}`}
-          {order.delivery.parcels ? ` · ${order.delivery.parcels} parcel(s)` : ''} · Order #{order.orderNumber}
+          {order.delivery.parcels ? ` · ${order.delivery.parcels} parcel(s)` : ''} · Order {order.orderNumber}
         </p>
       </div>
     </Dialog>

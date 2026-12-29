@@ -286,6 +286,8 @@ export const unattachedCustomerUsers = Array.from({ length: 4 }, person);
 
 /** The backend's permission catalogue (GET /admin/permissions), sorted by key. */
 export const permissionCatalogue = [
+  ['approvals:APPROVE', 'Approve or reject the changes sub-admins send for approval.'],
+  ['approvals:VIEW', 'View the approval queue.'],
   ['catalogue:DELETE', 'Delete never-published products and unused categories, brands, tags, specifications and restricted ranges.'],
   ['catalogue:EDIT', 'Create and edit products (including visibility, media and relations), categories, brands, tags, specifications and restricted ranges; bulk edits.'],
   ['catalogue:EXPORT', 'Download the product catalogue as CSV.'],
@@ -302,11 +304,17 @@ export const permissionCatalogue = [
   ['inventory:VIEW', 'View warehouses, stock levels, stock movements and adjustment history.'],
   ['inventory_alerts:VIEW', 'Receive low-stock alert emails.'],
   ['inventory_settings:EDIT', 'Manage warehouses and low-stock thresholds.'],
+  ['invoices:EDIT', 'Email invoices and credit notes to the customer again.'],
+  ['invoices:EXPORT', 'Export invoices and credit notes as CSV.'],
+  ['invoices:VIEW', 'View invoices and credit notes, and download their PDFs.'],
   ['order_alerts:VIEW', 'Receive an email for each new order.'],
   ['orders:EDIT', 'Confirm, fulfil and cancel orders, and add internal notes.'],
   ['orders:EXPORT', 'Export orders as CSV.'],
   ['orders:VIEW', 'View orders, their lines, addresses and history.'],
   ['orders_settings:EDIT', 'Change the delivery charge.'],
+  ['payment_alerts:VIEW', 'Receive payment alerts: amount mismatches, duplicate payments, payments after cancellation, failed refunds.'],
+  ['payments:EDIT', 'Check payments and refunds with the provider again, and retry webhook events.'],
+  ['payments:VIEW', 'View payments, refunds, provider webhook events and the reconciliation report.'],
   ['pricing:EDIT', 'Edit prices and quantity breaks, price lists, customer groups and their members, account price lists and individually agreed prices; import price CSVs.'],
   ['pricing:EXPORT', 'Download price lists as CSV.'],
   ['pricing:VIEW', 'View price lists, customer groups, account prices and pricing previews.'],
@@ -317,11 +325,12 @@ export const permissionCatalogue = [
   ['quote_alerts:VIEW', 'Receive emails when customers request, accept or decline quotes, ask for revisions or send messages.'],
   ['quotes:EDIT', 'Start quotes for Trade accounts, issue quote versions (prices, delivery, validity), message customers and cancel quotes.'],
   ['quotes:VIEW', 'View quotes, their versions and messages.'],
+  ['refunds:CREATE', 'Refund orders and duplicate payments.'],
   ['roles:CREATE', 'Create custom roles.'],
   ['roles:DELETE', 'Delete custom roles that nobody holds.'],
   ['roles:EDIT', 'Rename roles and change their permissions.'],
   ['roles:VIEW', 'View roles and the permission catalogue.'],
-  ['staff:CREATE', 'Invite staff users and resend invitations.'],
+  ['staff:CREATE', 'Create staff accounts and set their passwords (main admin only).'],
   ['staff:EDIT', 'Grant and remove staff roles.'],
   ['staff:VIEW', 'View staff users and their roles.'],
   ['trade_applications:APPROVE', 'Approve, reject or request more information on Trade applications; suspend or reinstate Trade access.'],
@@ -340,6 +349,7 @@ export const roles = [
   { templateKey: 'sales_account', name: 'Sales / Account', description: 'Sales and customer account staff. Permissions pending BBEW confirmation.', permissions: [] },
   { templateKey: 'product_content', name: 'Product / Content', description: 'Catalogue and content staff. Permissions pending BBEW confirmation.', permissions: [] },
   { templateKey: null, name: 'Trade desk', description: 'Reviews Trade applications and looks after Trade accounts.', permissions: ['customers:VIEW', 'trade_applications:APPROVE', 'trade_applications:VIEW'] },
+  { templateKey: null, name: 'Office manager', description: 'Sub-admin who runs the office: orders, customers, catalogue and staff roles.', permissions: ['catalogue:EDIT', 'catalogue:VIEW', 'customers:EDIT', 'customers:VIEW', 'invoices:VIEW', 'orders:EDIT', 'orders:VIEW', 'roles:EDIT', 'roles:VIEW', 'staff:VIEW'] },
   { templateKey: null, name: 'Read only', description: 'Can see customers, applications and the catalogue but change nothing.', permissions: ['catalogue:VIEW', 'customers:VIEW', 'trade_applications:VIEW'] },
 ].map((role, i) => ({
   id: uuid('000d', i + 1),
@@ -361,17 +371,17 @@ export const staff = [
   { first: 'Eleanor', last: 'Wright', roles: [roleRef('Owner')] },
   { first: 'Sarah', last: 'Jenkins', roles: [roleRef('Trade desk')] },
   { first: 'James', last: 'Harrison', roles: [roleRef('Supervisor'), roleRef('Read only')] },
-  { first: 'Priya', last: 'Shah', roles: [roleRef('Sales / Account'), roleRef('Trade desk', { expiresAt: '2027-01-31T17:00:00.000Z' })] },
-  { first: 'Tom', last: 'Gallagher', roles: [roleRef('Product / Content')], invitationPending: true },
-  { first: 'Hannah', last: 'Moss', roles: [roleRef('Read only', { expiresAt: '2026-11-30T17:00:00.000Z', active: false })] },
+  { first: 'Priya', last: 'Shah', roles: [roleRef('Sales / Account'), roleRef('Trade desk')] },
+  { first: 'Tom', last: 'Gallagher', roles: [roleRef('Product / Content')] },
+  { first: 'Hannah', last: 'Moss', roles: [roleRef('Read only')] },
 ].map((s, i) => ({
   user: {
     id: i === 0 ? '0193f5e2-0000-7000-8000-000000000001' : uuid('0009', i + 1),
     email: `${s.first}.${s.last}@bbew.co.uk`.toLowerCase(),
     firstName: s.first,
     lastName: s.last,
-    emailVerified: !s.invitationPending,
-    invitationPending: Boolean(s.invitationPending),
+    emailVerified: true,
+    invitationPending: false,
     disabled: false,
     createdAt: isoAgo(24 * (40 - i * 5)),
   },
@@ -423,34 +433,49 @@ export const orders = Array.from({ length: 22 }, (_, i) => {
 
 // ---------------------------------------------------------------------------- Approval queue
 
+/**
+ * Changes waiting for the main admin. Only sub-admins' changes, and only those that touch
+ * prices, discounts, what is on sale or money going out.
+ */
 export const approvalRequests = [
-  { type: 'PRICING', title: 'Trade price list: cable drums', changes: [['Price ex VAT', '£112.40', '£104.90'], ['Effective from', '—', '15 Dec 2026']] },
-  { type: 'PRODUCT', title: 'New product: Hager 18 Way Garage Unit', changes: [['Status', 'Draft', 'Published'], ['Visibility', '—', 'Public']] },
-  { type: 'CAMPAIGN', title: 'Winter lighting promotion', changes: [['Discount', '—', '10% off Lighting'], ['Runs', '—', '1–31 Jan 2027']] },
-  { type: 'CONTENT', title: 'Homepage hero banner', changes: [['Headline', 'Trade prices, next-day delivery', 'Stock up before the new year']] },
-  { type: 'CATEGORY', title: 'Move "EV charging" under Renewables', changes: [['Parent category', 'Wiring accessories', 'Renewables']] },
-  { type: 'PRICING', title: 'Customer override: Keystone M&E', changes: [['32A Type B MCB', '£4.20', '£3.65']] },
-  { type: 'PRODUCT', title: 'Archive: Legacy 17th Edition units', changes: [['Status', 'Published', 'Archived']] },
-].map((item, i) => {
-  const [first, last] = [FIRST[(i * 3) % FIRST.length], LAST[(i * 5) % LAST.length]];
-  return {
-    id: uuid('0005', i + 1),
-    type: item.type,
-    title: item.title,
-    submittedBy: `${first} ${last}`,
-    submittedAt: isoAgo(i * 7 + 2),
-    priority: i + 1,
-    changes: item.changes.map(([field, before, after]) => ({ field, before, after })),
-  };
-});
+  ['PRICING', 'Trade price list: cable drums', 'Sarah Jenkins', [['Price ex VAT', '£112.40', '£104.90'], ['Effective from', '—', '15 Dec 2026']]],
+  ['PRODUCT', 'New product: Hager 18 Way Garage Unit', 'Tom Gallagher', [['Status', 'Draft', 'Published'], ['Visibility', '—', 'Public']]],
+  ['DISCOUNT', 'Winter lighting promotion', 'Priya Shah', [['Discount', '—', '10% off Lighting'], ['Runs', '—', '1–31 Jan 2027']]],
+  ['REFUND', 'Refund over limit: order BB-240349', 'James Harrison', [['Refund inc VAT', '—', '£412.80'], ['Reason', '—', 'Damaged in transit']]],
+  ['PRICING', 'Customer price: Keystone M&E', 'Sarah Jenkins', [['32A Type B MCB', '£4.20', '£3.65']]],
+  ['PRODUCT', 'Archive: Legacy 17th Edition units', 'Tom Gallagher', [['Status', 'Published', 'Archived']]],
+].map(([type, title, submittedBy, changes], i) => ({
+  id: uuid('0005', i + 1),
+  type,
+  title,
+  submittedBy,
+  submittedByRole: staff.find((m) => `${m.user.firstName} ${m.user.lastName}` === submittedBy)?.roles[0]?.name ?? null,
+  submittedAt: isoAgo(i * 7 + 2),
+  priority: i + 1,
+  changes: changes.map(([field, before, after]) => ({ field, before, after })),
+}));
 
 // ---------------------------------------------------------------------------- Dashboard
 
-export const dashboardByPeriod = {
-  today: { orders: 38, revenueIncVat: '14820.55', averageOrderValueIncVat: '390.01', newCustomers: 6, tradeShare: 71 },
-  week: { orders: 246, revenueIncVat: '96410.20', averageOrderValueIncVat: '391.91', newCustomers: 41, tradeShare: 68 },
-  month: { orders: 1032, revenueIncVat: '402377.90', averageOrderValueIncVat: '389.90', newCustomers: 167, tradeShare: 66 },
+/**
+ * One set of daily samples behind every trading figure on the dashboard, so the cards, the
+ * chart and its totals always agree. Days run oldest first and end on MOCK_NOW; hours are
+ * today's, from midnight. `revenueShare` is relative: the service splits total revenue by
+ * it. The figures are the ones in the client's admin review.
+ */
+export const dashboardSeries = {
+  days: {
+    orders: [1, 1, 3, 2, 3, 2, 1, 2, 1, 3, 3, 1, 3, 2, 2, 1, 3, 4, 2, 4, 2, 1, 3, 4, 2, 2, 3, 4, 1, 6],
+    newCustomers: [0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1, 0, 2, 0, 2, 2, 0, 1, 3, 1, 1, 2, 1, 1, 6],
+    revenueShare: [
+      1190, 1443, 1472, 1294, 1078, 513, 526, 1136, 1326, 1378,
+      1310, 1125, 661, 776, 1471, 1718, 1793, 1713, 1483, 949,
+      1027, 1572, 1725, 1724, 1597, 1359, 856, 998, 1629, 1878,
+    ],
+  },
+  hours: {
+    orders: [0, 0, 0, 0, 0, 0, 1, 2, 2, 1],
+    newCustomers: [0, 0, 0, 0, 0, 0, 1, 1, 3, 1],
+    revenueShare: [0, 0, 0, 0, 0, 0, 12, 31, 44, 13],
+  },
 };
-
-/** Orders per day for the last 14 days (oldest first). */
-export const ordersTrend = [31, 28, 35, 40, 22, 18, 37, 42, 39, 44, 26, 21, 36, 38];

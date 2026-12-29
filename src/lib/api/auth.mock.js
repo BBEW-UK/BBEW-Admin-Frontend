@@ -11,7 +11,8 @@ import { ApiError } from './errors';
  * - Any valid email with a password of 10+ characters signs in.
  * - The password "wrong-password" returns INVALID_CREDENTIALS, to exercise error UI.
  * - An email containing "viewer" (e.g. viewer@bbew.co.uk) signs in with the "Read only"
- *   role, to try the permission-based menus and buttons. Anyone else is an owner.
+ *   role, and one containing "manager" as a sub-admin with the "Office manager" role, to
+ *   try the permission-based menus and buttons. Anyone else is an owner.
  * - The session lives in sessionStorage (closing the tab signs you out), standing in
  *   for the HTTP-only cookies.
  */
@@ -76,6 +77,15 @@ function passwordPolicy(password) {
 /** The signed-in mock user, or null. Used by the staff mock to label "you". */
 export function readMockSessionUser() {
   return read()?.user ?? null;
+}
+
+/** The role the mock session holds, from its email (see the top of the file). */
+const mockRoleName = (email) => (email.includes('viewer') ? 'Read only' : email.includes('manager') ? 'Office manager' : 'Owner');
+
+/** Whether the mock session is the main admin. Services use it to refuse, as the API would. */
+export function mockSessionIsOwner() {
+  const session = read();
+  return !session || mockRoleName(session.user.email) === 'Owner';
 }
 
 export const mockAuthApi = {
@@ -191,13 +201,12 @@ export const mockAuthApi = {
     await delay(150);
     const session = read();
     if (!session) throw unauthenticated();
-    const viewer = session.user.email.includes('viewer');
-    const role = roles.find((r) => r.name === (viewer ? 'Read only' : 'Owner'));
+    const role = roles.find((r) => r.name === mockRoleName(session.user.email));
     return {
       userId: session.user.id,
-      isOwner: !viewer,
+      isOwner: role.isOwner,
       roles: [{ id: role.id, name: role.name, templateKey: role.templateKey }],
-      permissions: viewer ? [...role.permissions].sort() : permissionCatalogue.map((p) => p.key),
+      permissions: role.isOwner ? permissionCatalogue.map((p) => p.key) : [...role.permissions].sort(),
     };
   },
 

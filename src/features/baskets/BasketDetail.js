@@ -8,6 +8,7 @@ import { useToast } from '@/components/feedback/ToastProvider';
 import { ActionDialog, useDialogs } from '@/components/screens/ActionDialog';
 import { CUSTOMER_TYPE_LABELS } from '@/components/screens/cells';
 import { RecordColumns, RecordHeader, RecordLoader } from '@/components/screens/RecordScreen';
+import { ProductCell } from '@/components/screens/ProductCell';
 import { StatusBadge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { DataTable } from '@/components/ui/DataTable';
@@ -77,8 +78,7 @@ function BasketRecord({ basket: b, onChange }) {
             <Panel title="Basket products and pricing" description="Edits apply to this basket only. They do not change catalogue prices or reserve stock." flush>
               <DataTable
                 columns={[
-                  { key: 'product', header: 'Product', primary: true, cell: (l) => l.name },
-                  { key: 'sku', header: 'SKU', mobile: 'subtitle', cell: (l) => <span className="font-mono text-meta">{l.sku}</span> },
+                  { key: 'product', header: 'Product', primary: true, cell: (l) => <ProductCell name={l.name} sku={l.sku} src={l.imageUrl} /> },
                   {
                     key: 'qty',
                     header: 'Quantity',
@@ -91,7 +91,7 @@ function BasketRecord({ basket: b, onChange }) {
                           aria-label={`Quantity of ${l.name}`}
                           value={quantities[l.productId]}
                           onChange={(e) => setQuantities((q) => ({ ...q, [l.productId]: e.target.value }))}
-                          className="h-11 w-20 rounded-md border border-border-strong bg-surface px-2 text-center text-body tabular-nums outline-none focus:border-focus focus:ring-3 focus:ring-focus/25"
+                          className="h-11 w-20 rounded-md border border-border-strong bg-field px-2 text-center text-body tabular-nums outline-none focus:border-focus focus:ring-3 focus:ring-focus/25"
                         />
                       ) : (
                         formatInteger(l.quantity)

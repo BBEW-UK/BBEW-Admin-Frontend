@@ -9,7 +9,7 @@ export const THEME_STORAGE_KEY = 'bbew-admin-theme';
 export const THEME_PREFERENCES = ['light', 'dark', 'system'];
 
 /**
- * Browser UI colour (<meta name="theme-color">) per resolved theme. Matches --surface,
+ * Browser UI colour (<meta name="theme-color">) per resolved theme. Matches --surface (the top bar),
  * the colour of the mobile top bar. Keep in sync with src/app/globals.css.
  */
 export const THEME_COLORS = { light: '#ffffff', dark: '#1c1d1b' };

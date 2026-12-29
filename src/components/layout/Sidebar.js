@@ -9,7 +9,7 @@ import { spring } from '@/lib/motion';
 import { useSidebar } from '@/lib/sidebar/sidebar';
 
 import { Brand } from './Brand';
-import { isActive, useNavGroups } from './nav';
+import { isActive, useNavCounts, useNavGroups } from './nav';
 import { UserMenu } from './UserMenu';
 
 /**
@@ -71,16 +71,17 @@ export function Sidebar() {
 export function NavList({ id, className, onNavigate, rail = false }) {
   const pathname = usePathname();
   const groups = useNavGroups();
+  const counts = useNavCounts(pathname);
   return (
     <LayoutGroup id={id}>
       <nav aria-label="Main" className={cn('flex flex-col gap-5 rail:gap-3', className)}>
         {groups.map((group, index) => (
           <div key={group.id} className="flex flex-col gap-1">
-            <p className="px-3 pb-1 text-meta font-medium tracking-wider whitespace-nowrap text-subtle uppercase rail:sr-only">
+            <p className="px-3 pb-1 text-meta font-semibold tracking-wider whitespace-nowrap text-subtle uppercase rail:sr-only">
               {group.label}
             </p>
             {index > 0 && <span aria-hidden className="mx-auto mb-2 hidden h-px w-8 bg-border rail:block" />}
-            <Section items={group.items} pathname={pathname} onNavigate={onNavigate} rail={rail} />
+            <Section items={group.items} counts={counts} pathname={pathname} onNavigate={onNavigate} rail={rail} />
           </div>
         ))}
       </nav>
@@ -88,21 +89,22 @@ export function NavList({ id, className, onNavigate, rail = false }) {
   );
 }
 
-function Section({ items, pathname, onNavigate, rail }) {
+function Section({ items, counts, pathname, onNavigate, rail }) {
   return (
     <ul className="flex flex-col gap-1">
       {items.map((item) => {
         const active = isActive(pathname, item.href);
         const Icon = item.icon;
+        const count = counts[item.href];
         return (
           <li key={item.href}>
             <Link
               href={item.href}
               onNavigate={onNavigate}
               aria-current={active ? 'page' : undefined}
-              title={rail ? item.label : undefined}
+              title={rail ? (count ? `${item.label} (${count})` : item.label) : undefined}
               className={cn(
-                'relative flex h-11 items-center gap-3 rounded-nav px-3 text-body font-medium transition-colors duration-150',
+                'relative flex h-11 items-center gap-3 rounded-nav px-3 text-body font-semibold transition-colors duration-150',
                 'rail:mx-auto rail:w-11 rail:justify-center rail:gap-0 rail:px-0',
                 active ? 'text-primary-fg' : 'text-fg/85 hover:bg-surface-2 hover:text-fg',
               )}
@@ -117,7 +119,22 @@ function Section({ items, pathname, onNavigate, rail }) {
               )}
               <Icon aria-hidden className="relative size-[18px] shrink-0" strokeWidth={1.85} />
               <span className="relative min-w-0 flex-1 truncate whitespace-nowrap rail:sr-only">{item.label}</span>
-              {active && <span aria-hidden className="relative size-1.5 shrink-0 rounded-full bg-primary-fg rail:hidden" />}
+              {count > 0 && (
+                <>
+                  <span
+                    aria-hidden
+                    className={cn(
+                      'relative grid h-6 min-w-6 place-items-center rounded-sm px-1.5 text-meta tabular-nums rail:hidden',
+                      active ? 'bg-primary-fg/10 text-primary-fg' : 'bg-primary-soft text-primary',
+                    )}
+                  >
+                    {count}
+                  </span>
+                  <span className="sr-only">, {count} waiting</span>
+                  <span aria-hidden className="absolute top-1.5 right-1.5 hidden size-2 rounded-full bg-primary rail:block" />
+                </>
+              )}
+              {active && !(count > 0) && <span aria-hidden className="relative size-1.5 shrink-0 rounded-full bg-primary-fg rail:hidden" />}
             </Link>
           </li>
         );
